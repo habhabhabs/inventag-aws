@@ -1,10 +1,10 @@
-"""v1.5.2: operations of services new in botocore 1.44.19 that are not plain reads.
+"""v1.5.2: operations in botocore 1.44.19 that are not plain reads.
 
 botocore 1.44.19 (CI, 6 Dec 2026) brought services that 1.44.6 (the lock file)
-does not have. Their ``Get``/``List`` operations pass the guard's read prefix.
-Those below fall in the three classes of the guard's docstring and are denied
-by name (reasons read from the botocore 1.44.19 model, not from real AWS
-responses):
+does not have. Their ``Get``/``List``/``Search`` operations pass the guard's
+read prefix. Those below fall in the three classes of the guard's docstring and
+are denied by name (reasons read from the botocore 1.44.19 model, not from real
+AWS responses):
 
 * issue a token, credentials or a key value:
   ``backup-external:GetActivationCredentials`` (``ActivationToken``, marked
@@ -14,14 +14,22 @@ responses):
   (presigned certificate bundle URL), ``amplifygen3:GetDomainConnectUrl``
   (``SignedRedirectUrl``, not masked by name), ``amplifygen3:GetSourceUpload``
   (presigned upload URL);
-* return file or document bodies, conversation content, or a definition with
-  an inline secret: ``amplifygen3:GetFile`` (as ``codecommit:GetFile``),
+* return file or document bodies, stored or conversation content, or settings
+  the model marks sensitive: ``amplifygen3:GetFile`` (as ``codecommit:GetFile``),
   ``appconfigcloudextension:GetConfiguration``,
   ``assurance:GetAssessmentReportContent``, ``GetEvidenceContent``,
-  ``GetChatMessages``, ``cloudextensions:GetProfile`` and ``GetProfileEntry``
-  (``secretKey.literal``, marked sensitive, not masked by name),
-  ``elb-proxy:GetProxyConfigurationContents``, ``opensearchmemory:GetEvent``
-  and ``BatchGetEvent`` (as ``SearchEvents``, denied in v1.5.0).
+  ``GetChatMessages``, ``context:SearchAgentContext`` (a search over stored
+  content, ``items[].summary`` marked sensitive; as
+  ``opensearchmemory:SearchMemories``), ``elb-proxy:GetProxyConfigurationContents``,
+  and ``cloudextensions:GetProfile`` and ``GetProfileEntry``, as defence in
+  depth: ``secretKey.literal`` is marked sensitive, but AWS documents it as
+  masked in every answer but the create or update that sets it, and
+  ``GetProfileEntry.effectiveSettings`` is a sensitive structure.
+
+``opensearchmemory:GetEvent`` and ``BatchGetEvent`` are NOT new: they are in
+botocore 1.44.6 (the lock file) and earlier, and v1.5.0 and v1.5.1 allowed them
+although v1.5.0 denied ``SearchEvents``. They answer with stored conversation
+events, as ``SearchEvents`` does.
 
 InvenTag calls none of them: the dynamic discovery picks List/Describe
 operations, and the intelligent engine (library only) calls without
@@ -53,6 +61,7 @@ DENIED = [
     ("assurance", "GetAssessmentReportContent"),
     ("assurance", "GetEvidenceContent"),
     ("assurance", "GetChatMessages"),
+    ("context", "SearchAgentContext"),
     ("cloudextensions", "GetProfile"),
     ("cloudextensions", "GetProfileEntry"),
     ("elb-proxy", "GetProxyConfigurationContents"),
@@ -72,6 +81,7 @@ NEIGHBOURS = [
     ("cloudextensions", "ListProfiles"),
     ("elb-proxy", "ListProxies"),
     ("assurance", "ListEnvironments"),
+    ("context", "ListAgentContexts"),
     ("opensearchmemory", "ListSpaces"),
     ("opensearchmemory", "GetSpace"),
 ]

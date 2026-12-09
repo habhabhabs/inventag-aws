@@ -29,6 +29,7 @@ import re
 from collections import defaultdict
 from functools import lru_cache
 
+import botocore.model
 import botocore.session
 import pytest
 
@@ -109,7 +110,8 @@ ALLOWED = {
     },
     # botocore 1.44.19, amplifygen3:GetIdentityProviderConfig. The model makes
     # it an enum (OFFLINE_ACCESS_SCOPE, NO_SCOPE) and does not mark it
-    # sensitive: it names how a refresh token is obtained, it is not one.
+    # sensitive: it names how a refresh token is obtained, it is not one. The
+    # entry covers the name in every service; a test checks every occurrence.
     "refreshtokenstrategy": "an enum setting (OFFLINE_ACCESS_SCOPE or NO_SCOPE), "
     "not a token",
 }
@@ -223,17 +225,73 @@ def test_the_sweep_sees_the_models_and_the_known_masked_names():
     assert "nexttoken" in sweep()
 
 
-def test_refreshtokenstrategy_is_still_an_enum_setting():
-    """The reason for ALLOWED["refreshtokenstrategy"] holds in the installed model."""
+def _refreshtokenstrategy_members():
+    """``(service:Operation, member shape)`` for every field normalised to
+    ``refreshtokenstrategy`` in the output of an allowed operation, in every
+    service of the installed botocore (the reach of the ALLOWED entry)."""
     session = botocore.session.get_session()
-    if "amplifygen3" not in session.get_available_services():
-        pytest.skip("amplifygen3 is not in this botocore (added in 1.44.19)")
-    oidc = (
-        session.get_service_model("amplifygen3")
-        .operation_model("GetIdentityProviderConfig")
-        .output_shape.members["IdentityProviderConfig"]
-        .members["Oidc"]
-    )
-    member = oidc.members["RefreshTokenStrategy"]
-    assert set(member.enum) == {"OFFLINE_ACCESS_SCOPE", "NO_SCOPE"}
-    assert not member.metadata.get("sensitive")
+    guard = ReadOnlyGuard()
+    found = []
+
+    def walk(shape, seen):
+        if shape.type_name == "structure":
+            if shape.name in seen:
+                return
+            for name, member in shape.members.items():
+                yield name, member
+                yield from walk(member, seen | {shape.name})
+        elif shape.type_name == "list":
+            yield from walk(shape.member, seen)
+        elif shape.type_name == "map":
+            yield from walk(shape.value, seen)
+
+    for service in session.get_available_services():
+        model = session.get_service_model(service)
+        for operation in model.operation_names:
+            if not guard.evaluate(service, operation)[0]:
+                continue
+            output = model.operation_model(operation).output_shape
+            if output is None:
+                continue
+            for name, member in walk(output, frozenset()):
+                if _NORM.sub("", name.lower()) == "refreshtokenstrategy":
+                    found.append((f"{service}:{operation}", member))
+    return found
+
+
+def _assert_enum_setting(where, member):
+    assert member.type_name == "string", where
+    enum = set(getattr(member, "enum", None) or [])
+    assert enum == {"OFFLINE_ACCESS_SCOPE", "NO_SCOPE"}, where
+    assert not member.metadata.get("sensitive"), where
+
+
+def test_every_refreshtokenstrategy_is_an_enum_setting():
+    """The reason for ALLOWED["refreshtokenstrategy"] holds wherever the name
+    appears, not only in amplifygen3: a later service whose field of that name
+    holds a token (no enum, or marked sensitive) fails here."""
+    found = _refreshtokenstrategy_members()
+    if not found:
+        pytest.skip("no RefreshTokenStrategy in this botocore (added in 1.44.19)")
+    for where, member in found:
+        _assert_enum_setting(where, member)
+    swept = sweep().get("refreshtokenstrategy", {}).get("ops", set())
+    assert set(swept) <= {where for where, _ in found}
+
+
+@pytest.mark.parametrize(
+    "model",
+    [
+        {
+            "type": "string",
+            "sensitive": True,
+            "enum": ["OFFLINE_ACCESS_SCOPE", "NO_SCOPE"],
+        },
+        {"type": "string"},
+        {"type": "string", "enum": ["OFFLINE_ACCESS_SCOPE", "NO_SCOPE", "TOKEN"]},
+    ],
+)
+def test_a_refreshtokenstrategy_that_may_hold_a_token_is_caught(model):
+    shape = botocore.model.StringShape("RefreshTokenStrategy", model)
+    with pytest.raises(AssertionError):
+        _assert_enum_setting("x:GetThing", shape)
