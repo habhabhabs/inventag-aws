@@ -1,0 +1,184 @@
+name: Newest AWS SDK (early warning)
+
+# Pull requests and pushes test the versions of requirements-lock.txt (the
+# reviewed SDK; see ci.yml). Users who run `pip install inventag-aws` get the
+# newest boto3 and botocore that requirements.txt allows. This workflow tests
+# that newest SDK, with the newest moto, once a week and by hand: the guard
+# sweeps, the deny-list tests, the moto check and the CLI tests under moto.
+# A failure opens (or comments on) one issue. It has no pull_request or push
+# trigger, so it never blocks a pull request. Run it by hand before a release
+# sign-off and name the SDK version it reports.
+"on":
+  schedule:
+    # Mondays at 04:00 UTC (a scheduled run uses the default branch)
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: latest-dependencies
+  cancel-in-progress: false
+
+jobs:
+  newest-sdk:
+    name: Tests on the newest boto3, botocore and moto
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: Set up Python
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: '3.13'
+
+    - name: Install the newest boto3, botocore and moto
+      id: install
+      shell: bash
+      run: |
+        python -m pip install --upgrade pip
+        # The newest versions requirements.txt allows, the dev tools at their
+        # pins, then boto3, botocore, s3transfer and moto at their newest
+        # (moto past its pin in requirements-dev.txt on purpose).
+        pip install -r requirements.txt -r requirements-dev.txt
+        pip install --upgrade boto3 botocore s3transfer "moto[all]"
+        pip list | grep -Ei '^(boto3|botocore|s3transfer|moto) '
+        python - >> "$GITHUB_OUTPUT" <<'EOF'
+        from importlib.metadata import version
+        for name in ("boto3", "botocore", "s3transfer", "moto"):
+            print(f"{name}={version(name)}")
+        EOF
+
+    # The two sweeps of the botocore models (secret-like fields, sensitive
+    # tokens and URLs), the deny-list and guard tests (every denied operation
+    # still exists), moto's answer to the installed botocore, and the CLI
+    # runs under moto that broke on 6 Dec 2026.
+    - name: Run the SDK-sensitive tests
+      id: tests
+      shell: bash
+      run: |
+        python -m pytest -q --timeout=300 -p no:cacheprovider \
+          --junitxml="$RUNNER_TEMP/newest-sdk-junit.xml" \
+          tests/unit/test_secret_field_sweep.py \
+          tests/unit/test_v150_p9_carryover.py \
+          tests/unit/test_v152_botocore_14419_denials.py \
+          tests/unit/test_review_security_guard.py \
+          tests/unit/test_read_only_guard*.py \
+          tests/unit/test_security_read_only_guard.py \
+          tests/unit/test_v131_guard_*.py \
+          tests/unit/test_moto_serves_the_installed_botocore.py \
+          tests/unit/test_readonlyaccess_only.py \
+          tests/unit/test_delta_details_not_read.py \
+          tests/unit/test_table_driven_services.py \
+          tests/unit/test_discovery_secret_masking.py \
+          tests/e2e/test_cli_*.py
+
+    # The newest versions requirements.txt resolves to, and the two hash-pinned
+    # locks that the packaged builds install.
+    - name: pip-audit
+      id: audit
+      if: always() && steps.install.outcome == 'success'
+      shell: bash
+      run: |
+        pip-audit -r requirements.txt
+        pip-audit --disable-pip -r requirements-lock.txt
+        pip-audit --disable-pip -r requirements-lock-build.txt
+
+    - name: Write the result to the job summary
+      if: always()
+      shell: bash
+      env:
+        BOTO3: ${{ steps.install.outputs.boto3 }}
+        BOTOCORE: ${{ steps.install.outputs.botocore }}
+        S3TRANSFER: ${{ steps.install.outputs.s3transfer }}
+        MOTO: ${{ steps.install.outputs.moto }}
+        INSTALL: ${{ steps.install.outcome }}
+        TESTS: ${{ steps.tests.outcome }}
+        AUDIT: ${{ steps.audit.outcome }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: |
+        python - > "$RUNNER_TEMP/newest-sdk-report.md" <<'EOF'
+        import os
+        import xml.etree.ElementTree as ET
+
+        env = os.environ
+        print("## Newest AWS SDK: "
+              + ("passed" if env["TESTS"] == "success" and env["AUDIT"] == "success" else "FAILED"))
+        print()
+        print("| Package | Version |")
+        print("| --- | --- |")
+        for name in ("BOTO3", "BOTOCORE", "S3TRANSFER", "MOTO"):
+            print(f"| {name.lower()} | {env[name] or 'not installed'} |")
+        print()
+        print(f"Install: {env['INSTALL']}. Tests: {env['TESTS'] or 'skipped'}. "
+              f"pip-audit: {env['AUDIT'] or 'skipped'}.")
+        print()
+        failed = []
+        path = os.path.join(env["RUNNER_TEMP"], "newest-sdk-junit.xml")
+        if os.path.exists(path):
+            for case in ET.parse(path).getroot().iter("testcase"):
+                if case.find("failure") is not None or case.find("error") is not None:
+                    failed.append(f"{case.get('classname')}::{case.get('name')}")
+        if failed:
+            print(f"### Failing tests ({len(failed)})")
+            print()
+            for name in failed:
+                print(f"- `{name}`")
+            print()
+        print(f"Run: {env['RUN_URL']}")
+        EOF
+        cat "$RUNNER_TEMP/newest-sdk-report.md" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Keep the report for the issue job
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: newest-sdk-report
+        path: ${{ runner.temp }}/newest-sdk-report.md
+        if-no-files-found: warn
+        retention-days: 30
+
+  # The only job with a write permission: it opens one issue, or comments on the
+  # open one, when the job above fails. No checkout, no repository code runs.
+  open-issue:
+    name: Open an issue on failure
+    needs: newest-sdk
+    if: always() && needs.newest-sdk.result == 'failure'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      issues: write
+    steps:
+    - name: Download the report
+      continue-on-error: true
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: newest-sdk-report
+        path: ${{ runner.temp }}/report
+
+    - name: Open or update the issue
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: |
+        title="Newest AWS SDK early warning failed"
+        body="$RUNNER_TEMP/report/newest-sdk-report.md"
+        if [ ! -s "$body" ]; then
+          body="$RUNNER_TEMP/body.md"
+          printf 'The run failed before it wrote a report: %s\n' "$RUN_URL" > "$body"
+        fi
+        number=$(gh issue list --state open --search "in:title \"$title\"" \
+          --json number,title --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
+        if [ -n "$number" ]; then
+          gh issue comment "$number" --body-file "$body"
+          echo "Commented on issue #$number"
+        else
+          gh issue create --title "$title" --body-file "$body"
+        fi
