@@ -107,6 +107,11 @@ ALLOWED = {
             "verificationtoken"
         ).split()
     },
+    # botocore 1.44.19, amplifygen3:GetIdentityProviderConfig. The model makes
+    # it an enum (OFFLINE_ACCESS_SCOPE, NO_SCOPE) and does not mark it
+    # sensitive: it names how a refresh token is obtained, it is not one.
+    "refreshtokenstrategy": "an enum setting (OFFLINE_ACCESS_SCOPE or NO_SCOPE), "
+    "not a token",
 }
 
 # Documented secrets that InvenTag never reads, proven by
@@ -216,3 +221,19 @@ def test_the_sweep_sees_the_models_and_the_known_masked_names():
     for name in ("SecretAccessKey", "MasterUserPassword", "ParameterValue"):
         assert is_secret_key(name)
     assert "nexttoken" in sweep()
+
+
+def test_refreshtokenstrategy_is_still_an_enum_setting():
+    """The reason for ALLOWED["refreshtokenstrategy"] holds in the installed model."""
+    session = botocore.session.get_session()
+    if "amplifygen3" not in session.get_available_services():
+        pytest.skip("amplifygen3 is not in this botocore (added in 1.44.19)")
+    oidc = (
+        session.get_service_model("amplifygen3")
+        .operation_model("GetIdentityProviderConfig")
+        .output_shape.members["IdentityProviderConfig"]
+        .members["Oidc"]
+    )
+    member = oidc.members["RefreshTokenStrategy"]
+    assert set(member.enum) == {"OFFLINE_ACCESS_SCOPE", "NO_SCOPE"}
+    assert not member.metadata.get("sensitive")
