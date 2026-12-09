@@ -69,13 +69,21 @@ jobs:
       - name: Analyze file changes (metadata only)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.number }}
         run: |
           echo "🔍 Analyzing changed files (metadata only, no code execution)"
           
-          # Get list of changed files without checking out code
-          CHANGED_FILES=$(gh api repos/${{ github.repository }}/pulls/${{ github.event.number }}/files --jq '.[].filename')
-          echo "Changed files:"
-          echo "$CHANGED_FILES"
+          # Get list of changed files without checking out code. The API
+          # returns 30 files per page: --paginate reads every page (the API
+          # lists at most 3000 files of a pull request).
+          files=$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" --jq '.[].filename')
+          CHANGED_FILES=()
+          if [ -n "$files" ]; then
+            mapfile -t CHANGED_FILES <<< "$files"
+          fi
+          echo "Changed files (${#CHANGED_FILES[@]}):"
+          printf '%s\n' "${CHANGED_FILES[@]}"
           
           # Security-sensitive file patterns
           SENSITIVE_PATTERNS=(
@@ -92,8 +100,12 @@ jobs:
           )
           
           SECURITY_RISK_SCORE=0
+          GITHUB_DIR_CHANGED=false
           
-          for file in $CHANGED_FILES; do
+          for file in "${CHANGED_FILES[@]}"; do
+            if [[ $file == .github/* ]]; then
+              GITHUB_DIR_CHANGED=true
+            fi
             for pattern in "${SENSITIVE_PATTERNS[@]}"; do
               if [[ $file =~ $pattern ]]; then
                 echo "🔍 Security-sensitive file: $file"
@@ -101,6 +113,13 @@ jobs:
               fi
             done
           done
+          
+          # A change to GitHub Actions code (workflows, actions, scripts,
+          # Dependabot) is at least MEDIUM, even when it is one file.
+          if [ "$GITHUB_DIR_CHANGED" = true ] && [ "$SECURITY_RISK_SCORE" -lt 3 ]; then
+            echo "🔍 Files under .github/ changed: at least MEDIUM"
+            SECURITY_RISK_SCORE=3
+          fi
           
           echo "Security risk score: $SECURITY_RISK_SCORE"
           
