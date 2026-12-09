@@ -292,31 +292,6 @@ def _section(anchor: str, heading: str, body: str) -> str:
     )
 
 
-def _service_rows(converter, rows: List[Dict[str, Any]]):
-    """The fields of one service, in the order of its default Excel sheet, and
-    for each resource its (field, value) pairs as that sheet has them."""
-    flattened = [converter._flatten_dict(row) for row in rows]
-    headers = set()
-    for flat in flattened:
-        headers.update(flat.keys())
-    fields = converter._get_logical_column_order(headers)
-    cells = [
-        [
-            (
-                f,
-                (
-                    flat[f]
-                    if f in flat
-                    else converter._format_structured_value(row.get(f, ""))
-                ),
-            )
-            for f in fields
-        ]
-        for row, flat in zip(rows, flattened)
-    ]
-    return fields, cells
-
-
 def _filled(value: Any) -> bool:
     """False for a cell that is empty in the Excel sheet (None or "")."""
     if type(value) is str:
@@ -515,11 +490,12 @@ _TD = [f'<td data-label="{text(h)}"{_CLASS.get(h, "")}><div>' for h in OVERVIEW_
 
 def _service_table(service: str, rows: List[Dict], converter) -> str:
     """One service: the overview table, and the "All fields" list under each
-    resource. The "All fields" list holds the filled (field, value) pairs that
-    :func:`_service_rows` gives, each as ``_cell(value)``. Made faster in
-    v1.5.3 with the same output: field headings and text values are escaped
-    once per service, a value's HTML is made once for the list and the
-    overview, and the overview looks only at the fields the service has."""
+    resource. The "All fields" list holds the filled (field, value) pairs of
+    the resource's row in the default Excel sheet, each as ``_cell(value)``.
+    Made faster in v1.5.3 with the same output: field headings and text
+    values are escaped once per service, a value's HTML is made once for the
+    list and the overview, and the overview looks only at the fields the
+    service has."""
     flattened = [converter._flatten_dict(row) for row in rows]
     headers = set()
     for flat in flattened:
