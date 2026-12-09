@@ -42,7 +42,7 @@ sidebar_position: 3
 
 `--finops-checks` 不需要額外的權限：這些檢查讀取掃描已有的行，不發出任何 AWS 呼叫。
 
-`--policy` 和 `inventag policy` 不需要額外的權限。它們讀取策略檔案和狀態快照，不發出任何 AWS 呼叫：測試在封鎖網路的情況下執行策略引擎和 `inventag policy check`。`inventag policy` 不需要憑證。帶 `--policy` 的掃描需要掃描本身所需的權限。
+`--policy` 和 `inventag policy` 不需要額外的權限。它們讀取策略檔案和狀態快照，不發出任何 AWS 呼叫：測試在遮蔽網路的情況下執行策略引擎和 `inventag policy check`。`inventag policy` 不需要憑證。帶 `--policy` 的掃描需要掃描本身所需的權限。
 
 ## 某個操作被拒絕時 {#when-an-action-is-refused}
 

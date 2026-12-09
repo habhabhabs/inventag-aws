@@ -44,7 +44,7 @@ sidebar_position: 3
 | R22 | 如果因為 tap 的 `main` 已前進而推送被拒絕，會在新的 `main` 上再做一次，並再次檢查版本。第二次被拒絕時任務失敗。 | `tests/unit/test_publish_tap.py::test_a_push_refused_because_main_moved_is_tried_once_more_on_the_new_main`, `tests/unit/test_publish_tap.py::test_a_second_refused_push_fails_the_run` |
 | R23 | 金鑰 `HOMEBREW_TAP_TOKEN` 只在唯一的推送步驟的 env 中。git 只透過 `GIT_ASKPASS` 的回答得到它，從不出現在 URL 或引數中。 | `tests/unit/test_packaging_workflow.py::test_the_token_is_in_the_env_of_the_push_step_only_and_never_traced`, `tests/unit/test_publish_tap.py::test_the_token_never_reaches_a_git_argument_the_output_or_the_tap` |
 | R24 | `publish-tap` 失敗時，它的最後一步會輸出手動發佈 formula 的命令，其中已填好版本號。 | `tests/unit/test_publish_tap.py::test_the_hand_procedure_is_printed_with_the_version_filled_in` |
-| R25 | 在每次不是 pull request 的執行中，Package 工作流的 `tap-status` 任務會在日誌和任務摘要中列出 `publish-tap` 的每個條件、它的值以及是否成立，最後給出 “publish-tap will run” 或 “publish-tap is skipped because: ...”，並指出第一個不成立的條件。它不讀取任何機密，所以權杖顯示為 “not checked”。 | `tests/unit/test_packaging_workflow.py::test_tap_status_names_the_first_false_condition`, `tests/unit/test_packaging_workflow.py::test_tap_status_reads_no_secret_checks_nothing_out_and_reads_values_from_env` |
+| R25 | 在每次不是 pull request 的執行中，Package 工作流的 `tap-status` 任務會在日誌和任務摘要中列出 `publish-tap` 的每個條件、它的值以及是否成立，最後給出 「publish-tap will run」 或 「publish-tap is skipped because: ...」，並指出第一個不成立的條件。它不讀取任何機密，所以權杖顯示為 「not checked」。 | `tests/unit/test_packaging_workflow.py::test_tap_status_names_the_first_false_condition`, `tests/unit/test_packaging_workflow.py::test_tap_status_reads_no_secret_checks_nothing_out_and_reads_values_from_env` |
 
 ## 推送之前 {#before-you-push}
 

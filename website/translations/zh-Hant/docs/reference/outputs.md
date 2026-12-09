@@ -72,7 +72,7 @@ InvenTag 寫入的其他位置只有你指定的檔案（`--log-file`、`--audit
 
 ## FinOps 工作表和 `finops_checks` 鍵 {#finops-sheet-and-the-finops_checks-key}
 
-使用 `--finops-checks` 時，預設工作簿以一個 `FinOps` 工作表結束。第一行是一條說明，然後是列出的結果，列為 `Check ID`、`Check`、`Result`、`Reason`、`Account`、`Region`、`Service`、`Resource Type`、`Resource ID`、`Name` 和 `Observed`，按檢查 ID、帳戶、區域和資源 ID 排序。隨後是一張表，列出每項檢查的計數（`Fail`、`Not evaluated`、`Pass`）。使用 `--template` 時不寫 `FinOps` 工作表。
+使用 `--finops-checks` 時，預設工作簿以一個 `FinOps` 工作表結束。第一列是一條說明，然後是列出的結果，列為 `Check ID`、`Check`、`Result`、`Reason`、`Account`、`Region`、`Service`、`Resource Type`、`Resource ID`、`Name` 和 `Observed`，按檢查 ID、帳戶、區域和資源 ID 排序。隨後是一張表，列出每項檢查的計數（`Fail`、`Not evaluated`、`Pass`）。使用 `--template` 時不寫 `FinOps` 工作表。
 
 命令列不為這些結果寫 JSON 檔案。在 Python 中，`CloudBOMGenerator.generate_multi_account_bom()` 的結果帶有 `finops_checks` 鍵，用 `json` 輸出格式寫出的 JSON 報告的 `metadata` 中也有這個鍵。不使用該引數時沒有這個鍵。欄位見 [FinOps 檢查](../guides/finops-checks.md#the-finops_checks-result)。
 
@@ -83,12 +83,12 @@ InvenTag 寫入的其他位置只有你指定的檔案（`--log-file`、`--audit
 
 使用 `--enable-cost-analysis` 時，預設工作簿有一個 `Cost Analysis` 工作表。它的第一列說明這些數字是根據 AWS Pricing API 得出的估算值，不是你的帳單。各表按以下順序排列：`Summary`、按服務的每月估算費用、最貴的資源（前 50 個）、成本趨勢、可能被遺忘的資源和建議。`Summary` 之後的每張表在沒有列時都會省略。
 
-成本趨勢表的標題是「Billed cost by account and service, last two full months (Cost Explorer; a service total, not a resource's cost)」。每個帳戶和服務一列，來自該帳戶自己的 Cost Explorer 帳單，欄位如下：
+成本趨勢表的標題是「Billed cost by account and service, last two full months (Cost Explorer; a service total, not a resource's cost)」。每個帳戶和服務一列，來自該帳戶自己的 Cost Explorer 帳單，欄如下：
 
-| 欄位 | 內容 |
+| 欄 | 內容 |
 |---|---|
 | `Account` | 資源所在的帳戶 ID |
-| `Service` | 報告中所用的服務名稱，例如 `EC2` 或 `S3` |
+| `Service` | 報告中所用的服務名，例如 `EC2` 或 `S3` |
 | `Resources` | 該帳戶在報告中該服務的資源數量 |
 | `Earlier month` | 執行之前兩個完整月份中較早的一個，格式為 `YYYY-MM` |
 | `Billed (USD)`（第一個） | Cost Explorer 在該月對該服務計費的金額 |
@@ -96,13 +96,13 @@ InvenTag 寫入的其他位置只有你指定的檔案（`--log-file`、`--audit
 | `Billed (USD)`（第二個） | Cost Explorer 在較晚月份對該服務計費的金額 |
 | `Change %` | 從較早月份到較晚月份的變化，四捨五入到一位小數。從零帳單開始時，較晚月份有計費則為 100，否則為 0 |
 | `Direction` | `increasing` 或 `decreasing`；任一方向的變化小於 5% 時為 `stable` |
-| `Billing names counted` | 該列中累加的 Cost Explorer 服務名稱，用逗號分隔 |
+| `Billing names counted` | 該列中累加的 Cost Explorer 服務名，用逗號分隔 |
 
-金額欄顯示 Cost Explorer 回傳的單位：所有列單位相同時為 `Billed (USD)`，否則為 `Billed (unit as returned)`，此時每個儲存格以其單位結尾。一列是該帳戶中某服務的總額，不是單一資源的成本，也不會在資源之間分攤。服務的數字是其列中所示計費名稱的總和。`EC2 - Other`（磁碟區、NAT 閘道、資料傳輸）是單獨的計費名稱，不在 EC2 的列中；`Amazon EC2 Container Registry (ECR)` 也不在其中。趨勢請求被拒絕或失敗的帳戶，或沒有工作階段的帳戶，沒有任何列，執行會用一則警告說明。月份是執行之前的兩個完整月份。
+金額欄顯示 Cost Explorer 返回的單位：所有列單位相同時為 `Billed (USD)`，否則為 `Billed (unit as returned)`，此時每個單元格以其單位結尾。一列是該帳戶中某服務的總額，不是單個資源的成本，也不會在資源之間分攤。服務的數字是其列中所示計費名稱的總和。`EC2 - Other`（卷、NAT 閘道器、資料傳輸）是單獨的計費名稱，不在 EC2 的列中；`Amazon EC2 Container Registry (ECR)` 也不在其中。趨勢請求被拒絕或失敗的帳戶，或沒有會話的帳戶，沒有任何列，執行會用一條警告說明。月份是執行之前的兩個完整月份。
 
-在 Python 中，同樣的列是 `CloudBOMGenerator.generate_multi_account_bom()` 結果中的 `cost_analysis["cost_trends"]`。每個項目有 `account_id`、`service`、`billing_names`、`resource_count`、`previous_month`、`current_month`、`previous_monthly_cost`、`current_monthly_cost`、`cost_change_percentage`、`trend_direction`、`alert_triggered` 和 `unit`。在 v1.5.0 之前，沒有任何工作表顯示趨勢；`cost_trends` 的每個項目指向一個資源（`resource_id`），內容是服務總額除以其資源數量。這些項目已經移除：從 `cost_trends` 讀取 `resource_id` 的程式碼，必須改為讀取每個帳戶和服務的一個項目。見 [FinOps 檢查](../guides/finops-checks.md#the-cost-trend-of---enable-cost-analysis)。
+在 Python 中，同樣的列是 `CloudBOMGenerator.generate_multi_account_bom()` 結果中的 `cost_analysis["cost_trends"]`。每個條目有 `account_id`、`service`、`billing_names`、`resource_count`、`previous_month`、`current_month`、`previous_monthly_cost`、`current_monthly_cost`、`cost_change_percentage`、`trend_direction`、`alert_triggered` 和 `unit`。在 v1.5.0 之前，沒有任何工作表顯示趨勢；`cost_trends` 的每個條目指向一個資源（`resource_id`），內容是服務總額除以其資源數量。這些條目已經移除：從 `cost_trends` 讀取 `resource_id` 的程式碼，必須改為讀取每個帳戶和服務的一個條目。見 [FinOps 檢查](../guides/finops-checks.md#the-cost-trend-of---enable-cost-analysis)。
 
-未針對真實 AWS 驗證：真實帳戶回傳的帳單，包括管理（付款）帳戶和成員帳戶各自看到的內容。
+未針對真實 AWS 驗證：真實帳戶返回的帳單，包括管理（付款）帳戶和成員帳戶各自看到的內容。
 
 ## 策略發現項 {#policy-findings}
 
@@ -112,16 +112,16 @@ InvenTag 寫入的其他位置只有你指定的檔案（`--log-file`、`--audit
 |---|---|---|
 | `.json` | 完整結果 | `json` |
 | `.sarif` | SARIF 2.1.0，供程式碼掃描工具使用 | `sarif` |
-| `.xml` | JUnit XML，每個策略一個測試案例 | `junit` |
+| `.xml` | JUnit XML，每個策略一個測試用例 | `junit` |
 | `.md` | Markdown 表格，每個策略最多 50 列 | `markdown` |
 
-掃描預設寫出 `.json`，除非 `--policy-format` 另有指定。`inventag policy check` 把文字列印到螢幕，除非 `--format` 指定了檔案格式，否則不寫檔案；以結束代碼 1 或 2 結束時不寫任何內容。在 Linux 和 macOS 上，這些檔案只有其擁有者可以讀寫（模式 0600），無論來自掃描還是 `inventag policy check`；InvenTag 為它們新建的資料夾為模式 0700，既有的資料夾保持原有模式。
+掃描預設寫出 `.json`，除非 `--policy-format` 另有指定。`inventag policy check` 把文字列印到螢幕，除非 `--format` 指定了檔案格式，否則不寫檔案；以結束代碼 1 或 2 結束時不寫任何內容。在 Linux 和 macOS 上，這些檔案只有其所有者可以讀寫（模式 0600），無論來自掃描還是 `inventag policy check`；InvenTag 為它們新建的資料夾為模式 0700，已有的資料夾保持原有模式。
 
-JSON 檔案有這些頂層鍵：`schema_version`、`inventag_version`、`now`、`snapshot`、`baseline`、`policies`、`summary`、`findings`、`not_evaluated_units`、`not_evaluated_policies` 和 `unused_waivers`。鍵已排序，檔案以換行字元結尾。其中沒有主機名稱、使用者名稱、絕對路徑或時鐘時間，所以相同的快照和策略得到相同的位元組。InvenTag 隨附了它的 JSON Schema（`inventag/policy/outputs/schemas/policy-findings-1.json`）；其 `$id` 是名稱 `urn:inventag:schema:policy-findings:1`，不是網址。
+JSON 檔案有這些頂層鍵：`schema_version`、`inventag_version`、`now`、`snapshot`、`baseline`、`policies`、`summary`、`findings`、`not_evaluated_units`、`not_evaluated_policies` 和 `unused_waivers`。鍵已排序，檔案以換行符結尾。其中沒有主機名、使用者名稱、絕對路徑或時鐘時間，所以相同的快照和策略得到相同的位元組。InvenTag 隨附了它的 JSON Schema（`inventag/policy/outputs/schemas/policy-findings-1.json`）；其 `$id` 是名稱 `urn:inventag:schema:policy-findings:1`，不是網址。
 
-- `findings` 列出結果為 `fail`、`waived` 或 `not_evaluated` 的每一列。`pass` 和策略未選中的列（`out_of_scope`）只計入 `summary` 和每個策略的 `counts`，不會列出。
-- `not_evaluated` 發現項有 `reason`：`identity_only`、`field_missing`、`tags_not_read`、`listing_not_read`、`not_comparable`、`not_convertible` 或 `value_too_long`。資料缺口永遠不算通過。
-- `not_evaluated_units` 列出掃描中未讀取、而策略本需要的清單。`unused_waivers` 列出沒有匹配任何內容的豁免，並帶有 `why`：`no match`、`expired`、`unknown policy` 或 `superseded`。
+- `findings` 列出結果為 `fail`、`waived` 或 `not_evaluated` 的每一列。`pass` 和策略未選取的列（`out_of_scope`）只計入 `summary` 和每個策略的 `counts`，不會列出。
+- `not_evaluated` 發現項有 `reason`：`identity_only`、`field_missing`、`tags_not_read`、`listing_not_read`、`not_comparable`、`not_convertible` 或 `value_too_long`。資料缺口永遠不算透過。
+- `not_evaluated_units` 列出掃描中未讀取、而策略本需要的列表。`unused_waivers` 列出沒有匹配任何內容的豁免，並帶有 `why`：`no match`、`expired`、`unknown policy` 或 `superseded`。
 - 使用 `inventag policy check` 時，`summary.exit_code` 是 0、7 或 8。在掃描中，它是掃描的結束代碼：0、3、4、5、6 或 7（5、6、3 和 4 優先於 7），文字的最後一行也給出同一個結束代碼。
 - 資源欄位的值只有在使用 `--show-values` 時才顯示，被遮蔽的值仍然遮蔽。SARIF 和 JUnit 從不帶值。
 
@@ -167,7 +167,7 @@ inventag --create-excel --create-html
 - **摘要：** 報告中的帳戶和區域、資源數量和服務數量、檔案寫出的時間、執行說明、
   按服務統計的資源（含合計）以及按區域統計的資源。
 - **按服務列出的資源：** 每個服務一個摺疊的部分。展開一個部分即可看到它的資源。
-  它的表格與預設 Excel 報告中該服務的工作表的列相同，有七欄：Resource（名稱和 ID）、
+  它的表格與預設 Excel 報告中該服務的工作表列相同，有七欄：Resource（名稱和 ID）、
   Type、Region、Account、State、Created 和 Tags（前三個標籤以及其餘標籤的數量）。
   每一欄顯示一個固定欄位列表中第一個有值的欄位；資源沒有其中任何欄位時，該欄為空。
   在每個資源下方，**All fields** 會展開一個列表，列出該資源在該工作表中那一列所有有值的欄位及其欄標題
@@ -180,11 +180,10 @@ inventag --create-excel --create-html
   `--finops-checks` 或 `--finops-cost-allocation` 時出現。在發現項表格中，工作表的
   `Check ID` 和 `Check` 兩欄合為一欄 `Check`（例如 `FIN-001: Stopped instance`）。
 - **覆蓋範圍和錯誤：** 帳戶、每個帳戶中列表呼叫的結束方式（`ok`、`empty`、
-  `denied` 及其他結果），以及被拒絕的權限。
-  帳戶表的 `Read in part` 欄在帳戶的掃描提前停止，
-  或其中有列表沒有讀取時為 `Yes`，與執行說明 “Not read in account” 所列的帳戶相同。
+  `denied` 及其他結果），以及被拒絕的權限。帳戶表的 `Read in part` 欄在帳戶的掃描提前停止，
+  或其中有列表沒有讀取時為 `Yes`，與執行說明 「Not read in account」 所列的帳戶相同。
 
-檔案中沒有任何表格超過 10 欄。超過 10 欄的表格（例如包含很多鍵的被拒絕權限表）會按每個儲存格一列寫出，
+檔案中沒有任何表格超過 10 欄。超過 10 欄的表格（例如包含很多鍵的被拒絕權限表）會按每個單元格一列寫出，
 欄為 Row、Field 和 Value。
 
 該檔案不包含 `--enable-cost-analysis` 的 Cost Analysis 表格，也不包含
@@ -215,13 +214,13 @@ HTML 檔案包含來自你的 AWS 帳戶的資料：資源名稱、ID、標籤�
 
 :::
 
-在寬度不超過 768 像素的螢幕上，每個資源顯示為一組標籤和值，而不是表格的一列。
+在寬度不超過 768 畫素的螢幕上，每個資源顯示為一組標籤和值，而不是表格的一列。
 檔案帶有列印樣式：它們隱藏目錄，列印時展開所有部分和所有 **All fields** 列表，
 並要求瀏覽器不要把表格中一個資源的那一列拆到兩頁。由於所有列表都會展開列印，
 大型報告會列印很多頁（174 個模擬資源列印為 173 頁 A4）。
 
 版面配置已在 Chromium（無介面，透過 Playwright）中使用模擬資料目視檢查：寬度 1440 和
-390 像素，以及列印為 PDF。未針對其他瀏覽器（Firefox、Safari、Edge）或真實手機驗證：
+390 畫素，以及列印為 PDF。未針對其他瀏覽器（Firefox、Safari、Edge）或真實手機驗證：
 檔案的外觀和列印效果。
 
 下面的範例來自針對模擬 AWS 的離線執行（範例資料）。
@@ -419,7 +418,7 @@ bom-reports/20261112_090000/multi_account_bom_20261112_090000.xlsx
 ## 終端輸出 {#terminal-output}
 
 不使用 `--verbose` 時，執行會列印警告、錯誤和已寫出的檔案。
-使用範本時，每個檔案會列印為 `Wrote <path>`，如果啟用了標籤策略，隨後還有一行標籤策略摘要。不使用範本時，預設報告會列印為 `Data exported to <path>`；使用 `--create-html` 時，HTML 檔案也有自己的一行 `Data exported to <path>`。使用 `--policy` 時，一律會列印策略摘要；`Policy findings: <path>` 這一行以 INFO 層級記錄，只在使用 `--verbose` 時顯示。完全不帶選項時，`inventag` 會列印說明頁面並以結束代碼 2 結束。
+使用範本時，每個檔案會列印為 `Wrote <path>`，如果啟用了標籤策略，隨後還有一行標籤策略摘要。不使用範本時，預設報告會列印為 `Data exported to <path>`；使用 `--create-html` 時，HTML 檔案也有自己的一行 `Data exported to <path>`。使用 `--policy` 時，總是會列印策略摘要；`Policy findings: <path>` 這一行以 INFO 級別記錄，只在使用 `--verbose` 時顯示。完全不帶選項時，`inventag` 會列印幫助頁面並以結束代碼 2 結束。
 
 ## 結束代碼 {#exit-codes}
 
