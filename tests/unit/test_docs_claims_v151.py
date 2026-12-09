@@ -72,11 +72,49 @@ def test_the_privacy_note_in_the_file_matches_the_page():
     assert "Keep it private, as you keep the Excel report." in html_report.PRIVACY_NOTE
 
 
-def test_the_changelog_lists_the_flag_under_added_in_unreleased():
-    text = (ROOT / "CHANGELOG.md").read_text()
-    unreleased = text.split("## [Unreleased]", 1)[1].split("\n## [", 1)[0]
-    assert "### Added" in unreleased
-    assert "`--create-html`" in unreleased.split("### Added", 1)[1]
+def _changelog_section(text, heading):
+    """The body of ``## [heading]`` up to the next ``## [`` heading ("" if none)."""
+    parts = text.split(f"\n## [{heading}]", 1)
+    return parts[1].split("\n## [", 1)[0] if len(parts) == 2 else ""
+
+
+def _home_of_the_flag(version):
+    """[Unreleased] until v1.5.1 is cut, then [v1.5.1].
+
+    The release job's version commit moves [Unreleased] into the new version's
+    section and writes inventag/_version.py in the same commit, so the version
+    says which section must hold the entry.
+    """
+    released = tuple(int(n) for n in version.split(".")) >= (1, 5, 1)
+    return "v1.5.1" if released else "Unreleased"
+
+
+def _assert_flag_under_added(text, version):
+    home = _home_of_the_flag(version)
+    section = _changelog_section(text, home)
+    assert "### Added" in section, home
+    assert "`--create-html`" in section.split("### Added", 1)[1], home
+
+
+def test_the_changelog_lists_the_flag_under_added_in_its_release():
+    """Valid before and after the version commit (the old test read [Unreleased]
+    only, so it failed on main once v1.5.1 was released)."""
+    from inventag._version import __version__
+
+    _assert_flag_under_added((ROOT / "CHANGELOG.md").read_text(), __version__)
+
+
+def test_the_changelog_check_holds_on_both_sides_of_the_version_commit():
+    entry = "### Added\n\n- `--create-html`: writes the report as HTML.\n"
+    before = f"# Changelog\n\n## [Unreleased]\n\n{entry}\n## [v1.5.0] - x\n"
+    after = f"# Changelog\n\n## [Unreleased]\n\n## [v1.5.1] - y\n\n{entry}"
+    _assert_flag_under_added(before, "1.5.0")
+    _assert_flag_under_added(after, "1.5.1")
+    _assert_flag_under_added(after + "\n## [v1.5.2] - z\n", "1.5.2")
+    with pytest.raises(AssertionError):
+        _assert_flag_under_added(after, "1.5.0")
+    with pytest.raises(AssertionError):
+        _assert_flag_under_added(before, "1.5.1")
 
 
 SETS_NO_CONTENT_TYPE = {
