@@ -642,9 +642,14 @@ def test_the_smoke_scan_runs_against_a_moto_server_outside_the_executable():
         if "pip install" in s.get("run", "") and "moto" in s["run"]
     ]
     assert len(pins) == 1
+    # The step reads the moto version from requirements-dev.txt (architect
+    # ruling C-13.4), so a Dependabot moto update needs no workflow edit.
     dev = (ROOT / "requirements-dev.txt").read_text(encoding="utf-8")
-    pinned = re.search(r"^moto\[all\]==([\d.]+)", dev, re.M).group(1)
-    assert f'"moto[server]=={pinned}"' in pins[0]
+    assert re.search(r"^moto\[all\]==([\d.]+)", dev, re.M)
+    assert "requirements-dev.txt" in pins[0]
+    assert r"s/^moto\[all\]==\([0-9][0-9.]*\).*/\1/p" in pins[0]
+    assert '"moto[server]==$moto"' in pins[0]
+    assert not re.search(r"moto\[server\]==\d", pins[0])
 
 
 def test_the_smoke_checks_that_the_uninstall_left_nothing():
