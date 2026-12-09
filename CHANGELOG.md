@@ -43,13 +43,12 @@ the flag is unchanged; the changelog lists it under Added.
   second was "Some services have billing usage but no discovered resources
   (they may have untagged resources)." and is now "Some services have
   billing usage but no discovered resources."
-- Five `--verbose` lines say what they count. Counts named "resources" no
-  longer include the rows marked "detected from billing". Old and new text:
+- Five `--verbose` lines say what they count. Old and new text:
   - "Comprehensive discovery complete: {N} resources from {K} services in
     {t}s" is now "Comprehensive discovery complete in {t}s. Discovered
     resources: {R}. Services with discovered resources: {S}."
   - "Post-processing complete: {N} unique resources" is now "Post-processing
-    complete. Rows after removing duplicates: {N}."
+    complete: duplicates were removed."
   - "Added {n} services found only on the bill (no resources discovered;
     listed as 'detected from billing')" is now "Added one row for each billed
     service with no discovered resources (marked 'detected from billing')."
@@ -59,10 +58,12 @@ the flag is unchanged; the changelog lists it under Added.
   - "Comprehensive discovery complete. Found {N} unique resources across {M}
     services." is now "Discovery complete. Discovered resources: {R}.
     Services with discovered resources: {S}." When rows marked "detected from
-    billing" are in the report, it is "Discovery complete. Rows: {N}.
-    Services: {M}. Discovered resources: {R}. Services with discovered
-    resources: {S}. The other rows are billed services with no discovered
-    resources (marked 'detected from billing')."
+    billing" are in the report, a sentence follows: "Billed services with no
+    discovered resources have one row each (marked 'detected from billing');
+    they are not in these counts."
+  In these lines, the counts are of discovered resources only; rows marked
+  'detected from billing' are not counted. The totals of the report
+  (`Total resources`) are unchanged and include them.
 - The progress spinner is written only when the output is a terminal. In a
   log file that holds both output streams, a warning is no longer written on
   the same line behind a spinner frame.
