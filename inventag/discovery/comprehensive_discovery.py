@@ -2310,10 +2310,7 @@ class ComprehensiveAWSDiscovery:
             resource["billing_validated"] = service in self.billing_services
             resource["monthly_spend"] = self.billing_spend.get(service, 0.0)
 
-        self.logger.info(
-            "📊 Post-processing complete. Rows after removing duplicates: "
-            f"{len(self.resources)}."
-        )
+        self.logger.info("📊 Post-processing complete: duplicates were removed.")
 
     def _enhance_s3_buckets(self):
         """Use boto3 APIs to get correct regions and metadata for all services."""

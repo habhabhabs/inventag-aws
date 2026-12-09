@@ -50,7 +50,7 @@ class ProgressSpinner:
         """The frames are for a person at a terminal; a log gets none."""
         try:
             return bool(sys.stdout.isatty())
-        except (AttributeError, ValueError):
+        except (AttributeError, ValueError, OSError):
             return False
 
     def start(self):
@@ -551,11 +551,9 @@ class AWSResourceInventory:
         # Step 13: every row says which API returned it
         self._label_sources()
 
-        discovered_services = len(self._get_discovered_services())
-
         # no count from billing data (CodeQL: billing is private data).
-        # R and S count rows that a discovery call returned; the other rows
-        # are billed services with no resources ("detected from billing").
+        # Only rows that a discovery call returned are counted. The number of
+        # all rows is not logged: it would show the count of billed services.
         found = [
             r
             for r in self.resources
@@ -570,10 +568,9 @@ class AWSResourceInventory:
             self.logger.info(f"Discovery complete. {counted}")
         else:
             self.logger.info(
-                f"Discovery complete. Rows: {len(self.resources)}. "
-                f"Services: {discovered_services}. {counted} "
-                "The other rows are billed services with no discovered "
-                "resources (marked 'detected from billing')."
+                f"Discovery complete. {counted} Billed services with no "
+                "discovered resources have one row each (marked 'detected from "
+                "billing'); they are not in these counts."
             )
         return self.resources
 
