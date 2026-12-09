@@ -17,8 +17,7 @@ the flag is unchanged; the changelog lists it under Added.
   output flag still writes the Excel report only, so a default run prints no
   warning for it.
 - Three texts of the dynamic discovery of billed services no longer name a
-  service from billing, as the v1.5.0 entry says of every log line. Old and
-  new text:
+  service from billing. Old and new text:
   - "Resources found in: {services}" (`--verbose`) is now "Dynamic discovery
     found resources for some billed services."
   - The warning "Fallback discovery failed for {service}: {error type} Run
@@ -27,6 +26,47 @@ the flag is unchanged; the changelog lists it under Added.
     a warning. The `--debug` line after it still names the service.
   - The progress text "Fallback: {service} ({n}/5)" is now "Fallback
     discovery".
+- Ten more lines of the dynamic discovery no longer name a service or print
+  the AWS error text at default level or with `--verbose`. Each warning and
+  error keeps its level; a `--debug` line after it keeps the old text. Old
+  and new text:
+  - Info, now debug with the same text: "Attempting dynamic discovery for
+    service: {service} (client: {client})".
+  - Warning "Dynamic discovery failed for {service} in {region}: {error}" is
+    now "Dynamic discovery failed for a service in {region}: {error type}.
+    Run with --debug for the detail."
+  - Error "Optimized dynamic discovery failed: {error}" is now "Optimized
+    dynamic discovery failed: {error type}. Run with --debug for the
+    detail."
+  - Info, now debug with the same text: "Starting optimized discovery for
+    {n} tasks using {n} parallel workers".
+  - Warning "Task failed for {service}-{region}: {error}" is now "A dynamic
+    discovery task failed in {region}: {error type}. Run with --debug for
+    the detail."
+  - Warning "Operation {operation} failed for {service}: {error type} Run
+    with --debug for the detail." is now "Operation {operation} failed:
+    {error type}. Run with --debug for the detail."
+  - Warning "{service} in {region} failed ({error type}); its resources there
+    are not listed. Run with --debug for the detail." is now "Dynamic
+    discovery of a service in {region} failed ({error type}); its resources
+    there are not listed. Run with --debug for the detail."
+  - Warning "Failed to create client for {service}: {error type} Run with
+    --debug for the detail." is now "Failed to create a client for a
+    service: {error type}. Run with --debug for the detail."
+  - Warning "Failed to get operations for {service}: {error type} Run with
+    --debug for the detail." is now "Failed to get the operations of a
+    service: {error type}. Run with --debug for the detail."
+  - Warning "No permission for {service} ({operation} in {region}: {error
+    code}). Resources of this service are skipped." is now "No permission
+    for {operation} in {region} ({error code}). Resources of that service
+    are skipped. Run with --debug for the service." It still shows once for
+    each service.
+- From this release, a run prints by default and with `--verbose` no name of
+  a service taken from billing, no list or count of billed services, no
+  billed amount and no billing period. Regions, operation names, AWS error
+  codes, error types, counts of failures and the totals of the report are
+  printed. `--debug` output names services and holds AWS's error text, as
+  before. v1.5.0 to v1.5.3 printed such names in the warnings listed here.
 - Exit codes, files and report content are unchanged.
 
 ## [v1.5.3] - 2026-12-09
