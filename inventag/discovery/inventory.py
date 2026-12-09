@@ -1578,10 +1578,8 @@ class AWSResourceInventory:
                     )
                 except Exception as e:
                     self.logger.warning(
-                        (
-                            f"Operation {operation_name} failed for {service_display_name}: {type(e).__name__}"
-                        )
-                        + " Run with --debug for the detail."
+                        f"Operation {operation_name} failed: {type(e).__name__}. "
+                        "Run with --debug for the detail."
                     )
                     self.logger.debug(
                         f"Operation {operation_name} failed for {service_display_name}: {e}"
@@ -1590,6 +1588,10 @@ class AWSResourceInventory:
 
         except Exception as e:
             self.logger.warning(
+                f"Failed to create a client for a service in {region}: "
+                f"{type(e).__name__}. Run with --debug for the detail."
+            )
+            self.logger.debug(
                 f"Failed to create client for {client_name} in {region}: {e}"
             )
 
