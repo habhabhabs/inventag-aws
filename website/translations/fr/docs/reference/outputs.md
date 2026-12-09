@@ -213,12 +213,24 @@ inventag --create-excel --create-html
 
 **Ce que contient le fichier**, dans cet ordre :
 
-- **Résumé :** les ressources par service (avec un total), les ressources par
-  région et les notes de l’exécution.
+- **Sommaire :** des liens vers les sections, avec chaque service et son
+  nombre de ressources.
+- **Résumé :** les comptes et les régions du rapport, le nombre de ressources
+  et de services, l’heure d’écriture du fichier, les notes de l’exécution,
+  les ressources par service (avec un total) et les ressources par région.
 - **Ressources par service :** une section fermée pour chaque service. Ouvrez
-  une section pour voir son tableau. Chaque tableau a les mêmes colonnes et
-  lignes que la feuille du service dans le rapport Excel par défaut, avec les
-  valeurs secrètes masquées en `***REDACTED***` de la même façon.
+  une section pour voir ses ressources. Son tableau a les mêmes lignes que la
+  feuille du service dans le rapport Excel par défaut et sept colonnes :
+  Resource (le nom et l’ID), Type, Region, Account, State, Created et Tags
+  (les trois premières étiquettes et le nombre des autres). Chaque colonne
+  montre le premier champ renseigné d’une liste fixe de champs, et reste vide
+  quand la ressource n’en a aucun. Sous chaque ressource, **All fields**
+  ouvre la liste de tous les champs renseignés de la ligne de la ressource
+  dans cette feuille, avec l’en-tête de leur colonne (y compris les colonnes
+  `raw_data.*` et `tags.*`), dans l’ordre des colonnes de la feuille. Les
+  champs vides sont omis dans le fichier HTML seulement ; le rapport Excel ne
+  change pas. Les valeurs secrètes sont masquées en `***REDACTED***` comme
+  dans le rapport Excel.
 - **Conformité des étiquettes :** le résumé d’une politique d’étiquetage,
   seulement quand l’exécution en a vérifié une (par exemple avec un modèle de
   politique d’étiquetage).
@@ -226,13 +238,21 @@ inventag --create-excel --create-html
   tableau des groupes de sécurité, seulement avec `--enable-network-analysis`
   ou `--enable-security-analysis`.
 - **FinOps** et **FinOps costs :** les mêmes tableaux que les feuilles Excel,
-  seulement avec `--finops-checks` ou `--finops-cost-allocation`.
+  seulement avec `--finops-checks` ou `--finops-cost-allocation`. Dans le
+  tableau des constats, les colonnes `Check ID` et `Check` de la feuille
+  forment une seule colonne `Check` (par exemple
+  `FIN-001: Stopped instance`).
 - **Couverture et erreurs :** les comptes, la façon dont les appels de liste
   se sont terminés dans chaque compte (`ok`, `empty`, `denied` et les autres
   résultats), et les autorisations refusées. La colonne `Read in part` du
   tableau des comptes vaut `Yes` quand le compte s’est arrêté avant la fin de
   son analyse ou qu’une de ses listes n’a pas été lue : les mêmes comptes que
   nomme une note d’exécution « Not read in account ».
+
+Aucun tableau du fichier n’a plus de 10 colonnes. Un tableau qui en aurait
+plus (par exemple un tableau des autorisations refusées avec beaucoup de
+clés) est écrit avec une ligne par cellule, dans les colonnes Row, Field et
+Value.
 
 Le fichier ne contient pas les tableaux Cost Analysis de
 `--enable-cost-analysis` ni les constats de `--policy` (ils sont dans
@@ -274,10 +294,19 @@ fichier Excel.
 
 :::
 
-Le fichier a des styles d’impression : ils masquent la table des matières et
-demandent au navigateur de ne pas couper une ligne de tableau entre deux
-pages. Non vérifié dans un navigateur : l’aspect et l’impression du fichier,
-et si une section fermée s’imprime ouverte.
+Sur un écran de 768 pixels de large ou moins, chaque ressource s’affiche
+comme un bloc de libellés et de valeurs au lieu d’une ligne de tableau. Le
+fichier a des styles d’impression : ils masquent la table des matières,
+impriment ouvertes toutes les sections et toutes les listes **All fields**,
+et demandent au navigateur de ne pas couper entre deux pages la ligne d’une
+ressource dans le tableau. Comme toutes les listes s’impriment ouvertes, un
+grand rapport occupe beaucoup de pages (173 pages A4 pour 174 ressources
+simulées).
+
+La mise en page a été vérifiée à l’œil dans Chromium (sans interface, avec
+Playwright) avec des données simulées : à 1440 et 390 pixels de large, et
+imprimée en PDF. Non vérifié dans d’autres navigateurs (Firefox, Safari,
+Edge) ni sur un vrai téléphone : l’aspect et l’impression du fichier.
 
 Les exemples ci-dessous viennent d’une exécution hors ligne sur un AWS simulé
 (données d’exemple).

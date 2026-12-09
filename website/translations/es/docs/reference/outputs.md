@@ -210,12 +210,25 @@ inventag --create-excel --create-html
 
 **Qué contiene el archivo**, en este orden:
 
-- **Resumen:** recursos por servicio (con un total), recursos por región y
-  las notas de la ejecución.
+- **Contenido:** enlaces a las secciones, con cada servicio y su número de
+  recursos.
+- **Resumen:** las cuentas y regiones del informe, el número de recursos y de
+  servicios, la hora en que se escribió el archivo, las notas de la
+  ejecución, los recursos por servicio (con un total) y los recursos por
+  región.
 - **Recursos por servicio:** una sección cerrada por cada servicio. Abre una
-  sección para ver su tabla. Cada tabla tiene las mismas columnas y filas que
-  la hoja del servicio en el informe de Excel predeterminado, con los valores
-  secretos enmascarados como `***REDACTED***` de la misma forma.
+  sección para ver sus recursos. Su tabla tiene las mismas filas que la hoja
+  del servicio en el informe de Excel predeterminado y siete columnas:
+  Resource (el nombre y el ID), Type, Region, Account, State, Created y Tags
+  (las tres primeras etiquetas y cuántas más hay). Cada columna muestra el
+  primer campo con valor de una lista fija de campos, y queda vacía cuando el
+  recurso no tiene ninguno de ellos. Debajo de cada recurso, **All fields**
+  abre una lista de todos los campos con valor de la fila del recurso en esa
+  hoja, con el encabezado de su columna (incluidas las columnas `raw_data.*`
+  y `tags.*`), en el orden de columnas de la hoja. Los campos vacíos se
+  omiten solo en el archivo HTML; el informe de Excel no cambia. Los valores
+  secretos se enmascaran como `***REDACTED***`, igual que en el informe de
+  Excel.
 - **Cumplimiento de etiquetas:** el resumen de una política de etiquetas, solo
   cuando la ejecución comprobó una (por ejemplo, con una plantilla de política
   de etiquetas).
@@ -223,13 +236,19 @@ inventag --create-excel --create-html
   de grupos de seguridad, solo con `--enable-network-analysis` o
   `--enable-security-analysis`.
 - **FinOps** y **FinOps costs:** las mismas tablas que las hojas de Excel,
-  solo con `--finops-checks` o `--finops-cost-allocation`.
+  solo con `--finops-checks` o `--finops-cost-allocation`. En la tabla de
+  hallazgos, las columnas `Check ID` y `Check` de la hoja son una sola columna
+  `Check` (por ejemplo, `FIN-001: Stopped instance`).
 - **Cobertura y errores:** las cuentas, cómo terminaron las llamadas de
   listado en cada cuenta (`ok`, `empty`, `denied` y los demás resultados) y
   los permisos denegados. La columna `Read in part` de la tabla de cuentas
   es `Yes` cuando la cuenta se detuvo antes del final de su análisis o no se
   leyó uno de sus listados: las mismas cuentas que nombra una nota de la
   ejecución "Not read in account".
+
+Ninguna tabla del archivo tiene más de 10 columnas. Una tabla que tendría
+más (por ejemplo, una tabla de permisos denegados con muchas claves) se
+escribe como una fila por celda, con las columnas Row, Field y Value.
 
 El archivo no contiene las tablas de Cost Analysis de `--enable-cost-analysis`
 ni los hallazgos de `--policy` (están en `policy_findings_<timestamp>.json`).
@@ -270,10 +289,18 @@ publiques en un sitio web ni lo compartas más que el archivo de Excel.
 
 :::
 
-El archivo tiene estilos de impresión: ocultan la lista de contenidos y piden
-al navegador que no divida una fila de tabla entre páginas. No verificado
-contra un navegador: cómo se ve y se imprime el archivo, y si una sección
-cerrada se imprime abierta.
+En una pantalla de 768 píxeles de ancho o menos, cada recurso se muestra como
+un bloque de etiquetas y valores en lugar de una fila de tabla. El archivo
+tiene estilos de impresión: ocultan la lista de contenidos, imprimen abiertas
+todas las secciones y todas las listas **All fields**, y piden al navegador
+que no divida entre páginas la fila de un recurso en la tabla. Como todas las
+listas se imprimen abiertas, un informe grande ocupa muchas páginas (173
+páginas A4 para 174 recursos simulados).
+
+El diseño se revisó a ojo en Chromium (sin interfaz, con Playwright) con
+datos simulados: a 1440 y 390 píxeles de ancho, e impreso a PDF. No
+verificado contra otros navegadores (Firefox, Safari, Edge) ni un teléfono
+real: cómo se ve y se imprime el archivo.
 
 Los ejemplos siguientes vienen de una ejecución sin conexión contra AWS
 simulado (datos de ejemplo).

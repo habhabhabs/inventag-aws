@@ -264,25 +264,42 @@ inventag --create-excel --create-html
 
 **What the file holds**, in this order:
 
-- **Summary:** resources by service (with a total), resources by region, and
-  the run notes.
+- **Contents:** links to the sections, with each service and its resource
+  count.
+- **Summary:** the accounts and regions in the report, the number of
+  resources and services, the time the file was written, the run notes,
+  resources by service (with a total) and resources by region.
 - **Resources by service:** one closed section for each service. Open a
-  section to see its table. Each table has the same columns and rows as the
-  service's sheet in the default Excel report, with secret values masked as
-  `***REDACTED***` in the same way.
+  section to see its resources. Its table has the same rows as the service's
+  sheet in the default Excel report and seven columns: Resource (the name and
+  the ID), Type, Region, Account, State, Created and Tags (the first three
+  tags and how many more). Each column shows the first of a fixed list of
+  fields that has a value, and is empty when the resource has none of them.
+  Under each resource, **All fields** opens a list of every field of the
+  resource's row in that sheet that has a value, with its column heading
+  (including the `raw_data.*` and `tags.*` columns), in the sheet's column
+  order. Empty fields are left out of the HTML file only; the Excel report
+  does not change. Secret values are masked as `***REDACTED***` as in the
+  Excel report.
 - **Tag compliance:** the summary of a tag policy, only when the run checked
   one (for example with a tag-policy template).
 - **Network analysis** and **Security analysis:** the VPC table and the
   security group table, only with `--enable-network-analysis` or
   `--enable-security-analysis`.
 - **FinOps** and **FinOps costs:** the same tables as the Excel sheets, only
-  with `--finops-checks` or `--finops-cost-allocation`.
+  with `--finops-checks` or `--finops-cost-allocation`. In the findings
+  table, the sheet's `Check ID` and `Check` columns are one `Check` column
+  (for example `FIN-001: Stopped instance`).
 - **Coverage and errors:** the accounts, how the listing calls ended in each
   account (`ok`, `empty`, `denied` and the other outcomes), and the
   permissions that were denied. The `Read in part` column of the accounts
   table is `Yes` when the account stopped before the end of its scan or a
   listing in it was not read, the same accounts that a "Not read in account"
   run note names.
+
+No table in the file has more than 10 columns. A table that would have more
+(for example a table of denied permissions with many keys) is written as one
+row for each cell, with the columns Row, Field and Value.
 
 The file does not hold the Cost Analysis tables of `--enable-cost-analysis`
 or the findings of `--policy` (those are in `policy_findings_<timestamp>.json`).
@@ -322,9 +339,17 @@ or share it more widely than the Excel file.
 
 :::
 
-The file has print styles: they hide the contents list and ask the browser
-not to split a table row across pages. Not verified against a browser: how
-the file looks and prints, and whether a closed section prints open.
+On a screen 768 pixels wide or less, each resource shows as a block of
+labels and values instead of a table row. The file has print styles: they
+hide the contents list, print every section and every **All fields** list
+open, and ask the browser not to split a resource's row of the table across
+pages. Because every list prints open, a large report prints to many pages
+(173 A4 pages for 174 mocked resources).
+
+The layout was checked by eye in Chromium (headless, through Playwright) with
+mocked data: 1440 and 390 pixels wide, and printed to PDF. Not verified
+against other browsers (Firefox, Safari, Edge) or a real phone: how the file
+looks and prints.
 
 The samples below come from an offline run against mocked AWS (sample data).
 
