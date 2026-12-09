@@ -12,6 +12,12 @@ updates:
       time: "06:00"
       timezone: "Asia/Singapore"
     open-pull-requests-limit: 3
+    # Keep the ">=" floors of requirements.txt (the wheel's dependency list;
+    # floors move only for an advisory) when they already allow the new
+    # release; "==" pins (the lock files, requirements-dev.txt) still move.
+    # Value from GitHub's Dependabot options reference (versioning-strategy,
+    # supported by pip). The default raised the floors in pull request #70.
+    versioning-strategy: increase-if-necessary
     commit-message:
       prefix: "deps"
     groups:
