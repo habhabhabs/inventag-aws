@@ -46,7 +46,6 @@ inventag --template audit
 以下是同一版面配置、使用一個區域引數的離線執行結果（範例資料；IAM 列在區域 `global` 下，所以摘要統計為 2 個區域）：
 
 ```text title="輸出"
-inventag - WARNING -   - No account specification method provided. Using default AWS credentials.
 inventag.core.cloud_bom_generator.CloudBOMGenerator - WARNING - Cost Explorer: up to 1 request(s) in this run (billing validation: 1; cost trend: 0). AWS charges for each.
 Wrote bom_output/multi_account_bom_20261112_090000.docx
 Wrote bom_output/multi_account_bom_20261112_090000.xlsx

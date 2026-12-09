@@ -31,7 +31,6 @@ inventag: error: no option was given, so no scan was started. For the scan that 
 ### 找不到凭证 {#no-credentials-found}
 
 ```text title="输出"
-inventag - WARNING -   - No account specification method provided. Using default AWS credentials.
 inventag.cli.main - ERROR - ❌ No AWS credentials found!
 inventag.cli.main - ERROR -    Solutions:
 inventag.cli.main - ERROR -    1. Run 'aws configure' to set up credentials
@@ -62,7 +61,6 @@ echo $?
 ### 凭证已过期或无效 {#expired-or-invalid-credentials}
 
 ```text title="输出 (simulated AWS error response)"
-inventag - WARNING -   - No account specification method provided. Using default AWS credentials.
 inventag.cli.main - ERROR - ❌ AWS credential validation failed!
 inventag.cli.main - ERROR -    Issue: Invalid or expired security token
 inventag.cli.main - ERROR -    Solutions:
@@ -160,8 +158,8 @@ echo $?
 InvenTag 会在没有账单数据的情况下继续，运行也会成功，所以这个问题很容易被忽略。默认运行会输出一条指明原因的警告，`--debug` 会再加上 AWS 的错误文本：
 
 ```text title="输出 (simulated AWS error response)"
-inventag - WARNING -   - No account specification method provided. Using default AWS credentials.
 inventag.core.cloud_bom_generator.CloudBOMGenerator - WARNING - Cost Explorer: up to 1 request(s) in this run (billing validation: 1; cost trend: 0). AWS charges for each.
+[AWS Account 123456789012 (moto)] inventag.discovery.inventory - WARNING - Cost Explorer was denied (AccessDeniedException), so billing data is missing and billing checks are skipped. Allow ce:GetCostAndUsage for this role.
 Data exported to bom_output/multi_account_bom_20261112_090000.xlsx
 inventag - WARNING - Notes about this run:
 inventag - WARNING -   - Permissions: 1 action(s) were not allowed for account 123456789012: ce:GetCostAndUsage. Effect: billing checks are skipped. All of them are in the AWS managed policy ReadOnlyAccess.
@@ -238,7 +236,6 @@ Permissions: 5 action(s) were not allowed for account 123456789012: ce:GetCostAn
 ### 区域未对该账户启用 {#a-region-is-not-enabled-for-the-account}
 
 ```text title="输出 (simulated AWS error response)"
-inventag - WARNING -   - No account specification method provided. Using default AWS credentials.
 inventag.core.cloud_bom_generator.CloudBOMGenerator - WARNING - Region ap-east-1 test failed: An error occurred (AuthFailure) when calling the DescribeRegions operation: AWS was not able to validate the provided access credentials
 inventag.core.cloud_bom_generator.CloudBOMGenerator - WARNING - Cost Explorer: up to 1 request(s) in this run (billing validation: 1; cost trend: 0). AWS charges for each.
 Data exported to bom_output/multi_account_bom_20261112_090000.xlsx
@@ -511,7 +508,6 @@ inventag: error: --resume: needs state management (saved results live in the sta
 | 消息 | 为什么可以忽略 |
 |---|---|
 | ``Failed to render template vpc_vpc: 'cidr_block'``（使用 `--service-descriptions` 时） | VPC 描述模板需要一个该资源没有的字段。报告不受影响。 |
-| `No account specification method provided. Using default AWS credentials.` | 你没有指定账户，所以 InvenTag 使用了你当前的凭证。这是正常情况。 |
 | `Cross-account role not usable for account ... trying default credentials` | InvenTag 无法代入该账户中的角色，于是尝试了你自己的凭证。只有这些凭证属于该账户时才会使用；否则该账户会被跳过。每个账户只记录一次，并且只在使用 `--verbose` 时。 |
 
 ## 安装问题 {#install-problems}

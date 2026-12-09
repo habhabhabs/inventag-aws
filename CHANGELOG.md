@@ -29,6 +29,45 @@ the flag is unchanged; the changelog lists it under Added.
   values and the masking are those of the Excel report. A run without
   `--create-html`, and the Excel and Word reports, are unchanged.
 
+### Changed
+
+- A run that names no account (no `--accounts-file`, `--accounts-prompt` or
+  `--cross-account-role`) no longer prints the warning "No account
+  specification method provided. Using default AWS credentials.". Using the
+  current credentials is the normal case. `--verbose` still prints "Using
+  default AWS credentials". A script that looks for the old line must stop
+  doing so.
+- The two lines about billed services with no discovered resources are at
+  info level (`--verbose`) and no longer warnings. The first keeps its text:
+  "Some services with billing usage have no discovered resources." The
+  second was "Some services have billing usage but no discovered resources
+  (they may have untagged resources)." and is now "Some services have
+  billing usage but no discovered resources."
+- Five `--verbose` lines say what they count. Counts named "resources" no
+  longer include the rows marked "detected from billing". Old and new text:
+  - "Comprehensive discovery complete: {N} resources from {K} services in
+    {t}s" is now "Comprehensive discovery complete in {t}s. Discovered
+    resources: {R}. Services with discovered resources: {S}."
+  - "Post-processing complete: {N} unique resources" is now "Post-processing
+    complete. Rows after removing duplicates: {N}."
+  - "Added {n} services found only on the bill (no resources discovered;
+    listed as 'detected from billing')" is now "Added one row for each billed
+    service with no discovered resources (marked 'detected from billing')."
+  - "Added {n} services found only on the bill (listed as 'detected from
+    billing')" is now "Added one row for each billed service that still had
+    no row (marked 'detected from billing')."
+  - "Comprehensive discovery complete. Found {N} unique resources across {M}
+    services." is now "Discovery complete. Discovered resources: {R}.
+    Services with discovered resources: {S}." When rows marked "detected from
+    billing" are in the report, it is "Discovery complete. Rows: {N}.
+    Services: {M}. Discovered resources: {R}. Services with discovered
+    resources: {S}. The other rows are billed services with no discovered
+    resources (marked 'detected from billing')."
+- The progress spinner is written only when the output is a terminal. In a
+  log file that holds both output streams, a warning is no longer written on
+  the same line behind a spinner frame.
+- Exit codes, files and report content are unchanged.
+
 ## [v1.5.2] - 2026-12-09
 
 ### Security

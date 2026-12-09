@@ -306,7 +306,6 @@ Ejemplo de salida de `inventag --template ci-pipeline` en una ejecución sin
 conexión (datos de ejemplo):
 
 ```text title="Salida"
-inventag - WARNING -   - No account specification method provided. Using default AWS credentials.
 inventag.core.cloud_bom_generator.CloudBOMGenerator - WARNING - Cost Explorer: up to 1 request(s) in this run (billing validation: 1; cost trend: 0). AWS charges for each.
 Wrote bom_output/tag_compliance_20261112_090000.json
 Wrote bom_output/multi_account_bom_20261112_090000.xlsx

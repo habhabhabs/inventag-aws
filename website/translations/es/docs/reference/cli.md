@@ -272,7 +272,6 @@ inventag --create-google-docs
 ```
 
 ```text title="Salida"
-inventag - WARNING -   - No account specification method provided. Using default AWS credentials.
 inventag: error: Google: Google output needs libraries that are not installed (google.auth). Install the Google libraries with: pip install "inventag-aws[google]"
 (exit code 2)
 ```

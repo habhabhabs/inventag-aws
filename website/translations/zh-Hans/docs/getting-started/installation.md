@@ -425,7 +425,6 @@ inventag --validate-credentials --verbose
 下面是针对模拟 AWS 离线运行得到的示例输出（示例数据）：
 
 ```text title="输出"
-inventag - WARNING -   - No account specification method provided. Using default AWS credentials.
 inventag.cli.main - INFO - 🔐 Validating AWS credentials...
 inventag.cli.main - INFO - ✅ AWS credentials are valid!
 inventag.cli.main - INFO - Using default AWS credentials

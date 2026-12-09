@@ -36,7 +36,7 @@ InvenTag 掃描這組憑證所屬的帳戶。
 inventag --create-excel --create-word --account-regions us-east-1
 ```
 
-- `--create-excel` 和 `--create-word` 用來選擇要寫出的檔案。兩者都不指定時，只生成 Excel。完全不帶選項的 `inventag` 會列印說明頁面並以結束代碼 2 結束。
+- `--create-excel` 和 `--create-word` 用來選擇要寫出的檔案。兩者都不指定時，只生成 Excel。完全不帶選項的 `inventag` 會列印幫助頁面並以結束代碼 2 結束。
 - `--account-regions` 把掃描限制在你列出的區域內，用逗號分隔。不指定時，
   InvenTag 會掃描帳戶中啟用的所有區域，耗時更長。無論你列出哪些區域，
   IAM、S3 儲存貯體列表、CloudFront 和 Route 53 都只會從 `us-east-1` 讀取一次。
@@ -44,13 +44,11 @@ inventag --create-excel --create-word --account-regions us-east-1
 結束時你會看到檔案寫到了哪裡：
 
 ```text title="輸出"
-inventag - WARNING -   - No account specification method provided. Using default AWS credentials.
 inventag.core.cloud_bom_generator.CloudBOMGenerator - WARNING - Cost Explorer: up to 1 request(s) in this run (billing validation: 1; cost trend: 0). AWS charges for each.
 Word document saved: bom_output/multi_account_bom_20261112_090000.docx
 Data exported to bom_output/multi_account_bom_20261112_090000.xlsx
 ```
 
-這條警告只是說明你沒有指定帳戶，所以 InvenTag 使用了你目前的憑證。
 加上 `--verbose` 可以看到每一步。
 
 ## 3. 開啟報告 {#3-open-the-reports}
@@ -111,7 +109,6 @@ inventag --template standard-bom --create-excel --create-word --account-regions 
 ```
 
 ```text title="輸出"
-inventag - WARNING -   - No account specification method provided. Using default AWS credentials.
 inventag.core.cloud_bom_generator.CloudBOMGenerator - WARNING - Cost Explorer: up to 1 request(s) in this run (billing validation: 1; cost trend: 0). AWS charges for each.
 Wrote bom_output/multi_account_bom_20261112_090000.docx
 Wrote bom_output/multi_account_bom_20261112_090000.xlsx
@@ -128,7 +125,6 @@ inventag --template finops-cost-report --create-excel --create-word --account-re
 ```
 
 ```text title="輸出"
-inventag - WARNING -   - No account specification method provided. Using default AWS credentials.
 inventag.core.cloud_bom_generator.CloudBOMGenerator - WARNING - Cost Explorer: up to 1 request(s) in this run (billing validation: 1; cost trend: 0). AWS charges for each.
 Wrote bom_output/tag_compliance_20261112_090000.json
 Wrote bom_output/multi_account_bom_20261112_090000.docx

@@ -34,7 +34,6 @@ Depuis v1.5.0, `inventag` sans aucune option affiche la page d’aide et se term
 ### Aucun identifiant trouvé {#no-credentials-found}
 
 ```text title="Sortie"
-inventag - WARNING -   - No account specification method provided. Using default AWS credentials.
 inventag.cli.main - ERROR - ❌ No AWS credentials found!
 inventag.cli.main - ERROR -    Solutions:
 inventag.cli.main - ERROR -    1. Run 'aws configure' to set up credentials
@@ -66,7 +65,6 @@ Non vérifié sur l’AWS CLI : les commandes de cette correction.
 ### Identifiants expirés ou non valides {#expired-or-invalid-credentials}
 
 ```text title="Sortie (simulated AWS error response)"
-inventag - WARNING -   - No account specification method provided. Using default AWS credentials.
 inventag.cli.main - ERROR - ❌ AWS credential validation failed!
 inventag.cli.main - ERROR -    Issue: Invalid or expired security token
 inventag.cli.main - ERROR -    Solutions:
@@ -170,8 +168,8 @@ InvenTag continue sans données de facturation et l’exécution réussit ; le p
 passe donc facilement inaperçu. Une exécution par défaut affiche un avertissement qui nomme la cause, et `--debug` ajoute le texte de l’erreur AWS :
 
 ```text title="Sortie (simulated AWS error response)"
-inventag - WARNING -   - No account specification method provided. Using default AWS credentials.
 inventag.core.cloud_bom_generator.CloudBOMGenerator - WARNING - Cost Explorer: up to 1 request(s) in this run (billing validation: 1; cost trend: 0). AWS charges for each.
+[AWS Account 123456789012 (moto)] inventag.discovery.inventory - WARNING - Cost Explorer was denied (AccessDeniedException), so billing data is missing and billing checks are skipped. Allow ce:GetCostAndUsage for this role.
 Data exported to bom_output/multi_account_bom_20261112_090000.xlsx
 inventag - WARNING - Notes about this run:
 inventag - WARNING -   - Permissions: 1 action(s) were not allowed for account 123456789012: ce:GetCostAndUsage. Effect: billing checks are skipped. All of them are in the AWS managed policy ReadOnlyAccess.
@@ -252,7 +250,6 @@ désactivée.
 ### Une région n’est pas activée pour le compte {#a-region-is-not-enabled-for-the-account}
 
 ```text title="Sortie (simulated AWS error response)"
-inventag - WARNING -   - No account specification method provided. Using default AWS credentials.
 inventag.core.cloud_bom_generator.CloudBOMGenerator - WARNING - Region ap-east-1 test failed: An error occurred (AuthFailure) when calling the DescribeRegions operation: AWS was not able to validate the provided access credentials
 inventag.core.cloud_bom_generator.CloudBOMGenerator - WARNING - Cost Explorer: up to 1 request(s) in this run (billing validation: 1; cost trend: 0). AWS charges for each.
 Data exported to bom_output/multi_account_bom_20261112_090000.xlsx
@@ -536,7 +533,6 @@ Certains messages ressemblent à des erreurs mais ne changent rien à votre rapp
 | Message | Pourquoi vous pouvez l’ignorer |
 |---|---|
 | ``Failed to render template vpc_vpc: 'cidr_block'`` (avec `--service-descriptions`) | Le modèle de description VPC attend un champ que la ressource n’a pas. Le rapport n’est pas affecté. |
-| `No account specification method provided. Using default AWS credentials.` | Vous n’avez désigné aucun compte ; InvenTag a donc utilisé vos identifiants actuels. C’est le cas normal. |
 | `Cross-account role not usable for account ... trying default credentials` | InvenTag n’a pas pu assumer le rôle dans ce compte et a essayé vos propres identifiants. Il ne les utilise que s’ils appartiennent à ce compte ; sinon le compte est ignoré. Le message est consigné une fois par compte, et seulement avec `--verbose`. |
 
 ## Problèmes d’installation {#install-problems}

@@ -18,20 +18,19 @@ sidebar_position: 8
 
 ## 沒有開始掃描 {#no-scan-started}
 
-### 單獨的 `inventag` 只列印說明頁面 {#inventag-alone-prints-the-help-page}
+### 單獨的 `inventag` 只列印幫助頁面 {#inventag-alone-prints-the-help-page}
 
 ```text title="Output"
 inventag: error: no option was given, so no scan was started. For the scan that a bare 'inventag' ran before v1.5.0, run: inventag --create-excel
 ```
 
-從 v1.5.0 起，不帶任何選項的 `inventag` 會列印說明頁面並以結束代碼 2 結束。請加上一個選項。要執行 v1.5.0 之前 `inventag` 所執行的掃描，請執行 `inventag --create-excel`。
+從 v1.5.0 起，不帶任何選項的 `inventag` 會列印幫助頁面並以結束代碼 2 結束。請加上一個選項。要執行 v1.5.0 之前 `inventag` 所執行的掃描，請執行 `inventag --create-excel`。
 
 ## 憑證 {#credentials}
 
 ### 找不到憑證 {#no-credentials-found}
 
 ```text title="輸出"
-inventag - WARNING -   - No account specification method provided. Using default AWS credentials.
 inventag.cli.main - ERROR - ❌ No AWS credentials found!
 inventag.cli.main - ERROR -    Solutions:
 inventag.cli.main - ERROR -    1. Run 'aws configure' to set up credentials
@@ -62,7 +61,6 @@ echo $?
 ### 憑證已過期或無效 {#expired-or-invalid-credentials}
 
 ```text title="輸出 (simulated AWS error response)"
-inventag - WARNING -   - No account specification method provided. Using default AWS credentials.
 inventag.cli.main - ERROR - ❌ AWS credential validation failed!
 inventag.cli.main - ERROR -    Issue: Invalid or expired security token
 inventag.cli.main - ERROR -    Solutions:
@@ -160,8 +158,8 @@ echo $?
 InvenTag 會在沒有帳單資料的情況下繼續，執行也會成功，所以這個問題很容易被忽略。預設執行會輸出一條指明原因的警告，`--debug` 會再加上 AWS 的錯誤文字：
 
 ```text title="輸出 (simulated AWS error response)"
-inventag - WARNING -   - No account specification method provided. Using default AWS credentials.
 inventag.core.cloud_bom_generator.CloudBOMGenerator - WARNING - Cost Explorer: up to 1 request(s) in this run (billing validation: 1; cost trend: 0). AWS charges for each.
+[AWS Account 123456789012 (moto)] inventag.discovery.inventory - WARNING - Cost Explorer was denied (AccessDeniedException), so billing data is missing and billing checks are skipped. Allow ce:GetCostAndUsage for this role.
 Data exported to bom_output/multi_account_bom_20261112_090000.xlsx
 inventag - WARNING - Notes about this run:
 inventag - WARNING -   - Permissions: 1 action(s) were not allowed for account 123456789012: ce:GetCostAndUsage. Effect: billing checks are skipped. All of them are in the AWS managed policy ReadOnlyAccess.
@@ -238,7 +236,6 @@ Permissions: 5 action(s) were not allowed for account 123456789012: ce:GetCostAn
 ### 區域未對該帳戶啟用 {#a-region-is-not-enabled-for-the-account}
 
 ```text title="輸出 (simulated AWS error response)"
-inventag - WARNING -   - No account specification method provided. Using default AWS credentials.
 inventag.core.cloud_bom_generator.CloudBOMGenerator - WARNING - Region ap-east-1 test failed: An error occurred (AuthFailure) when calling the DescribeRegions operation: AWS was not able to validate the provided access credentials
 inventag.core.cloud_bom_generator.CloudBOMGenerator - WARNING - Cost Explorer: up to 1 request(s) in this run (billing validation: 1; cost trend: 0). AWS charges for each.
 Data exported to bom_output/multi_account_bom_20261112_090000.xlsx
@@ -511,7 +508,6 @@ inventag: error: --resume: needs state management (saved results live in the sta
 | 訊息 | 為什麼可以忽略 |
 |---|---|
 | ``Failed to render template vpc_vpc: 'cidr_block'``（使用 `--service-descriptions` 時） | VPC 描述範本需要一個該資源沒有的欄位。報告不受影響。 |
-| `No account specification method provided. Using default AWS credentials.` | 你沒有指定帳戶，所以 InvenTag 使用了你目前的憑證。這是正常情況。 |
 | `Cross-account role not usable for account ... trying default credentials` | InvenTag 無法擔任該帳戶中的角色，於是嘗試了你自己的憑證。只有這些憑證屬於該帳戶時才會使用；否則該帳戶會被跳過。每個帳戶只記錄一次，並且只在使用 `--verbose` 時。 |
 
 ## 安裝問題 {#install-problems}

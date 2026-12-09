@@ -500,7 +500,6 @@ El código de salida 0 significa que InvenTag pudo iniciar sesión. Con `--verbo
 pasos. Salida de ejemplo de una ejecución sin conexión contra AWS simulado (datos de ejemplo):
 
 ```text title="Salida"
-inventag - WARNING -   - No account specification method provided. Using default AWS credentials.
 inventag.cli.main - INFO - 🔐 Validating AWS credentials...
 inventag.cli.main - INFO - ✅ AWS credentials are valid!
 inventag.cli.main - INFO - Using default AWS credentials

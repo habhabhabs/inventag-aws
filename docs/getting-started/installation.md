@@ -518,7 +518,6 @@ steps. Sample output from an offline run against mocked AWS (sample data):
 <!-- BEGIN EXAMPLE OUTPUT: validate-credentials -->
 
 ```text title="Output"
-inventag - WARNING -   - No account specification method provided. Using default AWS credentials.
 inventag.cli.main - INFO - 🔐 Validating AWS credentials...
 inventag.cli.main - INFO - ✅ AWS credentials are valid!
 inventag.cli.main - INFO - Using default AWS credentials
