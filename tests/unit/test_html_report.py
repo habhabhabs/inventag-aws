@@ -846,3 +846,112 @@ def test_print_opens_every_section_and_list():
         "details::details-content { content-visibility: visible; display: block; }"
         in printed
     )
+
+
+# ------------------------------------------------- byte equality (v1.5.3)
+#
+# The writer was made faster in v1.5.3 without changing one byte of its
+# output. This document covers every kind of value the writer handles:
+# markup, quotes, entities, control, direction and C1 characters, masked
+# secrets, long IDs and ARNs (line-break points), short values, many tags,
+# empty and False/0 fields, data-keyed maps, nested values, the summary, the
+# contents, FinOps, coverage and a wide table. Its SHA-256 was taken from the
+# v1.5.3 release candidate before the speed change (862ca815).
+GOLDEN_SHA256 = "b2bbcd93d53d8c0ee7f17444982b37a64a27bdc773902db6bb1222c85c53041d"
+
+
+def _golden_document():
+    rows = [
+        *_rich_rows(),
+        _row(
+            5,
+            service="Lambda",
+            name="fn-‮exe.txt\x85-\x01ctl",
+            raw_data={
+                "Environment": {"Variables": {"DB_PASSWORD": SECRET, "MODE": "a"}},
+                "Quote": 'it\'s "q" & <b>',
+                "Long": "x" * 30 + "/" + "y-" * 20,
+                "Unicode": "café 中文 \U0001f600",
+                "Nested": {"A": {"B": [1, 2, {"C": None}]}},
+                "Zero": 0,
+                "Empty": "",
+                "NoneValue": None,
+            },
+            tags={"Name": "tagged-name", "k&<": "v\"'>", "Empty": ""},
+        ),
+        _row(6, service="S3", region="", name="", tags={}),
+        _row(7, service="Route 53", region="global", account=""),
+    ]
+    data = BOMData(
+        resources=rows,
+        compliance_summary={"summary": {"checked": 3, "compliant": 1, "<x>": "&"}},
+        generation_metadata={
+            "finops_checks": {
+                "summary": [
+                    {
+                        "policy": "FIN-001",
+                        "check": "Stopped <instance>",
+                        "fail": 1,
+                        "not_evaluated": 0,
+                        "pass": 2,
+                    }
+                ],
+                "findings": [
+                    {"policy": "FIN-001", "result": "fail", "name": SCRIPT},
+                    {"policy": "FIN-404", "result": "pass"},
+                ],
+            },
+            "account_summary": [
+                {
+                    "account_id": "123456789012",
+                    "account_name": "a & b",
+                    "resource_count": 7,
+                    "error_count": 1,
+                    "partial": False,
+                }
+            ],
+            "coverage_summary": {"123456789012": {"ok": 3, "denied": 1, "new": 2}},
+            "permissions_denied": [
+                {f"key_{i:02d}": f"s3:List{i}" for i in range(12)},
+                {"action": "iam:ListRoles", "count": 2},
+            ],
+        },
+    )
+    return html_report.render_html_report(
+        data,
+        branding={"company_name": "Acme <&>", "title": 'Board "pack"'},
+        notes=["Note <one>", "Note two"],
+        generated_at="2026-11-12 09:00 UTC",
+        accounts_not_read=["123456789012"],
+    )
+
+
+def test_the_output_is_byte_for_byte_that_of_the_release_candidate():
+    import hashlib
+
+    document = _golden_document()
+    assert SECRET not in document
+    assert hashlib.sha256(document.encode("utf-8")).hexdigest() == GOLDEN_SHA256
+
+
+def _text_the_long_way(value):
+    """text() as v1.5.3 wrote it before the speed change."""
+    from html import escape
+
+    raw = "" if value is None else str(value)
+    return escape(
+        html_report._ILLEGAL.sub("�", html_report._REMOVED.sub("", raw)),
+        quote=True,
+    )
+
+
+def test_text_gives_the_same_result_for_every_character():
+    # text() returns a value as it is when it holds nothing to remove,
+    # replace or escape; that must be the same as the long way for every
+    # character, alone and inside other text
+    for code in list(range(0x3000)) + list(range(0xD7F0, 0x10000)) + [0x1F600]:
+        char = chr(code)
+        for value in (char, f"ab{char}cd", "x" * 30 + char):
+            assert html_report.text(value) == _text_the_long_way(value), hex(code)
+    for value in (None, 0, False, 1.5, ["a", "<b>"], {"k": "&"}):
+        assert html_report.text(value) == _text_the_long_way(value)
