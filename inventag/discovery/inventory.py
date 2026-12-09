@@ -415,11 +415,9 @@ class AWSResourceInventory:
                 }
             if undiscovered_services:
                 self.logger.info(
-                    f"Attempting optimized dynamic discovery for {len(undiscovered_services)} services with billing usage"
+                    "Trying dynamic discovery for billed services with no discovered resources."
                 )
-                spinner = ProgressSpinner(
-                    f"🚀 Performing optimized dynamic discovery for {len(undiscovered_services)} services"
-                )
+                spinner = ProgressSpinner("🚀 Performing optimized dynamic discovery")
                 spinner.start()
                 try:
                     # Use optimized parallel discovery
@@ -847,9 +845,7 @@ class AWSResourceInventory:
                     resource["service"]
                 )
 
-        self.logger.info(
-            f"Normalized {len(self.resources)} resources for consistent state management"
-        )
+        self.logger.info("Normalized the resources for consistent state management.")
 
     def _normalize_service_name_for_consistency(self, service_name: str) -> str:
         """Normalize service names for consistency across discoveries."""
