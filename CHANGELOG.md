@@ -10,6 +10,8 @@ the flag is unchanged; the changelog lists it under Added.
 
 ## [Unreleased]
 
+## [v1.5.3] - 2026-12-09
+
 ### Fixed
 
 - `--create-html`: the HTML report is readable in a browser. In v1.5.1 and
@@ -1476,7 +1478,8 @@ One-time setup for PyPI:
 3. In the GitHub repository settings, set the variable `PYPI_PUBLISH` to
    `true`.
 
-[Unreleased]: https://github.com/habhabhabs/inventag-aws/compare/v1.5.2...HEAD
+[Unreleased]: https://github.com/habhabhabs/inventag-aws/compare/v1.5.3...HEAD
+[v1.5.3]: https://github.com/habhabhabs/inventag-aws/compare/v1.5.2...v1.5.3
 [v1.5.2]: https://github.com/habhabhabs/inventag-aws/compare/v1.5.1...v1.5.2
 [v1.5.1]: https://github.com/habhabhabs/inventag-aws/compare/v1.5.0...v1.5.1
 [v1.5.0]: https://github.com/habhabhabs/inventag-aws/compare/v1.4.3...v1.5.0
