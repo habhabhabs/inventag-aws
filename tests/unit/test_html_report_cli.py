@@ -257,18 +257,47 @@ def _html_table(document, caption):
     return headings, re.findall(r"<tr><td>", table)
 
 
-def test_each_service_table_has_the_columns_and_rows_of_its_excel_sheet(html_runs):
+def _resource_fields(document, caption):
+    """The "All fields" list of each resource of one service table, in order,
+    as (field, value) pairs of escaped text (line-break points removed)."""
+    table = document.split(f"<caption>{caption}</caption>", 1)[1].split("</table>")[0]
+    return [
+        re.findall(r"<div><dt>(.*?)</dt><dd>(.*?)</dd></div>", block)
+        for block in re.findall(
+            r'<dl class="fields">(.*?)</dl>', table.replace("<wbr>", "")
+        )
+    ]
+
+
+def test_each_service_shows_every_non_empty_cell_of_its_excel_sheet(html_runs):
+    # v1.5.3: the overview table has a fixed set of columns; every cell of
+    # the Excel sheet that has a value is in the resource's "All fields" list,
+    # with the sheet's heading, in the sheet's column order and row order.
     from html import escape
+
+    from inventag.reporting.html_report import OVERVIEW_COLUMNS
 
     both = html_runs[1]
     document = next(both.out.glob("*.html")).read_text()
     services = [s for s in both.sheet_names() if s != "Summary"]
     assert services
+    compared = 0
     for service in services:
         sheet = both.sheet(service)
-        headings, rows = _html_table(document, f"{escape(service)} resources")
-        assert headings == [escape(str(h)) for h in sheet[0]], service
-        assert len(rows) == len(sheet) - 1, service
+        caption = f"{escape(service)} resources"
+        headings, _ = _html_table(document, caption)
+        assert headings == list(OVERVIEW_COLUMNS), service
+        fields = _resource_fields(document, caption)
+        assert len(fields) == len(sheet) - 1, service
+        for row, shown in zip(sheet[1:], fields):
+            expected = [
+                (escape(str(h)), escape(str(v)))
+                for h, v in zip(sheet[0], row)
+                if v is not None and str(v) != ""
+            ]
+            assert shown == expected, service
+            compared += len(expected)
+    assert compared > 100
 
 
 def test_optional_sections_follow_their_flags(html_runs):

@@ -71,7 +71,7 @@ def _render(rows=None, **kwargs):
 class _Structure(HTMLParser):
     """Tags, attributes, text and nesting of a document."""
 
-    VOID = {"meta", "img", "br", "hr", "link", "input"}
+    VOID = {"meta", "img", "br", "hr", "link", "input", "wbr"}  # wbr: v1.5.3
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -122,9 +122,11 @@ def test_markup_in_values_is_shown_as_text_only():
     assert "script" not in tags
     assert not [a for _, a in parsed.starts if any(k.startswith("on") for k in a)]
     assert [a for t, a in parsed.starts if t == "img"] == []  # no logo given
-    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in document
-    assert "&quot;&gt;&lt;img src=x onerror=alert(1)&gt;" in document
-    assert "a &amp; b &lt;i&gt;x&lt;/i&gt;" in document
+    # v1.5.3: long values carry <wbr> line-break points; without them the
+    # escaped text is whole
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in _plain(document)
+    assert "&quot;&gt;&lt;img src=x onerror=alert(1)&gt;" in _plain(document)
+    assert "a &amp; b &lt;i&gt;x&lt;/i&gt;" in _plain(document)
     visible = "".join(parsed.text)
     assert SCRIPT in visible and BREAKOUT in visible
 
@@ -239,29 +241,31 @@ def test_the_same_data_gives_the_same_bytes_in_any_row_order():
 
 
 def test_masked_values_are_masked_as_in_the_excel_report(tmp_path):
+    # v1.5.3: the HTML shows each field once in "All fields"; the overview
+    # columns repeat a few fields, so the masks are counted in the field lists
     rows = [
         _row(
             1,
             service="Lambda",
-            raw_data={"Environment": {"Variables": {"DB_PASSWORD": SECRET}}},
+            raw_data={
+                "Environment": {"Variables": {"DB_PASSWORD": SECRET, "API_KEY": SECRET}}
+            },
         )
     ]
     excel = tmp_path / "r.xlsx"
     BOMConverter(enrich_vpc_info=False).generate_excel_bom(
         BOMData(resources=[dict(r) for r in rows]), str(excel)
     )
-    cells = [
-        str(c)
-        for ws in load_workbook(excel).worksheets
-        for row in ws.iter_rows(values_only=True)
-        for c in row
-        if c is not None
-    ]
+    sheet = list(load_workbook(excel)["Lambda"].iter_rows(values_only=True))
+    masked = {(h, v) for h, v in zip(sheet[0], sheet[1]) if v is not None and MASK in v}
+    assert len(masked) >= 2
     document = _render([dict(r) for r in rows])
-    assert SECRET not in "".join(cells) and SECRET not in document
-    masked_in_excel = sum(MASK in c for c in cells)
-    assert masked_in_excel >= 1
-    assert document.count(MASK) == masked_in_excel
+    assert SECRET not in document
+    (fields,) = _field_lists(document)
+    assert {(f, v) for f, v in fields if MASK in v} == masked
+    assert _plain(document).count(MASK) == sum(MASK in v for f, v in fields) + sum(
+        MASK in c for c in _overview_cells(document)
+    )
 
 
 # ------------------------------------------------------------------- sections
@@ -552,6 +556,7 @@ def _luminance(hex_color):
         ("#0b4f8a", "#ffffff"),  # links
         ("#1a1a1a", "#e3e9f0"),  # table headings
         ("#1a1a1a", "#f3f5f8"),  # notes
+        ("#3d4752", "#ffffff"),  # resource IDs under the name (v1.5.3)
     ],
 )
 def test_text_colors_meet_wcag_aa_contrast(fg, bg):
@@ -587,6 +592,257 @@ def test_ten_thousand_rows_in_under_two_seconds_and_twenty_megabytes(tmp_path):
     size = Path(path).stat().st_size
     assert elapsed < 2.0, elapsed
     assert size < 20 * 1024 * 1024, size
+    document = Path(path).read_text()
+    # v1.5.3: one <tbody> for each resource (overview row and "All fields"),
+    # and the summary tables: 5 services, 3 regions and the total row
+    assert document.count("<tbody><tr><td data-label=") == 10_000
+    assert document.count('<dl class="fields">') == 10_000
+    assert document.count("<tr><td>") == 5 + 3 + 1
+
+
+# ------------------------------------------------------- layout (v1.5.3)
+#
+# v1.5.1 put every column of the Excel sheet in one table (46 columns for IAM
+# in a real run) and let the browser break text after any character, so the
+# cells were one letter wide. v1.5.3: an overview table with a fixed set of
+# columns and, under each resource, a list of every field that has a value.
+
+
+def _plain(document):
+    """The document without the line-break points the writer adds."""
+    return document.replace("<wbr>", "")
+
+
+def _field_lists(document):
+    """For each resource, in order: its "All fields" list as (field, value)
+    pairs, as escaped text."""
+    return [
+        re.findall(r"<div><dt>(.*?)</dt><dd>(.*?)</dd></div>", block)
+        for block in re.findall(r'<dl class="fields">(.*?)</dl>', _plain(document))
+    ]
+
+
+def _overview_cells(document):
+    return re.findall(r'<td data-label="[^"]*"[^>]*><div>(.*?)</div></td>', document)
+
+
+def _expected_fields(rows):
+    """What the Excel sheet of each service holds for each resource, as the
+    HTML must show it: every cell with a value, in the sheet's column order."""
+    from inventag.reporting.converter import _group_by_service
+
+    converter = BOMConverter(enrich_vpc_info=False)
+    prepared = converter.prepare_data(BOMData(resources=[dict(r) for r in rows]))
+    expected = []
+    for service_rows in _group_by_service(prepared).values():
+        _, cells = html_report._service_rows(converter, service_rows)
+        expected.extend(
+            [
+                (html_report.text(f), html_report.text(v))
+                for f, v in pairs
+                if v is not None and str(v) != ""
+            ]
+            for pairs in cells
+        )
+    return expected
+
+
+def _rich_rows():
+    policy = {
+        "Version": "2012-10-17",
+        "Statement": [
+            {
+                "Effect": "Allow",
+                "Action": ["s3:GetObject", "kms:Decrypt"],
+                "Resource": f"arn:aws:s3:::bucket-{i}/prefix/with/a/long/path/*",
+            }
+            for i in range(12)
+        ],
+    }
+    return [
+        *_hostile_rows(),
+        _row(
+            3,
+            service="IAM",
+            region="global",
+            type="Role",
+            name="a-role-with-a-rather-long-name-for-the-pipeline",
+            arn="arn:aws:iam::123456789012:role/service-role/application/"
+            "a-role-with-a-rather-long-name-for-the-pipeline",
+            tags={f"tag-{i}": f"value-{i}" for i in range(15)},
+            raw_data={
+                "AssumeRolePolicyDocument": policy,
+                "MaxSessionDuration": 3600,
+                "Description": "",
+                "PermissionsBoundary": None,
+                "Path": "/service-role/application/",
+                "Flags": [],
+                "Enabled": False,
+                "Count": 0,
+                "ById": {"i-0123": {"State": "on"}},
+            },
+        ),
+        _row(4, service="Lambda", raw_data={"Environment": {"Variables": {}}}),
+    ]
+
+
+def test_every_non_empty_field_of_every_resource_is_in_the_html():
+    rows = _rich_rows()
+    document = _render([dict(r) for r in rows])
+    expected = _expected_fields(rows)
+    assert len(expected) == len(rows)
+    assert _field_lists(document) == expected
+    # values that are not empty but look empty stay: False, 0
+    iam = next(pairs for pairs in expected if ("type", "Role") in pairs)
+    assert ("raw_data.Enabled", "False") in iam and ("raw_data.Count", "0") in iam
+    assert ("raw_data.Path", "/service-role/application/") in iam
+
+
+def test_empty_fields_are_left_out_of_the_html_only(tmp_path):
+    rows = _rich_rows()
+    excel = tmp_path / "r.xlsx"
+    BOMConverter(enrich_vpc_info=False).generate_excel_bom(
+        BOMData(resources=[dict(r) for r in rows]), str(excel)
+    )
+    headings = next(load_workbook(excel)["IAM"].iter_rows(values_only=True))
+    assert "raw_data.Description" in headings
+    assert "raw_data.PermissionsBoundary" in headings
+    document = _plain(_render([dict(r) for r in rows]))
+    for empty in ("raw_data.Description", "raw_data.PermissionsBoundary"):
+        assert f"<dt>{empty}</dt>" not in document
+    assert '<dl class="fields">' in document
+
+
+def test_every_field_count_in_the_summary_line_is_the_length_of_its_list():
+    document = _render(_rich_rows())
+    counts = [int(n) for n in re.findall(r"<summary>All fields \((\d+)\)", document)]
+    assert counts == [len(pairs) for pairs in _field_lists(document)]
+
+
+def test_the_overview_has_the_fixed_columns_and_one_row_per_resource():
+    rows = _rich_rows()
+    document = _render(rows)
+    tables = re.findall(r'<table class="resources">(.*?)</table>', document)
+    assert len(tables) == 4  # EC2, IAM, Lambda and S3
+    for table in tables:
+        headings = re.findall(r'<th scope="col">(.*?)</th>', table)
+        assert headings == list(html_report.OVERVIEW_COLUMNS)
+    assert document.count("<tbody><tr><td data-label=") == len(rows)
+
+
+def test_the_overview_shows_name_id_type_region_account_and_some_tags():
+    row = _rich_rows()[2]
+    document = _plain(_render([row]))
+    cells = _overview_cells(document)
+    assert cells[0] == (
+        "<strong>a-role-with-a-rather-long-name-for-the-pipeline</strong><br>"
+        '<span class="id">res-00003</span>'
+    )
+    assert cells[1:5] == ["Role", "global", "123456789012", ""]
+    tags = cells[6].split("<br>")
+    assert len(tags) == html_report.TAGS_SHOWN + 1
+    assert tags[-1] == f"and {15 - html_report.TAGS_SHOWN} more"
+
+
+def test_no_table_has_more_than_ten_columns():
+    wide = {f"key_{i:02d}": i for i in range(14)}
+    data = BOMData(
+        resources=_rich_rows(),
+        compliance_summary={"summary": {"checked": 2}},
+        generation_metadata={
+            "finops_checks": {
+                "summary": [
+                    {
+                        "policy": "FIN-001",
+                        "check": "Stopped",
+                        "fail": 1,
+                        "not_evaluated": 0,
+                        "pass": 0,
+                    }
+                ],
+                "findings": [{"policy": "FIN-001", "result": "fail"}],
+            },
+            "coverage_summary": {
+                "123456789012": {"ok": 1, "new_a": 1, "new_b": 2, "new_c": 3}
+            },
+            "permissions_denied": [wide],
+        },
+    )
+    document = _render(data=data)
+    for table in re.findall(r"<table[^>]*>(.*?)</table>", document):
+        for row in re.findall(r"<tr>(.*?)</tr>", table):
+            cells = re.findall(r"<t[hd][ >]", row)
+            colspan = re.findall(r'colspan="(\d+)"', row)
+            assert len(cells) <= html_report.MAX_COLUMNS, row[:200]
+            assert all(int(c) <= html_report.MAX_COLUMNS for c in colspan)
+    # the wide tables are written one row per cell, with nothing lost
+    denied = document.split("<caption>Permissions denied</caption>", 1)[1]
+    denied = denied.split("</table>", 1)[0]
+    assert re.findall(r'<th scope="col">(.*?)</th>', denied) == [
+        "Row",
+        "Field",
+        "Value",
+    ]
+    assert "<tr><td>1</td><td>key_13</td><td>13</td></tr>" in denied
+    assert "<td>FIN-001: Stopped</td><td>fail</td>" in document
+
+
+def test_the_css_never_lets_a_cell_break_after_any_character():
+    style = html_report._STYLE
+    assert "overflow-wrap: anywhere" not in style
+    assert "word-break: break-all" not in style
+    rule = re.search(r"\nth, td \{([^}]*)\}", style).group(1)
+    assert "overflow-wrap" not in rule and "max-width" not in rule
+
+
+def test_long_values_get_line_break_points_and_short_ones_none():
+    arn = "arn:aws:iam::123456789012:role/service-role/x-y"
+    out = html_report._breakable(html_report.text(arn))
+    assert out == (
+        "arn:<wbr>aws:<wbr>iam:<wbr>:<wbr>123456789012:<wbr>role/<wbr>"
+        "service-<wbr>role/<wbr>x-<wbr>y"
+    )
+    assert html_report._breakable("us-east-1") == "us-east-1"
+    escaped = html_report.text("a&b<c>'d\"" * 5)
+    assert html_report._breakable(escaped) == escaped  # entities stay whole
+
+
+def test_the_summary_has_the_run_at_a_glance():
+    rows = [
+        _row(1),
+        _row(2, service="EC2", region="eu-west-1", account="210987654321"),
+    ]
+    document = _plain(_render(rows, notes=["A note"]))
+    facts = re.search(r'<dl class="facts">(.*?)</dl>', document).group(1)
+    pairs = re.findall(r"<dt>(.*?)</dt><dd>(.*?)</dd>", facts)
+    assert pairs == [
+        ("Accounts (2)", "123456789012, 210987654321"),
+        ("Regions (2)", "eu-west-1, us-east-1"),
+        ("Resources", "2"),
+        ("Services", "2"),
+        ("Generated", "2026-11-12 09:00 UTC"),
+    ]
+    assert document.index('<dl class="facts">') < document.index("A note")
+
+
+def test_the_contents_list_every_service_with_a_link_to_its_section():
+    document = _render(_rich_rows())
+    nav = document.split("<nav", 1)[1].split("</nav>", 1)[0]
+    links = re.findall(r'<li><a href="#(service-\d+)">(.*?)</a> \((\d+)\)</li>', nav)
+    assert [(a, s) for a, s, _ in links] == [
+        ("service-1", "EC2"),
+        ("service-2", "IAM"),
+        ("service-3", "Lambda"),
+        ("service-4", "S3"),
+    ]
+    for anchor, _, _ in links:
+        assert f'<details id="{anchor}">' in document
+
+
+def test_print_opens_every_section_and_list():
+    style = html_report._STYLE
+    printed = style.split("@media print", 1)[1]
     assert (
-        Path(path).read_text().count("<tr><td>") == 10_000 + 5 + 3 + 1
-    )  # and the total row
+        "details::details-content { content-visibility: visible; display: block; }"
+        in printed
+    )
