@@ -191,6 +191,26 @@ jobs:
           tests/unit/test_v150_p9_carryover.py \
           tests/unit/test_sigterm_line_one_write.py \
           tests/unit/test_sigterm_takes_no_lock.py \
+          tests/unit/test_interrupt_message.py \
+          tests/unit/test_cost_requests.py \
+          tests/unit/test_one_cost_explorer_request.py \
+          tests/unit/test_cost_analysis_request_count.py \
+          tests/unit/test_cost_explorer_default_level.py \
+          tests/unit/test_slow_cost_explorer_keeps_the_account.py \
+          tests/unit/test_secret_field_sweep.py \
+          tests/unit/test_unmasked_secret_fields_never_read.py \
+          tests/unit/test_secret_values_never_written.py \
+          tests/unit/test_v152_botocore_14419_denials.py \
+          tests/unit/test_v131_masking_names.py \
+          tests/unit/test_security_redaction.py \
+          tests/unit/test_guard_block_visible.py \
+          tests/unit/test_moto_serves_the_installed_botocore.py \
+          tests/unit/test_cli_stop_stops_the_limiter.py \
+          tests/unit/test_two_deadlines_on_one_session.py \
+          tests/unit/test_upload_clients_retry.py \
+          tests/unit/test_client_cache_per_scan.py \
+          tests/unit/test_caller_identity_once_per_session.py \
+          tests/unit/test_abandoned_account_stops_retrying.py \
           tests/unit/concurrency
 
   basic-security:
