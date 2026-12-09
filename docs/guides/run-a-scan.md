@@ -215,9 +215,9 @@ again.
 | `--template <name>` | The same files, laid out by a [report template](../templates/index.md) |
 | `--output-directory reports` | Writes everything to `reports/` instead of `bom_output/` |
 
-If you give no output flag, InvenTag writes Excel only and logs one line,
-`No output formats specified. Defaulting to Excel format.` If the scan finds
-no resources, or your filters remove them all, InvenTag writes no file, logs
+If you give no output flag, InvenTag writes Excel only. With `--verbose` it
+logs one line, `No output formats specified. Defaulting to Excel format.` If
+the scan finds no resources, or your filters remove them all, InvenTag writes no file, logs
 `No resources to report (none found, or the filters removed all of them).`
 With `--account-services` or `--account-tags`, the message names the filter,
 for example `No resources to report: none found with --account-services EC2

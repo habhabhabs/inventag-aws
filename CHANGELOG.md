@@ -10,6 +10,25 @@ the flag is unchanged; the changelog lists it under Added.
 
 ## [Unreleased]
 
+### Changed
+
+- "No output formats specified. Defaulting to Excel format." is at info level
+  (`--verbose`) and no longer a warning. The text is the same. A run with no
+  output flag still writes the Excel report only, so a default run prints no
+  warning for it.
+- Three texts of the dynamic discovery of billed services no longer name a
+  service from billing, as the v1.5.0 entry says of every log line. Old and
+  new text:
+  - "Resources found in: {services}" (`--verbose`) is now "Dynamic discovery
+    found resources for some billed services."
+  - The warning "Fallback discovery failed for {service}: {error type} Run
+    with --debug for the detail." is now "Fallback discovery failed for a
+    billed service: {error type}. Run with --debug for the detail." It stays
+    a warning. The `--debug` line after it still names the service.
+  - The progress text "Fallback: {service} ({n}/5)" is now "Fallback
+    discovery".
+- Exit codes, files and report content are unchanged.
+
 ## [v1.5.3] - 2026-12-09
 
 ### Fixed

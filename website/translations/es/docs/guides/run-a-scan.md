@@ -175,7 +175,7 @@ y que se analizan de nuevo. InvenTag borra los resultados guardados tras una eje
 | `--template <name>` | Los mismos archivos, con el diseño de una [plantilla de informe](../templates/index.md) |
 | `--output-directory reports` | Escribe todo en `reports/` en lugar de `bom_output/` |
 
-Si no indicas ninguna opción de salida, InvenTag escribe solo Excel y registra una línea, `No output formats specified. Defaulting to Excel format.` Si el
+Si no indicas ninguna opción de salida, InvenTag escribe solo Excel. Con `--verbose` registra una línea, `No output formats specified. Defaulting to Excel format.` Si el
 análisis no encuentra recursos, o tus filtros los eliminan todos, InvenTag no
 escribe ningún archivo, registra `No resources to report (none found, or the filters removed all of them).` y aun así termina con el código 0. Con `--account-services` o `--account-tags`, el mensaje nombra el filtro, por ejemplo `No resources to report: none found with --account-services EC2 (from the command line or the accounts file). No report file was written; run without that filter to see every resource.` Con `--template`, escribe un informe que no lista ningún recurso. Añade `--s3-bucket`
 para subir también los archivos: consulta
