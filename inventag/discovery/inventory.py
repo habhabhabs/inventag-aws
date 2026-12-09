@@ -45,8 +45,18 @@ class ProgressSpinner:
         self.thread = None
         self.chars = "⣾⣽⣻⢿⡿⣟⣯⣷"
 
+    @staticmethod
+    def _is_terminal() -> bool:
+        """The frames are for a person at a terminal; a log gets none."""
+        try:
+            return bool(sys.stdout.isatty())
+        except (AttributeError, ValueError):
+            return False
+
     def start(self):
-        """Start the spinner animation."""
+        """Start the spinner animation (nothing when output is not a terminal)."""
+        if not self._is_terminal():
+            return
         self.spinning = True
         self.thread = threading.Thread(target=self._spin)
         self.thread.daemon = True
@@ -55,8 +65,10 @@ class ProgressSpinner:
     def stop(self):
         """Stop the spinner animation."""
         self.spinning = False
-        if self.thread:
-            self.thread.join()
+        if not self.thread:
+            return
+        self.thread.join()
+        self.thread = None
         # Clear the line
         sys.stdout.write("\r" + " " * (len(self.message) + 10) + "\r")
         sys.stdout.flush()
@@ -541,11 +553,28 @@ class AWSResourceInventory:
 
         discovered_services = len(self._get_discovered_services())
 
-        # no count from billing data (CodeQL: billing is private data)
-        self.logger.info(
-            f"Comprehensive discovery complete. Found {len(self.resources)} unique resources "
-            f"across {discovered_services} services."
+        # no count from billing data (CodeQL: billing is private data).
+        # R and S count rows that a discovery call returned; the other rows
+        # are billed services with no resources ("detected from billing").
+        found = [
+            r
+            for r in self.resources
+            if r.get("discovered_via") != "CostExplorer:Fallback"
+        ]
+        found_services = {str(r.get("service", "")).lower() for r in found}
+        counted = (
+            f"Discovered resources: {len(found)}. "
+            f"Services with discovered resources: {len(found_services)}."
         )
+        if len(found) == len(self.resources):
+            self.logger.info(f"Discovery complete. {counted}")
+        else:
+            self.logger.info(
+                f"Discovery complete. Rows: {len(self.resources)}. "
+                f"Services: {discovered_services}. {counted} "
+                "The other rows are billed services with no discovered "
+                "resources (marked 'detected from billing')."
+            )
         return self.resources
 
     @staticmethod
@@ -1040,9 +1069,8 @@ class AWSResourceInventory:
 
         if missing_services:
             # fixed text (CodeQL: billing is private data)
-            self.logger.warning(
-                "Some services have billing usage but no discovered resources "
-                "(they may have untagged resources)."
+            self.logger.info(
+                "Some services have billing usage but no discovered resources."
             )
 
         # Find services with discovered resources but no billing usage
@@ -1188,8 +1216,8 @@ class AWSResourceInventory:
             added += 1
         if added:
             self.logger.info(
-                f"Added {added} services found only on the bill "
-                "(listed as 'detected from billing')"
+                "Added one row for each billed service that still had no row "
+                "(marked 'detected from billing')."
             )
         return added
 

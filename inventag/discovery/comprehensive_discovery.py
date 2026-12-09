@@ -851,9 +851,16 @@ class ComprehensiveAWSDiscovery:
 
         execution_time = time.time() - start_time
 
+        found = [
+            r
+            for r in self.resources
+            if r.get("discovered_via") != "CostExplorer:Fallback"
+        ]
+        found_services = {r["service"].lower() for r in found}
         self.logger.info(
-            f"✅ Comprehensive discovery complete: {len(self.resources)} resources "
-            f"from {len(self.discovered_services)} services in {execution_time:.1f}s"
+            f"✅ Comprehensive discovery complete in {execution_time:.1f}s. "
+            f"Discovered resources: {len(found)}. "
+            f"Services with discovered resources: {len(found_services)}."
         )
 
         return self.resources
@@ -2218,7 +2225,7 @@ class ComprehensiveAWSDiscovery:
         # billing") unless fallback resources are hidden.
         self.logger.info("💰 Billing data was compared with the discovered services.")
         if self.billing_services - discovered_services:
-            self.logger.warning(
+            self.logger.info(
                 "💸 Some services with billing usage have no discovered resources."
             )
 
@@ -2284,8 +2291,8 @@ class ComprehensiveAWSDiscovery:
 
         if added:
             self.logger.info(
-                f"💰 Added {added} services found only on the bill "
-                "(no resources discovered; listed as 'detected from billing')"
+                "💰 Added one row for each billed service with no discovered "
+                "resources (marked 'detected from billing')."
             )
         return added
 
@@ -2304,7 +2311,8 @@ class ComprehensiveAWSDiscovery:
             resource["monthly_spend"] = self.billing_spend.get(service, 0.0)
 
         self.logger.info(
-            f"📊 Post-processing complete: {len(self.resources)} unique resources"
+            "📊 Post-processing complete. Rows after removing duplicates: "
+            f"{len(self.resources)}."
         )
 
     def _enhance_s3_buckets(self):

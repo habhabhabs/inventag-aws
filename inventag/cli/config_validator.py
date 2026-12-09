@@ -540,17 +540,6 @@ class ConfigValidator:
 
         # No output flag is not a problem: the run writes Excel and says so.
 
-        # Check account specification
-        account_options = [
-            bool(args.accounts_file),
-            args.accounts_prompt,
-            bool(args.cross_account_role),
-        ]
-        if not any(account_options):
-            result.warnings.append(
-                "No account specification method provided. Using default AWS credentials."
-            )
-
         # Validate S3 options
         if args.s3_bucket and not args.s3_key_prefix:
             result.warnings.append(
