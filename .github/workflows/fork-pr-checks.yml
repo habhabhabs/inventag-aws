@@ -1,16 +1,19 @@
 name: Fork PR Security Checks
 
+# Trigger: pull_request, not pull_request_target. Since 2 December 2026 GitHub
+# blocks pull_request_target workflows in public repositories unless an Actions
+# event policy allows them; every run of this file then ended in
+# startup_failure (Dependabot PRs from 6 Dec on). Under pull_request a fork's
+# run gets a read-only token and no secrets, so this job reads PR metadata only
+# and writes its assessment to the job summary instead of a PR comment.
 on:
-  pull_request_target:
+  pull_request:
     branches: [ main ]
     types: [opened, synchronize, reopened]
 
-# CRITICAL: Use pull_request_target for forks but with restricted permissions
 permissions:
   contents: read
-  pull-requests: write  # post the assessment comment
-  issues: write
-  # DO NOT grant secrets access to fork PRs
+  pull-requests: read  # list the PR's changed files (metadata only)
 
 jobs:
   # Initial security screening for fork PRs
@@ -112,74 +115,36 @@ jobs:
             echo "REQUIRES_MANUAL_REVIEW=low" >> "$GITHUB_ENV"
           fi
 
-      - name: Comment on PR with security assessment
+      - name: Write the security assessment to the job summary
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
-          REVIEW_LEVEL="$REQUIRES_MANUAL_REVIEW"
-          AUTHOR="$PR_AUTHOR"
-          
-          case $REVIEW_LEVEL in
-            "high")
-              COMMENT="## 🔒 Fork PR Security Review Required
-              
-              Thank you for your contribution @$AUTHOR! 
-              
-              **Security Assessment:** HIGH RISK
-              - This PR modifies security-sensitive files
-              - **Manual review required before merging**
-              
-              **Next Steps:**
-              1. ✋ **DO NOT MERGE** until manual security review is complete
-              2. 🔍 Maintainer will review all changes manually
-              3. 🤖 The pull_request checks run with a read-only token (first-time contributors need a maintainer to approve the run)
-              
-              **For Contributors:**
-              - Keep your PR focused and avoid unnecessary file changes
-              - Provide detailed explanation of why sensitive files were modified
-              - Be patient while we complete our security review
-              
-              ---
-              *This is an automated security check for fork contributions.*"
+          case "$REQUIRES_MANUAL_REVIEW" in
+            high)
+              LEVEL="HIGH RISK"
+              ADVICE="This PR modifies several security-sensitive files. Do not merge until a maintainer has reviewed every change by hand."
+              echo "::warning::Fork PR security assessment: $LEVEL (manual review required before merging)"
               ;;
-            "medium")
-              COMMENT="## 🔍 Fork PR Security Review
-              
-              Thank you for your contribution @$AUTHOR!
-              
-              **Security Assessment:** MEDIUM RISK
-              - Some sensitive files are modified
-              - Manual review recommended
-              
-              **Next Steps:**
-              1. 🔍 Maintainer will review changes
-              2. 🤖 The pull_request checks run with a read-only token (first-time contributors need a maintainer to approve the run)
-              
-              ---
-              *This is an automated security check for fork contributions.*"
+            medium)
+              LEVEL="MEDIUM RISK"
+              ADVICE="Some security-sensitive files are modified. Manual review recommended."
+              echo "::warning::Fork PR security assessment: $LEVEL (manual review recommended)"
               ;;
             *)
-              COMMENT="## ✅ Fork PR Security Check
-              
-              Thank you for your contribution @$AUTHOR!
-              
-              **Security Assessment:** LOW RISK
-              - No security-sensitive files modified
-              - Standard review process applies
-              
-              **Next Steps:**
-              1. ✅ Automated tests will run
-              2. 🔍 Maintainer will review your changes
-              3. 🚀 Ready for merge once approved
-              
-              ---
-              *This is an automated security check for fork contributions.*"
+              LEVEL="LOW RISK"
+              ADVICE="No security-sensitive files modified. Standard review process applies."
+              echo "::notice::Fork PR security assessment: $LEVEL"
               ;;
           esac
-          
-          gh pr comment ${{ github.event.number }} --body "$COMMENT"
+          {
+            echo "## Fork PR security assessment: $LEVEL"
+            echo
+            echo "Author: \`$PR_AUTHOR\`"
+            echo
+            echo "$ADVICE"
+            echo
+            echo "The pull_request checks run with a read-only token (first-time contributors need a maintainer to approve the run)."
+          } >> "$GITHUB_STEP_SUMMARY"
 
-  # NOTE: this workflow runs on pull_request_target (base-repo token and cache
-  # scope). It must never check out or execute the fork's code. Fork PR tests
-  # run in ci.yml under the pull_request trigger, which uses a read-only token.
+  # NOTE: this job must never check out or execute the fork's code; it reads
+  # PR metadata through the API only. Fork PR tests run in ci.yml.
