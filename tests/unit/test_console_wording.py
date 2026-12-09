@@ -4,6 +4,7 @@ No AWS call: discovery steps are stubbed, billing data is set by hand. The
 texts are the exact strings of the architect ruling of 9 Dec 2026.
 """
 
+import contextlib
 import io
 import logging
 import re
@@ -116,24 +117,70 @@ def _comprehensive(mode="auto"):
     return disc, patches
 
 
-def _run_comprehensive(caplog, level, mode="auto"):
+def _run_comprehensive(level, mode="auto"):
     disc, patches = _comprehensive(mode)
     for p in patches:
         p.start()
     try:
-        with caplog.at_level(level, logger="inventag"):
+        with _capture(level) as records:
             disc.discover_all_resources()
     finally:
         mock.patch.stopall()
-    return disc, [r for r in caplog.records]
+    return disc, records
+
+
+_LOGGERS = (
+    "inventag.discovery.inventory",
+    "inventag.discovery.comprehensive_discovery",
+)
+
+
+class _Capture(logging.Handler):
+    def __init__(self):
+        super().__init__(logging.DEBUG)
+        self.records = []
+
+    def emit(self, record):
+        self.records.append(record)
+
+
+@contextlib.contextmanager
+def _capture(level):
+    """Record the discovery loggers at ``level`` whatever the order of the tests.
+
+    The handler sits on the two module loggers, so it does not depend on
+    ``propagate`` (AWSResourceInventory sets it to False on first use). A
+    control line at WARNING is logged first and must be in the capture: an
+    empty capture fails here, so a test that asserts a line is absent cannot
+    pass on nothing.
+    """
+    cap = _Capture()
+    saved = []
+    for name in _LOGGERS:
+        lg = logging.getLogger(name)
+        saved.append((lg, lg.level))
+        lg.addHandler(cap)
+        lg.setLevel(level)
+    try:
+        for name in _LOGGERS:
+            logging.getLogger(name).warning("capture control %s", name)
+        yield cap.records
+        controls = [
+            r.getMessage() for r in cap.records if "capture control" in r.getMessage()
+        ]
+        assert len(controls) == len(_LOGGERS), "the capture is empty or incomplete"
+    finally:
+        for lg, old in saved:
+            lg.removeHandler(cap)
+            lg.setLevel(old)
 
 
 def _msgs(records, level=None):
     return [r.getMessage() for r in records if level is None or r.levelno == level]
 
 
-def test_comprehensive_lines_say_what_they_count(caplog):
-    disc, records = _run_comprehensive(caplog, logging.INFO)
+def test_comprehensive_lines_say_what_they_count():
+    disc, records = _run_comprehensive(logging.INFO)
     msgs = _msgs(records)
     real = [r for r in disc.resources if r["discovered_via"] != "CostExplorer:Fallback"]
     assert len(real) == 2 and len(disc.resources) == 3
@@ -144,22 +191,24 @@ def test_comprehensive_lines_say_what_they_count(caplog):
         r"Discovered resources: 2\. Services with discovered resources: 2\.",
         done[0],
     )
-    assert "📊 Post-processing complete. Rows after removing duplicates: 3." in msgs
+    assert "📊 Post-processing complete: duplicates were removed." in msgs
+    # no number of these lines includes the billed-only row (v1.5.0 statement)
+    assert not [m for m in msgs if "Rows" in m or "unique" in m]
     assert (
         "💰 Added one row for each billed service with no discovered resources "
         "(marked 'detected from billing')." in msgs
     )
 
 
-def test_comprehensive_billed_only_line_is_info_not_warning(caplog):
-    _, records = _run_comprehensive(caplog, logging.INFO)
+def test_comprehensive_billed_only_line_is_info_not_warning():
+    _, records = _run_comprehensive(logging.INFO)
     hits = [r for r in records if BILLED_ONLY in r.getMessage()]
     assert len(hits) == 1 and hits[0].levelno == logging.INFO
     assert hits[0].getMessage() == "💸 " + BILLED_ONLY
 
 
-def test_comprehensive_default_level_hides_billed_only_line(caplog):
-    _, records = _run_comprehensive(caplog, logging.WARNING)
+def test_comprehensive_default_level_hides_billed_only_line():
+    _, records = _run_comprehensive(logging.WARNING)
     assert not [m for m in _msgs(records) if "billing usage" in m]
 
 
@@ -180,7 +229,7 @@ def _inventory(mode="auto"):
     return inv, billing, rows
 
 
-def _run_inventory(caplog, level, mode="auto"):
+def _run_inventory(level, mode="auto"):
     inv, billing, rows = _inventory(mode)
     with (
         mock.patch.object(inv, "_discover_services_via_billing", billing),
@@ -189,36 +238,39 @@ def _run_inventory(caplog, level, mode="auto"):
         ),
         mock.patch.object(inv, "_enhance_s3_buckets", create=True),
     ):
-        with caplog.at_level(level, logger="inventag"):
+        with _capture(level) as records:
             inv.discover_resources()
-    return inv, caplog.records
+    return inv, records
 
 
-def test_inventory_lines_say_what_they_count(caplog):
-    inv, records = _run_inventory(caplog, logging.INFO)
+def test_inventory_lines_say_what_they_count():
+    inv, records = _run_inventory(logging.INFO)
     msgs = _msgs(records)
     fallback = [
         r for r in inv.resources if r.get("discovered_via") == "CostExplorer:Fallback"
     ]
     assert fallback, "both passes must add a row"
     n = len(inv.resources)
-    m = len(inv._get_discovered_services())
+    assert n == 4
     assert (
         "Added one row for each billed service that still had no row "
         "(marked 'detected from billing')." in msgs
     )
     assert INV_BILLED_NEW in msgs
     assert (
-        f"Discovery complete. Rows: {n}. Services: {m}. Discovered resources: 2. "
-        "Services with discovered resources: 2. The other rows are billed services "
-        "with no discovered resources (marked 'detected from billing')." in msgs
+        "Discovery complete. Discovered resources: 2. "
+        "Services with discovered resources: 2. Billed services with no "
+        "discovered resources have one row each (marked 'detected from billing'); "
+        "they are not in these counts." in msgs
     )
+    done = [x for x in msgs if x.startswith("Discovery complete.")]
+    assert len(done) == 1 and f"{n}" not in done[0] and "Rows" not in done[0]
     assert not [x for x in msgs if x.startswith("Added") and re.search(r"\d", x)]
     assert not [x for x in msgs if "Added one row for each billed service with no" in x]
 
 
-def test_inventory_equal_form_with_fallback_never(caplog):
-    inv, records = _run_inventory(caplog, logging.INFO, mode="never")
+def test_inventory_equal_form_with_fallback_never():
+    inv, records = _run_inventory(logging.INFO, mode="never")
     msgs = _msgs(records)
     assert len(inv.resources) == 2
     assert (
@@ -227,15 +279,15 @@ def test_inventory_equal_form_with_fallback_never(caplog):
     )
 
 
-def test_inventory_billed_only_line_is_info_not_warning(caplog):
-    _, records = _run_inventory(caplog, logging.INFO)
+def test_inventory_billed_only_line_is_info_not_warning():
+    _, records = _run_inventory(logging.INFO)
     hits = [r for r in records if INV_BILLED_OLD in r.getMessage()]
     assert hits and all(r.levelno == logging.INFO for r in hits)
     assert not [r for r in hits if "untagged" in r.getMessage()]
 
 
-def test_inventory_default_level_hides_billed_only_line(caplog):
-    _, records = _run_inventory(caplog, logging.WARNING)
+def test_inventory_default_level_hides_billed_only_line():
+    _, records = _run_inventory(logging.WARNING)
     assert not [m for m in _msgs(records) if "billing usage" in m]
 
 
@@ -268,3 +320,23 @@ def test_spinner_still_writes_frames_on_a_terminal(monkeypatch):
     sp.stop()
     assert "working" in stream.getvalue()
     assert stream.getvalue().endswith("\r")
+
+
+class _BrokenIsatty(io.StringIO):
+    def __init__(self, error):
+        super().__init__()
+        self._error = error
+
+    def isatty(self):
+        raise self._error
+
+
+@pytest.mark.parametrize("error", [OSError("not supported"), ValueError("closed")])
+def test_spinner_is_silent_when_isatty_raises(monkeypatch, error):
+    stream = _BrokenIsatty(error)
+    monkeypatch.setattr("sys.stdout", stream)
+    sp = ProgressSpinner("working")
+    sp.start()
+    sp.stop()
+    assert stream.getvalue() == ""
+    assert sp.thread is None
