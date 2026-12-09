@@ -27,7 +27,7 @@ AWS responses):
   ``GetProfileEntry.effectiveSettings`` is a sensitive structure.
 
 ``opensearchmemory:GetEvent`` and ``BatchGetEvent`` are NOT new: they are in
-botocore 1.44.6 (the lock file) and earlier, and v1.5.0 and v1.5.1 allowed them
+botocore 1.44.6 (the lock file) already, so v1.5.0 and v1.5.1 allowed them
 although v1.5.0 denied ``SearchEvents``. They answer with stored conversation
 events, as ``SearchEvents`` does.
 
