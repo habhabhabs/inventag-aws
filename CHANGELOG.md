@@ -10,6 +10,24 @@ the flag is unchanged; the changelog lists it under Added.
 
 ## [Unreleased]
 
+### Security
+
+- The read-only guard now refuses these operations by name, found in AWS SDK
+  botocore 1.44.19 (all but the two `opensearchmemory` ones are in services
+  that 1.44.19 added). Each one issues a token, credentials or an API key,
+  answers with a signed URL, or returns file, document or conversation
+  content or an inline secret:
+  `backup-external:GetActivationCredentials`,
+  `backup-external:GetAgentDownload`, `credentialbroker:GetApiKey`,
+  `credentialbroker:GetOAuthToken`, `amplifygen3:GetApiKey`,
+  `amplifygen3:GetDomainConnectUrl`, `amplifygen3:GetSourceUpload`,
+  `amplifygen3:GetFile`, `appconfigcloudextension:GetConfiguration`,
+  `assurance:GetAssessmentReportContent`, `assurance:GetEvidenceContent`,
+  `assurance:GetChatMessages`, `cloudextensions:GetProfile`,
+  `cloudextensions:GetProfileEntry`, `elb-proxy:GetProxyConfigurationContents`,
+  `opensearchmemory:GetEvent` and `opensearchmemory:BatchGetEvent`. InvenTag
+  calls none of them. `--validate-operations` now prints BLOCKED for them.
+
 ## [v1.5.1] - 2026-11-27
 
 ### Added

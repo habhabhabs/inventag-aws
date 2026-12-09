@@ -271,6 +271,29 @@ DENIED_OPERATIONS: FrozenSet[Tuple[str, str]] = frozenset(
         # releases); both return credentials.
         ("finspace-data", "GetProgrammaticAccessCredentials"),
         ("finspace-data", "GetExternalDataViewAccessDetails"),
+        # v1.5.2: found in botocore 1.44.19. All but the two opensearchmemory
+        # reads are in services that 1.44.6 (the lock file) does not have.
+        # Issue a token, credentials or an API key value.
+        ("backup-external", "GetActivationCredentials"),
+        ("credentialbroker", "GetApiKey"),
+        ("credentialbroker", "GetOAuthToken"),
+        ("amplifygen3", "GetApiKey"),
+        # v1.5.2: answer with a presigned or signed URL.
+        ("backup-external", "GetAgentDownload"),
+        ("amplifygen3", "GetDomainConnectUrl"),
+        ("amplifygen3", "GetSourceUpload"),
+        # v1.5.2: file or document bodies, conversation content, or a stored
+        # definition with an inline secret (cloudextensions secretKey.literal).
+        ("amplifygen3", "GetFile"),
+        ("appconfigcloudextension", "GetConfiguration"),
+        ("assurance", "GetAssessmentReportContent"),
+        ("assurance", "GetEvidenceContent"),
+        ("assurance", "GetChatMessages"),
+        ("cloudextensions", "GetProfile"),
+        ("cloudextensions", "GetProfileEntry"),
+        ("elb-proxy", "GetProxyConfigurationContents"),
+        ("opensearchmemory", "GetEvent"),
+        ("opensearchmemory", "BatchGetEvent"),
     }
 )
 
