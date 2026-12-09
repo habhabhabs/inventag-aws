@@ -518,3 +518,51 @@ def test_item10_denied_names_operation_region_and_code_once():
         "Resources of this service are skipped." in _debug(records)
     )
     _no_billed_name_above_debug(records)
+
+
+# ---------------------------- architect ruling section 12 (two more lines)
+
+
+def _dynamically(create):
+    inv, _billing, _rows = _inventory()
+    with (
+        mock.patch("inventag.discovery.inventory.create_client", **create),
+        mock.patch.object(
+            inv,
+            "_call_operation_and_extract_resources",
+            side_effect=RuntimeError(f"boom {BILLED}"),
+        ),
+        _logs(INV_LOGGER) as records,
+    ):
+        inv._discover_service_dynamically(BILLED, BILLED.upper(), "us-east-1")
+    return records
+
+
+def test_item11_failed_operation_of_dynamic_discovery_names_no_service():
+    client = mock.MagicMock()
+    client._service_model.operation_names = ["ListThings"]
+    records = _dynamically({"return_value": client})
+    _one(
+        records,
+        logging.WARNING,
+        "Operation ListThings failed: RuntimeError. Run with --debug for the detail.",
+    )
+    assert f"Operation ListThings failed for {BILLED.upper()}: boom {BILLED}" in _debug(
+        records
+    )
+    _no_billed_name_above_debug(records)
+
+
+def test_item12_client_failure_of_dynamic_discovery_names_region_only():
+    records = _dynamically({"side_effect": RuntimeError(f"boom {BILLED}")})
+    _one(
+        records,
+        logging.WARNING,
+        "Failed to create a client for a service in us-east-1: RuntimeError. "
+        "Run with --debug for the detail.",
+    )
+    assert (
+        f"Failed to create client for {BILLED} in us-east-1: boom {BILLED}"
+        in _debug(records)
+    )
+    _no_billed_name_above_debug(records)
