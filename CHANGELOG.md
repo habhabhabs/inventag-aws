@@ -26,7 +26,7 @@ the flag is unchanged; the changelog lists it under Added.
     a warning. The `--debug` line after it still names the service.
   - The progress text "Fallback: {service} ({n}/5)" is now "Fallback
     discovery".
-- Ten more lines of the dynamic discovery no longer name a service or print
+- Twelve more lines of the dynamic discovery no longer name a service or print
   the AWS error text at default level or with `--verbose`. Each warning and
   error keeps its level; a `--debug` line after it keeps the old text. Old
   and new text:
@@ -61,6 +61,13 @@ the flag is unchanged; the changelog lists it under Added.
     for {operation} in {region} ({error code}). Resources of that service
     are skipped. Run with --debug for the service." It still shows once for
     each service.
+  - Warning "Operation {operation} failed for {service}: {error type} Run
+    with --debug for the detail." (a second site, in the discovery of a
+    service by name) is now "Operation {operation} failed: {error type}. Run
+    with --debug for the detail."
+  - Warning "Failed to create client for {client} in {region}: {error}" is
+    now "Failed to create a client for a service in {region}: {error type}.
+    Run with --debug for the detail."
 - From this release, a run prints by default and with `--verbose` no name of
   a service taken from billing, no list or count of billed services, no
   billed amount and no billing period. Regions, operation names, AWS error
