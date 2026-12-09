@@ -465,8 +465,9 @@ class AWSResourceInventory:
                         if r.success and r.resources_found > 0
                     ]
                     if successful_services:
+                        # No service name: these services come from billing
                         self.logger.info(
-                            f"📊 Resources found in: {', '.join(set(successful_services))}"
+                            "📊 Dynamic discovery found resources for some billed services."
                         )
 
                 except Exception as e:
@@ -476,15 +477,14 @@ class AWSResourceInventory:
                     for i, service_name in enumerate(
                         list(undiscovered_services)[:5]
                     ):  # Reduced fallback
-                        spinner.update_message(f"🔄 Fallback: {service_name} ({i+1}/5)")
+                        spinner.update_message("🔄 Fallback discovery")
                         try:
                             self._discover_service_by_name(service_name)
                         except Exception as fallback_error:
                             self.logger.warning(
-                                (
-                                    f"Fallback discovery failed for {service_name}: {type(fallback_error).__name__}"
-                                )
-                                + " Run with --debug for the detail."
+                                "Fallback discovery failed for a billed service: "
+                                f"{type(fallback_error).__name__}. "
+                                "Run with --debug for the detail."
                             )
                             self.logger.debug(
                                 f"Fallback discovery failed for {service_name}: {fallback_error}"

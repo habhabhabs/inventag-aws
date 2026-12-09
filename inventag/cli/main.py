@@ -2170,7 +2170,7 @@ def _run(args, logger):
             output_formats.append("html")
 
         if not output_formats:
-            logger.warning("No output formats specified. Defaulting to Excel format.")
+            logger.info("No output formats specified. Defaulting to Excel format.")
             output_formats = ["excel"]
 
         # Configure S3 upload if specified
