@@ -460,7 +460,7 @@ project builds those modules and links libiconv into them. In the archive, the
   - `.deb` and `.rpm`: `/usr/share/doc/inventag/THIRD-PARTY-LICENSES.txt` and
     `/opt/inventag/THIRD-PARTY-LICENSES.txt`
 - The notices file names the libiconv version and the places of the source. In
-  this release it names libiconv 1.18 inside lxml 6.1.3:
+  this release it names libiconv 1.18 inside lxml 6.2.1:
   - libiconv: <https://www.gnu.org/software/libiconv/> and
     <https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.18.tar.gz>
   - lxml: <https://github.com/lxml/lxml>

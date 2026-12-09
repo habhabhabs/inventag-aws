@@ -82,7 +82,7 @@ InvenTag 需要 lxml 来写 Word 文件。lxml 项目构建这些模块，并把
   `/opt/inventag/THIRD-PARTY-LICENSES.txt`。发布页还为每种系统单独列出它。它包含 LGPL 2.1 的全文。
 - 这个库的源代码位于声明文件所写明的地址。在这个发布版本中：libiconv 1.18 位于
   <https://www.gnu.org/software/libiconv/> 和
-  <https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.18.tar.gz>，lxml 6.1.3 位于
+  <https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.18.tar.gz>，lxml 6.2.1 位于
   <https://github.com/lxml/lxml>。发布工作流在签名文件之前会请求这两个 libiconv 地址，其中任何一个没有响应就会停止。
 - InvenTag 不提供寄送源代码的书面承诺。如果某个地址打不开，
   请到 <https://github.com/habhabhabs/inventag-aws/issues> 提交一个 issue。

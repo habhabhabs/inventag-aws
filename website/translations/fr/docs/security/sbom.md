@@ -106,7 +106,7 @@ InvenTag embarque les fichiers de lxml sans modification : la construction compa
   contient le texte complet de la LGPL 2.1.
 - Le code source de la bibliothèque se trouve aux adresses que nomme le fichier de
   mentions. Dans cette publication : libiconv 1.18 sur <https://www.gnu.org/software/libiconv/>
-  et <https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.18.tar.gz>, et lxml 6.1.3 sur
+  et <https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.18.tar.gz>, et lxml 6.2.1 sur
   <https://github.com/lxml/lxml>. Le workflow de publication demande les deux
   adresses de libiconv avant de signer les fichiers, et s’arrête si l’une ne répond pas.
 - InvenTag ne fait aucune offre écrite d’envoyer le code source. Si une adresse ne

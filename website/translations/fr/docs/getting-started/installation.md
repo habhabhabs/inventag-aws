@@ -447,7 +447,7 @@ modification.
   - `.deb` et `.rpm` : `/usr/share/doc/inventag/THIRD-PARTY-LICENSES.txt` et
     `/opt/inventag/THIRD-PARTY-LICENSES.txt`
 - Le fichier de mentions nomme la version de libiconv et les emplacements du code
-  source. Dans cette publication, il nomme libiconv 1.18 dans lxml 6.1.3 :
+  source. Dans cette publication, il nomme libiconv 1.18 dans lxml 6.2.1 :
   - libiconv : <https://www.gnu.org/software/libiconv/> et
     <https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.18.tar.gz>
   - lxml : <https://github.com/lxml/lxml>

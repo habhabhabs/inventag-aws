@@ -106,7 +106,7 @@ incluye los archivos de lxml sin cambios: la compilación compara cada archivo b
   completo de la LGPL 2.1.
 - El código fuente de la biblioteca está en las direcciones que nombra el archivo
   de avisos. En esta versión: libiconv 1.18 en <https://www.gnu.org/software/libiconv/>
-  y <https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.18.tar.gz>, y lxml 6.1.3 en
+  y <https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.18.tar.gz>, y lxml 6.2.1 en
   <https://github.com/lxml/lxml>. El flujo de trabajo de la versión solicita las dos
   direcciones de libiconv antes de firmar los archivos, y se detiene si una no
   responde.

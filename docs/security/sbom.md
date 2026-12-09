@@ -108,7 +108,7 @@ with the file in the wheel of the lock.
 - The source of the library is at the addresses that the notices file names.
   In this release: libiconv 1.18 at <https://www.gnu.org/software/libiconv/>
   and <https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.18.tar.gz>, and lxml
-  6.1.3 at <https://github.com/lxml/lxml>. The release workflow requests both
+  6.2.1 at <https://github.com/lxml/lxml>. The release workflow requests both
   libiconv addresses before it signs the files, and stops if one does not answer.
 - InvenTag makes no written offer to send the source. If an address does not
   work, open an issue at <https://github.com/habhabhabs/inventag-aws/issues>.

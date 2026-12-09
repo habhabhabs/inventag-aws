@@ -74,7 +74,13 @@ the flag is unchanged; the changelog lists it under Added.
   codes, error types, counts of failures and the totals of the report are
   printed. `--debug` output names services and holds AWS's error text, as
   before. v1.5.0 to v1.5.3 printed such names in the warnings listed here.
-- Exit codes, files and report content are unchanged.
+- The packaged builds carry newer libraries: boto3 and botocore 1.44.19 (was
+  1.44.6), lxml 6.2.1 (was 6.1.3), PyYAML 6.0.4 (was 6.0.3), certifi
+  2026.11.20, idna 3.21 and charset-normalizer 3.5.3. GNU libiconv inside lxml
+  is still 1.18. `pip install inventag-aws` is not affected: its requirements
+  did not change.
+- Exit codes, files and report content are unchanged; the packaged builds
+  differ only by these libraries.
 
 ## [v1.5.3] - 2026-12-09
 

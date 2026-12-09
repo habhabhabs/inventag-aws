@@ -375,7 +375,7 @@ libiconv 的程式碼位於 lxml 的擴充套件模組內部。InvenTag 需要 l
   - 壓縮包：`inventag/THIRD-PARTY-LICENSES.txt`
   - `.deb` 和 `.rpm`：`/usr/share/doc/inventag/THIRD-PARTY-LICENSES.txt` 和
     `/opt/inventag/THIRD-PARTY-LICENSES.txt`
-- 宣告檔案寫明瞭 libiconv 的版本和原始碼的位置。在這個發佈版本中，它寫明的是 lxml 6.1.3 內部的 libiconv 1.18：
+- 宣告檔案寫明瞭 libiconv 的版本和原始碼的位置。在這個發佈版本中，它寫明的是 lxml 6.2.1 內部的 libiconv 1.18：
   - libiconv：<https://www.gnu.org/software/libiconv/> 和
     <https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.18.tar.gz>
   - lxml：<https://github.com/lxml/lxml>

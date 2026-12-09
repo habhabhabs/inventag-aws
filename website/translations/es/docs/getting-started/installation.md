@@ -447,7 +447,7 @@ archivos de lxml sin cambios.
   - `.deb` y `.rpm`: `/usr/share/doc/inventag/THIRD-PARTY-LICENSES.txt` y
     `/opt/inventag/THIRD-PARTY-LICENSES.txt`
 - El archivo de avisos nombra la versión de libiconv y los lugares del código
-  fuente. En esta versión nombra libiconv 1.18 dentro de lxml 6.1.3:
+  fuente. En esta versión nombra libiconv 1.18 dentro de lxml 6.2.1:
   - libiconv: <https://www.gnu.org/software/libiconv/> y
     <https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.18.tar.gz>
   - lxml: <https://github.com/lxml/lxml>
