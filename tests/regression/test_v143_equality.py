@@ -8,7 +8,8 @@ changes of v1.5.0 (plan decisions 6 and 7) do not show here: the runs use
 ``--no-billing-validation`` and no cost analysis, so no Cost Explorer request
 is planned; they are tested in ``tests/unit/test_cost_requests.py``.
 
-The golden equals v1.4.3 except the no-account warning, removed in v1.5.3.
+The golden equals v1.4.3 except the no-account warning, removed in v1.5.3,
+and the Excel-default warning, at info level since v1.5.4 (A-85).
 """
 
 import json

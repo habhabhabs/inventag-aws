@@ -1,7 +1,6 @@
 {
  "default": {
   "console": [
-   "WARNING: No output formats specified. Defaulting to Excel format.",
    "Data exported to OUT/multi_account_bom_STAMP.xlsx"
   ],
   "exit_code": 0,
@@ -295,7 +294,6 @@
  },
  "finops-checks": {
   "console": [
-   "WARNING: No output formats specified. Defaulting to Excel format.",
    "Data exported to OUT/multi_account_bom_STAMP.xlsx"
   ],
   "exit_code": 0,
@@ -608,7 +606,6 @@
  },
  "tag-policy-template": {
   "console": [
-   "WARNING: No output formats specified. Defaulting to Excel format.",
    "Wrote OUT/tag_compliance_STAMP.json",
    "Wrote OUT/multi_account_bom_STAMP.xlsx",
    "Tag policy 'finops-cost-ID': 4 of 32 resources compliant (12.5%), 28 non-ID, 0 out of scope."
@@ -725,7 +722,6 @@
  },
  "template": {
   "console": [
-   "WARNING: No output formats specified. Defaulting to Excel format.",
    "Wrote OUT/multi_account_bom_STAMP.xlsx"
   ],
   "exit_code": 0,

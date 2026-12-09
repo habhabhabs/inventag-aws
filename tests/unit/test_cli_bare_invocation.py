@@ -98,9 +98,10 @@ def test_the_exit_code_list_names_the_bare_run():
 def test_any_option_still_scans_and_defaults_to_excel(tmp_path):
     from tests.unit.finops.conftest import run_scan
 
-    scan = run_scan(tmp_path)
+    # the line is at info level since v1.5.4 (A-85)
+    scan = run_scan(tmp_path, "--verbose")
     assert scan.code == 0, scan.stdout + scan.stderr
-    assert "No output formats specified. Defaulting to Excel format." in (
+    assert "INFO - No output formats specified. Defaulting to Excel format." in (
         scan.stdout + scan.stderr
     )
     assert sorted(scan.out.glob("*.xlsx"))
@@ -110,7 +111,7 @@ def test_any_option_still_scans_and_defaults_to_excel(tmp_path):
 def test_create_excel_gives_the_old_run_without_the_default_line(tmp_path):
     from tests.unit.finops.conftest import run_scan
 
-    scan = run_scan(tmp_path, "--create-excel")
+    scan = run_scan(tmp_path, "--create-excel", "--verbose")
     assert scan.code == 0, scan.stdout + scan.stderr
     assert "Defaulting to Excel" not in scan.stdout + scan.stderr
     (xlsx,) = sorted(scan.out.glob("*.xlsx"))
