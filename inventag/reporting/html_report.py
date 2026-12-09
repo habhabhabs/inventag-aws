@@ -4,7 +4,10 @@ The file holds the same rows as the default Excel report (secret values
 masked the same way), as plain HTML tables:
 
 * a summary (resources by service, resources by region, run notes);
-* one closed ``<details>`` section of resources for each service;
+* one closed ``<details>`` section for each service (v1.5.3): an overview
+  table with a fixed set of columns (:data:`OVERVIEW_COLUMNS`) and, under each
+  resource, a closed "All fields" list of every field of the Excel sheet
+  that has a value (empty fields are left out of the HTML only);
 * the compliance summary, the network and security tables, the FinOps
   findings and the FinOps costs, when the run made them;
 * coverage: the accounts, how the listings ended, the permissions denied.
@@ -21,6 +24,9 @@ Safety rules (architect plan, part C):
 * Standard library only. The file is written with ``save_atomically`` and is
   private to the user (0600), as the other reports are.
 * Nothing from a scanned resource is written to the log.
+* No table has more than :data:`MAX_COLUMNS` columns, and no CSS rule lets
+  the browser break text after any character (the v1.5.1 tables of 40 and
+  more columns were shown one letter wide).
 """
 
 from __future__ import annotations
@@ -61,7 +67,7 @@ _STYLE = """
 :root { color-scheme: light; }
 body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   color: #1a1a1a; background: #ffffff; margin: 0 auto; padding: 1rem 1.5rem;
-  max-width: 100rem; line-height: 1.45; }
+  max-width: 90rem; line-height: 1.45; }
 header { border-bottom: 3px solid #1f3b5c; margin-bottom: 1rem; }
 header img { max-height: 4rem; max-width: 16rem; }
 h1 { color: #1f3b5c; font-size: 1.6rem; margin: 0.4rem 0; }
@@ -70,19 +76,59 @@ h2 { color: #1f3b5c; font-size: 1.3rem; margin-top: 2rem;
 h3 { font-size: 1.05rem; }
 summary h3 { display: inline; }
 nav ul { padding-left: 1.2rem; }
+nav ul ul { columns: 9rem; column-gap: 1.5rem; padding-left: 1rem;
+  font-size: 0.9rem; }
 a { color: #0b4f8a; }
 a:focus, summary:focus { outline: 3px solid #0b4f8a; outline-offset: 2px; }
 .note { background: #f3f5f8; border-left: 4px solid #1f3b5c; padding: 0.5rem 0.8rem; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; margin: 0.5rem 0 1rem; font-size: 0.85rem; }
 caption { text-align: left; font-weight: 600; padding: 0.3rem 0; }
 th, td { border: 1px solid #9aa5b1; padding: 0.25rem 0.5rem; text-align: left;
-  vertical-align: top; overflow-wrap: anywhere; max-width: 40rem; }
+  vertical-align: top; }
 th { background: #e3e9f0; color: #1a1a1a; }
 tfoot td { font-weight: 600; }
 details { margin: 0.4rem 0; }
 summary { cursor: pointer; padding: 0.2rem 0; }
+dl.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.2rem 1rem; margin: 0.5rem 0 1rem; }
+dl.facts div { display: contents; }
+dl.facts dt { font-weight: 600; }
+dl.facts dd { margin: 0; overflow-wrap: break-word; min-width: 0; }
+table.resources { width: 100%; }
+table.resources tbody { border-top: 2px solid #9aa5b1; }
+table.resources td.short { white-space: nowrap; }
+table.resources .id { color: #3d4752; }
+table.resources td.fields { border-top: 0; padding: 0 0.5rem; }
+table.resources td.fields details { margin: 0; }
+table.resources td.fields summary { font-size: 0.8rem; color: #0b4f8a; }
+dl.fields { display: grid; grid-template-columns: minmax(8rem, 18rem) minmax(0, 1fr);
+  margin: 0.3rem 0 0.6rem; border-top: 1px solid #c4ccd6; font-size: 0.8rem; }
+dl.fields div { display: contents; }
+dl.fields dt, dl.fields dd { margin: 0; padding: 0.15rem 0.4rem;
+  border-bottom: 1px solid #c4ccd6; overflow-wrap: break-word; min-width: 0; }
+dl.fields dt { font-weight: 600; background: #f3f5f8; }
 footer { margin-top: 2rem; border-top: 1px solid #c4ccd6; font-size: 0.85rem; }
+@media screen and (max-width: 48rem) {
+  body { padding: 0.6rem 0.8rem; }
+  table.resources, table.resources tbody, table.resources tr,
+  table.resources td { display: block; width: auto; }
+  table.resources caption { display: block; }
+  table.resources td:has(> div:empty) { display: none; }
+  table.resources thead { position: absolute; width: 1px; height: 1px;
+    overflow: hidden; clip-path: inset(50%); }
+  table.resources tbody { border: 1px solid #9aa5b1; margin-bottom: 0.8rem; }
+  table.resources td { border: 0; border-bottom: 1px solid #e3e9f0;
+    display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0.5rem; }
+  table.resources td::before { content: attr(data-label); font-weight: 600; }
+  table.resources td.short { white-space: normal; }
+  table.resources td.fields { display: block; }
+  table.resources td.fields::before { content: none; }
+  dl.fields { grid-template-columns: minmax(0, 1fr); }
+  dl.fields dt { border-bottom: 0; }
+}
 @media print {
   nav { display: none; }
   body { max-width: none; padding: 0; }
@@ -90,7 +136,11 @@ footer { margin-top: 2rem; border-top: 1px solid #c4ccd6; font-size: 0.85rem; }
   details::details-content { content-visibility: visible; display: block; }
   table { page-break-inside: auto; }
   tr { page-break-inside: avoid; }
+  table.resources tr:has(td.fields) { page-break-inside: auto; }
+  table.resources tr:not(:has(td.fields)) { page-break-after: avoid; }
+  dl.fields dt, dl.fields dd { page-break-inside: avoid; }
   th { background: #ffffff; }
+  table.resources td.short { white-space: normal; }
 }
 """.strip()
 
@@ -162,12 +212,31 @@ def generated_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
 
+# The longest text, in characters, that gets no extra line-break points.
+_SHORT = 24
+# Characters after which a long value may break (IDs, ARNs, paths, field names).
+_BREAK_AFTER = re.compile(r"([/:\-_.,=])")
+# No table in the file has more columns than this (v1.5.3). A wider table is
+# written as one row for each cell (Row, Field, Value).
+MAX_COLUMNS = 10
+
+
+def _breakable(escaped: str) -> str:
+    """Escaped text with ``<wbr>`` (a possible line break) after ``/ : - _ . , =``
+    when the text is long, so an ARN or a long ID wraps at a natural point
+    instead of making its column wide. Entities (``&amp;`` and the like) hold
+    none of these characters, so they are never split."""
+    if len(escaped) <= _SHORT:
+        return escaped
+    return _BREAK_AFTER.sub(r"\1<wbr>", escaped)
+
+
 def _cell(value: Any) -> str:
     if isinstance(value, dict):
         value = ", ".join(f"{k}={v}" for k, v in value.items())
     elif isinstance(value, (list, tuple, set)):
         value = ", ".join(str(v) for v in value)
-    return text(value)
+    return _breakable(text(value))
 
 
 def _table(
@@ -176,6 +245,13 @@ def _table(
     rows: Iterable[Sequence[Any]],
     footer: Optional[Sequence[Any]] = None,
 ) -> str:
+    if len(headings) > MAX_COLUMNS:
+        long_rows = (
+            (number, heading, value)
+            for number, row in enumerate(rows, 1)
+            for heading, value in zip(headings, row)
+        )
+        return _table(caption, ["Row", "Field", "Value"], long_rows)
     parts = ['<div class="scroll"><table>', f"<caption>{text(caption)}</caption>"]
     parts.append("<thead><tr>")
     parts.extend(f'<th scope="col">{text(h)}</th>' for h in headings)
@@ -212,27 +288,200 @@ def _section(anchor: str, heading: str, body: str) -> str:
 
 
 def _service_rows(converter, rows: List[Dict[str, Any]]):
-    """Headings and cells of one service, as the default Excel sheet has them."""
+    """The fields of one service, in the order of its default Excel sheet, and
+    for each resource its (field, value) pairs as that sheet has them."""
     flattened = [converter._flatten_dict(row) for row in rows]
     headers = set()
     for flat in flattened:
         headers.update(flat.keys())
     fields = converter._get_logical_column_order(headers)
-    cells = (
+    cells = [
         [
             (
-                flat[f]
-                if f in flat
-                else converter._format_structured_value(row.get(f, ""))
+                f,
+                (
+                    flat[f]
+                    if f in flat
+                    else converter._format_structured_value(row.get(f, ""))
+                ),
             )
             for f in fields
         ]
         for row, flat in zip(rows, flattened)
-    )
+    ]
     return fields, cells
 
 
-def _summary(services: Dict[str, List], rows: List[Dict], notes: Sequence[str]):
+def _filled(value: Any) -> bool:
+    """False for a cell that is empty in the Excel sheet (None or "")."""
+    return value is not None and str(value) != ""
+
+
+# The overview table of each service: a fixed set of columns. Each takes the
+# first field of its list that has a value (the fields of the Excel sheet).
+NAME_FIELDS = (
+    "name",
+    "resource_name",
+    "tags.Name",
+    "raw_data.Name",
+    "raw_data.RoleName",
+    "raw_data.UserName",
+    "raw_data.GroupName",
+    "raw_data.PolicyName",
+    "raw_data.InstanceProfileName",
+    "raw_data.FunctionName",
+    "raw_data.TableName",
+    "raw_data.DBInstanceIdentifier",
+    "raw_data.StackName",
+)
+ID_FIELDS = ("id", "resource_id", "arn")
+TYPE_FIELDS = ("type", "resource_type")
+REGION_FIELDS = ("region",)
+ACCOUNT_FIELDS = ("source_account_id", "account_id")
+STATE_FIELDS = (
+    "state",
+    "status",
+    "raw_data.State.Name",
+    "raw_data.State",
+    "raw_data.Status",
+    "raw_data.StateValue",
+    "raw_data.KeyState",
+    "raw_data.StackStatus",
+    "raw_data.DBInstanceStatus",
+    "raw_data.CacheClusterStatus",
+    "raw_data.StreamStatus",
+    "raw_data.LifeCycleState",
+    "raw_data.boto3_config.State",
+)
+CREATED_FIELDS = (
+    "creation_date",
+    "created_time",
+    "launch_time",
+    "raw_data.CreateDate",
+    "raw_data.CreationDate",
+    "raw_data.CreatedDate",
+    "raw_data.CreateTime",
+    "raw_data.CreationTime",
+    "raw_data.CreatedTime",
+    "raw_data.CreatedAt",
+    "raw_data.LaunchTime",
+    "raw_data.DateCreated",
+    "raw_data.InstanceCreateTime",
+    "raw_data.CacheClusterCreateTime",
+    "raw_data.StreamCreationTimestamp",
+    "raw_data.createdAt",
+    "raw_data.createdDate",
+    "raw_data.creationDate",
+    "raw_data.creation_time",
+)
+OVERVIEW_COLUMNS = ("Resource", "Type", "Region", "Account", "State", "Created", "Tags")
+# Overview cells that hold short values: kept on one line on a wide screen.
+_CLASS = {
+    h: ' class="short"' for h in ("Type", "Region", "Account", "State", "Created")
+}
+# Tags shown in the overview; the others are counted ("and 4 more").
+TAGS_SHOWN = 3
+
+
+def _first(values: Dict[str, Any], names: Sequence[str]) -> Any:
+    for name in names:
+        if _filled(values.get(name)):
+            return values[name]
+    return ""
+
+
+def _overview_cells(values: Dict[str, Any]) -> List[str]:
+    """The overview cells of one resource, as HTML."""
+    name, ident = _first(values, NAME_FIELDS), _first(values, ID_FIELDS)
+    resource = []
+    if _filled(name):
+        resource.append(f"<strong>{_cell(name)}</strong>")
+    if _filled(ident) and str(ident) != str(name):
+        resource.append(f'<span class="id">{_cell(ident)}</span>')
+    tags = [(f[5:], v) for f, v in values.items() if f.startswith("tags.")]
+    shown = [f"{_cell(k)}={_cell(v)}" for k, v in tags[:TAGS_SHOWN]]
+    if len(tags) > TAGS_SHOWN:
+        shown.append(f"and {len(tags) - TAGS_SHOWN} more")
+    return [
+        "<br>".join(resource),
+        _cell(_first(values, TYPE_FIELDS)),
+        _cell(_first(values, REGION_FIELDS)),
+        _cell(_first(values, ACCOUNT_FIELDS)),
+        _cell(_first(values, STATE_FIELDS)),
+        _cell(_first(values, CREATED_FIELDS)),
+        "<br>".join(shown),
+    ]
+
+
+def _field_list(pairs: Sequence[tuple]) -> str:
+    """Every non-empty field of one resource, as a two-column list."""
+    items = "".join(
+        f"<div><dt>{_breakable(text(field))}</dt><dd>{_cell(value)}</dd></div>"
+        for field, value in pairs
+    )
+    return f'<dl class="fields">{items}</dl>'
+
+
+def _service_table(service: str, rows: List[Dict], converter) -> str:
+    _, cells = _service_rows(converter, rows)
+    columns = len(OVERVIEW_COLUMNS)
+    parts = [
+        '<div class="scroll"><table class="resources">',
+        f"<caption>{text(service)} resources</caption><thead><tr>",
+    ]
+    parts.extend(f'<th scope="col">{text(h)}</th>' for h in OVERVIEW_COLUMNS)
+    parts.append("</tr></thead>")
+    for pairs in cells:
+        filled = [(f, v) for f, v in pairs if _filled(v)]
+        values = dict(filled)
+        overview = _overview_cells(values)
+        label = _first(values, NAME_FIELDS) or _first(values, ID_FIELDS)
+        parts.append("<tbody><tr>")
+        parts.extend(
+            f'<td data-label="{text(heading)}"{_CLASS.get(heading, "")}>'
+            f"<div>{cell}</div></td>"
+            for heading, cell in zip(OVERVIEW_COLUMNS, overview)
+        )
+        parts.append(
+            f'</tr><tr><td class="fields" colspan="{columns}"><details>'
+            f"<summary>All fields ({len(filled)})"
+            f'<span class="vh"> of {text(label)}</span></summary>'
+            f"{_field_list(filled)}</details></td></tr></tbody>"
+        )
+    parts.append("</table></div>")
+    return "".join(parts)
+
+
+def _facts(rows: List[Dict], services: Dict[str, List], generated_at: str) -> str:
+    """The run at a glance: accounts, regions, counts and the time."""
+    accounts = sorted(
+        {
+            str(_first(r, ACCOUNT_FIELDS))
+            for r in rows
+            if _filled(_first(r, ACCOUNT_FIELDS))
+        }
+    )
+    regions = sorted({str(r.get("region")) for r in rows if _filled(r.get("region"))})
+    facts = [
+        (f"Accounts ({len(accounts)})", ", ".join(accounts) or "None"),
+        (f"Regions ({len(regions)})", ", ".join(regions) or "None"),
+        ("Resources", sum(len(group) for group in services.values())),
+        ("Services", len(services)),
+    ]
+    if generated_at:
+        facts.append(("Generated", generated_at))
+    items = "".join(
+        f"<div><dt>{text(k)}</dt><dd>{_cell(v)}</dd></div>" for k, v in facts
+    )
+    return f'<dl class="facts">{items}</dl>'
+
+
+def _summary(
+    services: Dict[str, List],
+    rows: List[Dict],
+    notes: Sequence[str],
+    generated_at: str = "",
+):
     total = sum(len(group) for group in services.values())
     by_service = [
         (name, len(group), f"{(len(group) / total * 100) if total else 0:.1f}%")
@@ -242,36 +491,43 @@ def _summary(services: Dict[str, List], rows: List[Dict], notes: Sequence[str]):
     for row in rows:
         region = str(row.get("region") or "Unknown")
         regions[region] = regions.get(region, 0) + 1
-    body = [
-        _table(
-            "Resources by service",
-            ["Service", "Resource Count", "Percentage"],
-            by_service,
-            footer=["TOTAL", total, "100.0%"],
-        ),
-        _table(
-            "Resources by region",
-            ["Region", "Resource Count"],
-            sorted(regions.items(), key=lambda kv: kv[0].lower()),
-        ),
-    ]
+    body = [_facts(rows, services, generated_at)]
     if notes:
         body.append('<h3 id="run-notes">Run notes</h3><ul>')
         body.extend(f"<li>{text(note)}</li>" for note in notes)
         body.append("</ul>")
+    body.extend(
+        [
+            _table(
+                "Resources by service",
+                ["Service", "Resource Count", "Percentage"],
+                by_service,
+                footer=["TOTAL", total, "100.0%"],
+            ),
+            _table(
+                "Resources by region",
+                ["Region", "Resource Count"],
+                sorted(regions.items(), key=lambda kv: kv[0].lower()),
+            ),
+        ]
+    )
     return "".join(body)
 
 
 def _resources(converter, services: Dict[str, List]) -> str:
     if not services:
         return f"<p>{text(NO_RESOURCES)}</p>"
-    parts = []
+    parts = [
+        "<p>Each service is a closed section: open it to see its resources. "
+        "The table shows a few fields of each resource; open "
+        "<em>All fields</em> under a resource to see every field that has a "
+        "value. Empty fields are left out here; the Excel report has them.</p>"
+    ]
     for number, (service, rows) in enumerate(services.items(), 1):
-        fields, cells = _service_rows(converter, rows)
         parts.append(
             f'<details id="service-{number}"><summary><h3>{text(service)} '
             f"({len(rows)})</h3></summary>"
-            + _table(f"{service} resources", fields, cells)
+            + _service_table(service, rows, converter)
             + "</details>"
         )
     return "".join(parts)
@@ -363,15 +619,20 @@ def _security(analysis: Dict[str, Any]) -> str:
     )
 
 
+def _check(policy: Any, title: Any) -> str:
+    """One cell for a check: its ID and, when known, its title."""
+    return f"{policy}: {title}" if _filled(title) else str(policy or "")
+
+
 def _finops(finops: Dict[str, Any]) -> str:
     from .finops_sheet import COLUMNS, NOTE, SUMMARY_COLUMNS, _FIELDS
 
     titles = {s["policy"]: s["check"] for s in finops.get("summary", [])}
+    # The sheet's first two columns (Check ID, Check) are one column here,
+    # "FIN-001: Stopped instance", so the table keeps to MAX_COLUMNS.
     findings = (
-        [
-            titles.get(f["policy"]) if field is None else f.get(field)
-            for field in _FIELDS
-        ]
+        [_check(f.get("policy"), titles.get(f.get("policy")))]
+        + [f.get(field) for field in _FIELDS[2:]]
         for f in finops.get("findings", [])
     )
     counts = (
@@ -380,7 +641,7 @@ def _finops(finops: Dict[str, Any]) -> str:
     )
     return (
         f'<p class="note">{text(NOTE)}</p>'
-        + _table("FinOps findings", COLUMNS, findings)
+        + _table("FinOps findings", ["Check", *COLUMNS[2:]], findings)
         + _table("FinOps checks: counts", SUMMARY_COLUMNS, counts)
     )
 
@@ -503,7 +764,7 @@ def render_html_report(
     company = branding.get("company_name") or ""
     logo = logo_data_uri(branding.get("logo_file"))
 
-    sections = [("summary", "Summary", _summary(services, rows, notes))]
+    sections = [("summary", "Summary", _summary(services, rows, notes, generated_at))]
     sections.append(
         ("resources", "Resources by service", _resources(converter, services))
     )
@@ -530,8 +791,15 @@ def render_html_report(
         )
     )
 
+    service_links = "".join(
+        f'<li><a href="{safe_href(f"#service-{number}")}">{text(service)}</a> '
+        f"({len(group)})</li>"
+        for number, (service, group) in enumerate(services.items(), 1)
+    )
     nav = "".join(
-        f'<li><a href="{safe_href("#" + anchor)}">{text(heading)}</a></li>'
+        f'<li><a href="{safe_href("#" + anchor)}">{text(heading)}</a>'
+        + (f"<ul>{service_links}</ul>" if anchor == "resources" and services else "")
+        + "</li>"
         for anchor, heading, _ in sections
     )
     head = [
@@ -554,8 +822,6 @@ def render_html_report(
     head.append(f"<h1>{text(title)}</h1>")
     if company:
         head.append(f"<p>{text(company)}</p>")
-    if generated_at:
-        head.append(f"<p>Generated: {text(generated_at)}</p>")
     head.append(f'<p class="note">{text(PRIVACY_NOTE)}</p>')
     head.append("</header>")
     head.append(f'<nav aria-label="Contents"><h2>Contents</h2><ul>{nav}</ul></nav>')

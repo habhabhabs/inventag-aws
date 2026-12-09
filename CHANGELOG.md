@@ -10,6 +10,25 @@ the flag is unchanged; the changelog lists it under Added.
 
 ## [Unreleased]
 
+### Fixed
+
+- `--create-html`: the HTML report is readable in a browser. In v1.5.1 and
+  v1.5.2 each service section was one table with every column of the Excel
+  sheet (46 columns for IAM in a real run), and the style sheet let the
+  browser break text after any character, so the cells were one letter wide.
+  Now each service section has an overview table of seven columns (Resource,
+  Type, Region, Account, State, Created, Tags) and, under each resource, an
+  **All fields** list of every field of its Excel row that has a value,
+  including the `raw_data.*` and `tags.*` columns. Empty fields are left out
+  of the HTML file only. The summary starts with the accounts, regions,
+  resource and service counts and the time; the contents list every service.
+  On a screen 768 pixels wide or less, each resource shows as a block of
+  labels and values. Printing opens every section and list. No table has more
+  than 10 columns: the FinOps findings table shows `Check ID` and `Check` as
+  one `Check` column, and a wider table is written as one row per cell. The
+  values and the masking are those of the Excel report. A run without
+  `--create-html`, and the Excel and Word reports, are unchanged.
+
 ## [v1.5.2] - 2026-12-09
 
 ### Security
