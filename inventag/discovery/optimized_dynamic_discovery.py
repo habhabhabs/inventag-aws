@@ -131,7 +131,7 @@ class OptimizedDynamicDiscovery:
         # Optimize service and region combinations
         discovery_tasks = self._optimize_discovery_tasks(services, regions)
 
-        self.logger.info(
+        self.logger.debug(
             f"Starting optimized discovery for {len(discovery_tasks)} tasks "
             f"using {self.max_workers} parallel workers"
         )
@@ -173,6 +173,10 @@ class OptimizedDynamicDiscovery:
 
                 except Exception as e:
                     self.logger.warning(
+                        f"A dynamic discovery task failed in {task['region']}: "
+                        f"{type(e).__name__}. Run with --debug for the detail."
+                    )
+                    self.logger.debug(
                         f"Task failed for {task['service']}-{task['region']}: {e}"
                     )
                     results.append(
@@ -294,10 +298,8 @@ class OptimizedDynamicDiscovery:
 
                 except Exception as e:
                     self.logger.warning(
-                        (
-                            f"Operation {operation_name} failed for {service_name}: {type(e).__name__}"
-                        )
-                        + " Run with --debug for the detail."
+                        f"Operation {operation_name} failed: {type(e).__name__}. "
+                        "Run with --debug for the detail."
                     )
                     self.logger.debug(
                         f"Operation {operation_name} failed for {service_name}: {e}"
@@ -319,8 +321,13 @@ class OptimizedDynamicDiscovery:
 
         except Exception as e:
             self.logger.warning(
+                f"Dynamic discovery of a service in {region} failed "
+                f"({type(e).__name__}); its resources there are not listed. "
+                "Run with --debug for the detail."
+            )
+            self.logger.debug(
                 f"{service_name} in {region} failed ({type(e).__name__}); its "
-                "resources there are not listed. Run with --debug for the detail."
+                "resources there are not listed."
             )
             # Record failed service to avoid future attempts
             with self._cache_lock:
@@ -356,8 +363,8 @@ class OptimizedDynamicDiscovery:
 
         except Exception as e:
             self.logger.warning(
-                (f"Failed to create client for {service_name}: {type(e).__name__}")
-                + " Run with --debug for the detail."
+                f"Failed to create a client for a service: {type(e).__name__}. "
+                "Run with --debug for the detail."
             )
             self.logger.debug(f"Failed to create client for {service_name}: {e}")
             return None
@@ -400,8 +407,8 @@ class OptimizedDynamicDiscovery:
 
             except Exception as e:
                 self.logger.warning(
-                    (f"Failed to get operations for {service_name}: {type(e).__name__}")
-                    + " Run with --debug for the detail."
+                    "Failed to get the operations of a service: "
+                    f"{type(e).__name__}. Run with --debug for the detail."
                 )
                 self.logger.debug(f"Failed to get operations for {service_name}: {e}")
                 operations = []
@@ -464,6 +471,11 @@ class OptimizedDynamicDiscovery:
                 if service_name not in warned:
                     warned.add(service_name)
                     self.logger.warning(
+                        f"No permission for {operation_name} in {region} "
+                        f"({error_code}). Resources of that service are skipped. "
+                        "Run with --debug for the service."
+                    )
+                    self.logger.debug(
                         f"No permission for {service_name} ({operation_name} in "
                         f"{region}: {error_code}). Resources of this service are skipped."
                     )

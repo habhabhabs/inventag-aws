@@ -471,7 +471,11 @@ class AWSResourceInventory:
                         )
 
                 except Exception as e:
-                    self.logger.error(f"Optimized dynamic discovery failed: {e}")
+                    self.logger.error(
+                        "Optimized dynamic discovery failed: "
+                        f"{type(e).__name__}. Run with --debug for the detail."
+                    )
+                    self.logger.debug(f"Optimized dynamic discovery failed: {e}")
                     # Fallback to original method for critical reliability
                     self.logger.info("Falling back to sequential discovery...")
                     for i, service_name in enumerate(
@@ -1117,7 +1121,7 @@ class AWSResourceInventory:
             self.logger.debug(f"No client mapping found for service: {service_name}")
             return
 
-        self.logger.info(
+        self.logger.debug(
             f"Attempting dynamic discovery for service: {service_normalized} (client: {service_client_name})"
         )
 
@@ -1128,6 +1132,10 @@ class AWSResourceInventory:
                 )
             except Exception as e:
                 self.logger.warning(
+                    f"Dynamic discovery failed for a service in {region}: "
+                    f"{type(e).__name__}. Run with --debug for the detail."
+                )
+                self.logger.debug(
                     f"Dynamic discovery failed for {service_name} in {region}: {e}"
                 )
 
