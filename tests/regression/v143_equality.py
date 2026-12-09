@@ -14,6 +14,9 @@ against the v1.4.3 sources (``git archive v1.4.3``)::
         AWS_ACCESS_KEY_ID=testing AWS_SECRET_ACCESS_KEY=testing \\
         python tests/regression/v143_equality.py --write <v1.4.3 source folder>
 
+The golden equals v1.4.3 except one line: the no-account warning ("No account
+specification method provided. ...") was removed in v1.5.3 and is deleted from it.
+
 The module needs only what v1.4.3 already had (``inventag.cli.main``,
 ``tests.unit.finops``), so the same file runs on both versions.
 """

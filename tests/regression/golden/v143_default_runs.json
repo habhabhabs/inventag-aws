@@ -1,7 +1,6 @@
 {
  "default": {
   "console": [
-   "WARNING:   - No account specification method provided. Using default AWS credentials.",
    "WARNING: No output formats specified. Defaulting to Excel format.",
    "Data exported to OUT/multi_account_bom_STAMP.xlsx"
   ],
@@ -296,7 +295,6 @@
  },
  "finops-checks": {
   "console": [
-   "WARNING:   - No account specification method provided. Using default AWS credentials.",
    "WARNING: No output formats specified. Defaulting to Excel format.",
    "Data exported to OUT/multi_account_bom_STAMP.xlsx"
   ],
@@ -610,7 +608,6 @@
  },
  "tag-policy-template": {
   "console": [
-   "WARNING:   - No account specification method provided. Using default AWS credentials.",
    "WARNING: No output formats specified. Defaulting to Excel format.",
    "Wrote OUT/tag_compliance_STAMP.json",
    "Wrote OUT/multi_account_bom_STAMP.xlsx",
@@ -728,7 +725,6 @@
  },
  "template": {
   "console": [
-   "WARNING:   - No account specification method provided. Using default AWS credentials.",
    "WARNING: No output formats specified. Defaulting to Excel format.",
    "Wrote OUT/multi_account_bom_STAMP.xlsx"
   ],
@@ -818,7 +814,6 @@
  },
  "word-and-excel": {
   "console": [
-   "WARNING:   - No account specification method provided. Using default AWS credentials.",
    "Word document saved: OUT/multi_account_bom_STAMP.docx",
    "Data exported to OUT/multi_account_bom_STAMP.xlsx"
   ],

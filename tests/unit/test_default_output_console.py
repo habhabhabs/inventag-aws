@@ -1,5 +1,6 @@
 """A run with no output flag prints one true line about the Excel default,
-not a second, misleading one (A-54). Golden console of the default run; the
+not a second, misleading one (A-54). The default run prints no other warning
+(the no-account warning was removed in v1.5.3). Golden console of the default run; the
 generator is a stand-in, so only the CLI's own lines are looked at."""
 
 import importlib
@@ -76,7 +77,6 @@ def test_default_run_console_has_one_line_about_the_excel_default(
     assert code == 0
     assert FakeGenerator.formats == ["excel"]
     assert lines == [
-        "WARNING -   - No account specification method provided. Using default AWS credentials.",
         "WARNING - No output formats specified. Defaulting to Excel format.",
     ]
 
