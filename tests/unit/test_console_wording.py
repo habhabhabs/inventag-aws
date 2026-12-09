@@ -340,3 +340,62 @@ def test_spinner_is_silent_when_isatty_raises(monkeypatch, error):
     sp.stop()
     assert stream.getvalue() == ""
     assert sp.thread is None
+
+
+def _run_inventory_with_dynamic_discovery(spend=1.0):
+    """The billed-only services have spend, so dynamic discovery starts (stubbed)."""
+    inv, _billing, rows = _inventory()
+
+    def billing():
+        inv.billing_validated_services = {"EC2", "GLUE", "CLOUDFRONT", "CLOUDFRONTFLAT"}
+        inv.billing_spend_by_service = {
+            k: spend for k in inv.billing_validated_services
+        }
+
+    empty = {
+        "resources": [],
+        "results": [],
+        "performance": {
+            "total_resources_found": 0,
+            "total_execution_time": 0.0,
+            "resources_per_second": 0.0,
+        },
+    }
+    spinner_messages = []
+    real_init = ProgressSpinner.__init__
+
+    def recording_init(self, message="Processing"):
+        spinner_messages.append(message)
+        real_init(self, message)
+
+    with (
+        mock.patch.object(inv, "_discover_services_via_billing", billing),
+        mock.patch.object(
+            ComprehensiveAWSDiscovery, "discover_all_resources", return_value=rows
+        ),
+        mock.patch(
+            "inventag.discovery.optimized_dynamic_discovery."
+            "OptimizedDynamicDiscovery.discover_services_parallel",
+            return_value=empty,
+        ),
+        mock.patch.object(ProgressSpinner, "__init__", recording_init),
+        _capture(logging.INFO) as records,
+    ):
+        inv.discover_resources()
+    return _msgs(records), spinner_messages
+
+
+def test_dynamic_discovery_lines_hold_no_count_of_billed_services():
+    msgs, spinners = _run_inventory_with_dynamic_discovery()
+    assert (
+        "Trying dynamic discovery for billed services with no discovered resources."
+        in msgs
+    )
+    assert "🚀 Performing optimized dynamic discovery" in spinners
+    assert (
+        "Normalized the resources for consistent state management." in msgs
+    ), "positive control: the normalising line is printed"
+    for text in msgs + spinners:
+        if "dynamic discovery" in text or text.startswith("Normalized"):
+            assert not re.search(r"\d", text), text
+    assert not [m for m in msgs if m.startswith("Attempting optimized")]
