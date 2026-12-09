@@ -77,7 +77,15 @@ GLOSSARY = [
 # 一行 into 一列), so both are decided on the zh-Hans text BEFORE s2twp runs and
 # carried through it as private-use marker characters.
 COL, LINE, ROW = '\ue002', '\ue003', '\ue004'
+NOP = '\ue005'  # splits a character pair that s2twp would wrongly join; removed at the end
 ROW_RULES = [  # zh-Hans patterns where 行 means a table row; group 1 or 2 is kept
+    # 检查看不到 / 检查看到: "the check" + "see". s2twp reads 查看 inside it and writes 檢視.
+    (re.compile(r'(检查)(看)'), r'\1' + NOP + r'\2'),
+    # Table rows (Taiwan 列) in sentences about a sheet or a table.
+    (re.compile(r'第一行(?=说明|写着|是)'), '第一' + ROW),
+    (re.compile(r'(。)一行(?=是)'), r'\1一' + ROW),
+    (re.compile(r'(任何|EC2 的|选中的|\d 的|那一)行(?=中|，|（|所有)'), r'\1' + ROW),
+    (re.compile(r'(没有|所有|该|其|同样的|工作表|那一|表格的一|每个单元格一|每一|是一)行(?=[时单中是相拆写。]|$)'), r'\1' + ROW),
     (re.compile(r'表头行'), '表头' + ROW),
     (re.compile(r'前( ?)(几|\d+)( ?)行'), r'前\1\2\3' + ROW),
     (re.compile(r'行数'), ROW + '数'),
@@ -90,7 +98,13 @@ ROW_RULES = [  # zh-Hans patterns where 行 means a table row; group 1 or 2 is k
 # Any other 行 after a number word is a text line ("打印一行 OK"): keep it as 行.
 LINE_RULE = re.compile(r'(?:(?<=[一二两三四五六七八九十\d几每多])|(?<=[一二两三四五六七八九十\d几每多] ))行(?![为业动])')
 # Column: 列 -> 欄, except where it is part of 列表/列出/排列/列在/列为/列入/列举/系列/序列/并列.
-COLUMN = re.compile(r'(?<![排序系并陈])列(?![表出在为入举印车])')
+COLUMN = re.compile(r'(?<![排序系并陈所])列(?![表出在为入举印车])')
+# Column where the lookahead above would keep 列: "`Read in part` 列在", "该列为空", "，列为 Row".
+COLUMN_RULES = [
+    (re.compile(r'(\ue001) 列(在账户)'), r'\1 ' + COL + r'\2'),
+    (re.compile(r'(该|此)列(为空)'), r'\1' + COL + r'\2'),
+    (re.compile(r'(^|，)列(为 Row)'), r'\1' + COL + r'\2'),
+]
 
 PH = '{}'
 PROTECT = [
@@ -109,6 +123,8 @@ def mark(s):
     for rx, rep in ROW_RULES:
         s = rx.sub(rep, s)
     s = LINE_RULE.sub(LINE, s)
+    for rx, rep in COLUMN_RULES:
+        s = rx.sub(rep, s)
     return COLUMN.sub(COL, s)
 
 
@@ -126,7 +142,7 @@ def convert_text(s):
         s = s.replace(a, b)
     s = re.sub(r'“([^”\n]*)”', r'「\1」', s)
     s = re.sub(r'‘([^’\n]*)’', r'『\1』', s)
-    s = s.replace(COL, '欄').replace(ROW, '列').replace(LINE, '行')
+    s = s.replace(COL, '欄').replace(ROW, '列').replace(LINE, '行').replace(NOP, '')
     return re.sub('(\\d+)', lambda m: saved[int(m.group(1))], s)
 
 
