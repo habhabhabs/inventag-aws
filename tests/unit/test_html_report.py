@@ -626,6 +626,31 @@ def _overview_cells(document):
     return re.findall(r'<td data-label="[^"]*"[^>]*><div>(.*?)</div></td>', document)
 
 
+def _sheet_cells(converter, rows):
+    """For each resource, its (field, value) pairs as its default Excel sheet
+    has them, in the sheet's column order. The test's own oracle (until v1.5.3
+    it called ``html_report._service_rows``, which the writer did not use)."""
+    flattened = [converter._flatten_dict(row) for row in rows]
+    headers = set()
+    for flat in flattened:
+        headers.update(flat.keys())
+    fields = converter._get_logical_column_order(headers)
+    return [
+        [
+            (
+                f,
+                (
+                    flat[f]
+                    if f in flat
+                    else converter._format_structured_value(row.get(f, ""))
+                ),
+            )
+            for f in fields
+        ]
+        for row, flat in zip(rows, flattened)
+    ]
+
+
 def _expected_fields(rows):
     """What the Excel sheet of each service holds for each resource, as the
     HTML must show it: every cell with a value, in the sheet's column order."""
@@ -635,7 +660,7 @@ def _expected_fields(rows):
     prepared = converter.prepare_data(BOMData(resources=[dict(r) for r in rows]))
     expected = []
     for service_rows in _group_by_service(prepared).values():
-        _, cells = html_report._service_rows(converter, service_rows)
+        cells = _sheet_cells(converter, service_rows)
         expected.extend(
             [
                 (html_report.text(f), html_report.text(v))
