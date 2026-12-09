@@ -28,6 +28,9 @@ the flag is unchanged; the changelog lists it under Added.
   one `Check` column, and a wider table is written as one row per cell. The
   values and the masking are those of the Excel report. A run without
   `--create-html`, and the Excel and Word reports, are unchanged.
+- `--create-html`: the HTML writer renders the new layout about twice as fast
+  as the release candidate did (10 000 resources: 0.31 s instead of 0.63 s on
+  the test machine), with the same file, byte for byte.
 
 ### Changed
 

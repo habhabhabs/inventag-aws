@@ -36,7 +36,7 @@ import re
 from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Sequence
+from typing import Any, Dict, Iterable, List, NamedTuple, Optional, Sequence, Set
 
 from .safe_save import save_atomically
 
@@ -62,6 +62,9 @@ _ILLEGAL = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ud800-\udfff\ufffe\uffff]
 # account cannot show reversed or reordered (security review v1.5.1, 1).
 _BIDI = set(range(0x202A, 0x202F)) | set(range(0x2066, 0x206A)) | {0x200E, 0x200F}
 _REMOVED = re.compile("[" + "".join(chr(c) for c in sorted(_BIDI)) + "\x80-\x9f]")
+# Any character that text() removes, replaces or escapes. Most values have
+# none, and text() returns them as they are (the same result, faster).
+_UNSAFE = re.compile("[&<>\"'" + _ILLEGAL.pattern[1:-1] + _REMOVED.pattern[1:-1] + "]")
 
 _STYLE = """
 :root { color-scheme: light; }
@@ -150,6 +153,8 @@ def text(value: Any) -> str:
     characters are removed, characters HTML cannot carry
     become U+FFFD, and ``& < > " '`` are escaped."""
     raw = "" if value is None else str(value)
+    if _UNSAFE.search(raw) is None:  # nothing to remove, replace or escape
+        return raw
     return escape(_ILLEGAL.sub("\ufffd", _REMOVED.sub("", raw)), quote=True)
 
 
@@ -314,6 +319,8 @@ def _service_rows(converter, rows: List[Dict[str, Any]]):
 
 def _filled(value: Any) -> bool:
     """False for a cell that is empty in the Excel sheet (None or "")."""
+    if type(value) is str:
+        return value != ""
     return value is not None and str(value) != ""
 
 
@@ -390,40 +397,144 @@ def _first(values: Dict[str, Any], names: Sequence[str]) -> Any:
     return ""
 
 
-def _overview_cells(values: Dict[str, Any]) -> List[str]:
-    """The overview cells of one resource, as HTML."""
-    name, ident = _first(values, NAME_FIELDS), _first(values, ID_FIELDS)
+def _pick(values: Dict[str, Any], names: Sequence[str]) -> Any:
+    """:func:`_first` for a mapping that holds filled values only."""
+    for name in names:
+        if name in values:
+            return values[name]
+    return ""
+
+
+_OVERVIEW_FIELDS = (
+    NAME_FIELDS,
+    ID_FIELDS,
+    TYPE_FIELDS,
+    REGION_FIELDS,
+    ACCOUNT_FIELDS,
+    STATE_FIELDS,
+    CREATED_FIELDS,
+)
+
+
+def _found(values: Dict[str, Any], names: Sequence[str]) -> Optional[str]:
+    """The first of ``names`` that ``values`` (filled fields only) has."""
+    for name in names:
+        if name in values:
+            return name
+    return None
+
+
+def _overview_cells(
+    rendered: Dict[str, str],
+    raw: Dict[str, Any],
+    lists: Sequence[Sequence[str]],
+    tag_fields: Dict[str, str],
+) -> List[str]:
+    """The overview cells of one resource, as HTML. ``rendered``: the HTML of
+    each filled field (``_cell(value)``); ``raw``: the values of the filled
+    name and ID fields; ``lists``: the field lists of
+    :data:`_OVERVIEW_FIELDS` without the fields the service does not have;
+    ``tag_fields``: its ``tags.*`` fields in column order, each with the HTML
+    of its tag key."""
+    names, ids, types, regions, accounts, states, created = lists
+    name, ident = _found(rendered, names), _found(rendered, ids)
     resource = []
-    if _filled(name):
-        resource.append(f"<strong>{_cell(name)}</strong>")
-    if _filled(ident) and str(ident) != str(name):
-        resource.append(f'<span class="id">{_cell(ident)}</span>')
-    tags = [(f[5:], v) for f, v in values.items() if f.startswith("tags.")]
-    shown = [f"{_cell(k)}={_cell(v)}" for k, v in tags[:TAGS_SHOWN]]
+    if name is not None:
+        resource.append(f"<strong>{rendered[name]}</strong>")
+    if ident is not None and (name is None or str(raw[ident]) != str(raw[name])):
+        resource.append(f'<span class="id">{rendered[ident]}</span>')
+    tags = [f for f in tag_fields if f in rendered]
+    shown = [f"{tag_fields[f]}={rendered[f]}" for f in tags[:TAGS_SHOWN]]
     if len(tags) > TAGS_SHOWN:
         shown.append(f"and {len(tags) - TAGS_SHOWN} more")
-    return [
-        "<br>".join(resource),
-        _cell(_first(values, TYPE_FIELDS)),
-        _cell(_first(values, REGION_FIELDS)),
-        _cell(_first(values, ACCOUNT_FIELDS)),
-        _cell(_first(values, STATE_FIELDS)),
-        _cell(_first(values, CREATED_FIELDS)),
-        "<br>".join(shown),
-    ]
+    cells = ["<br>".join(resource)]
+    for names_of_column in (types, regions, accounts, states, created):
+        field = _found(rendered, names_of_column)
+        cells.append("" if field is None else rendered[field])
+    cells.append("<br>".join(shown))
+    return cells
 
 
-def _field_list(pairs: Sequence[tuple]) -> str:
-    """Every non-empty field of one resource, as a two-column list."""
-    items = "".join(
-        f"<div><dt>{_breakable(text(field))}</dt><dd>{_cell(value)}</dd></div>"
-        for field, value in pairs
-    )
-    return f'<dl class="fields">{items}</dl>'
+def _other_html(value: Any) -> Optional[str]:
+    """``_cell(value)`` for a value that is not ``str``, or None when the
+    value is empty in the Excel sheet (None, or text that is empty)."""
+    if type(value) is int:  # not bool: digits and "-" only, nothing to escape
+        html = str(value)
+        return html if len(html) <= _SHORT else _breakable(html)
+    if value is None or str(value) == "":
+        return None
+    return _cell(value)
+
+
+class _Fields(NamedTuple):
+    """What :func:`_resource_fields` needs for one service."""
+
+    start: Dict[str, str]  # field -> "<div><dt>heading</dt><dd>"
+    keep: Set[str]  # fields whose raw value the overview needs
+    structured: Any  # the converter's _format_structured_value
+    seen: Dict[str, str]  # HTML of each text value (str values only)
+
+
+_MISSING = object()
+
+
+def _resource_fields(row, flat, fields, context: _Fields):
+    """One resource's filled fields, in column order: the HTML of each value
+    (``_cell(value)``), the raw values the overview needs, and the "All
+    fields" items as HTML."""
+    raw: Dict[str, Any] = {}
+    rendered: Dict[str, str] = {}
+    items: List[str] = []
+    start, keep, seen = context.start, context.keep, context.seen
+    for f in fields:
+        value = flat.get(f, _MISSING)
+        if value is _MISSING:
+            if f not in row:
+                continue  # "" in the sheet: not filled
+            value = context.structured(row[f])
+        if type(value) is str:
+            if value == "":
+                continue
+            html = seen.get(value)
+            if html is None:  # _cell() of a str, without its type checks
+                html = seen[value] = _breakable(text(value))
+        else:
+            html = _other_html(value)
+            if html is None:
+                continue
+        if f in keep:
+            raw[f] = value
+        rendered[f] = html
+        items.append(start[f] + html + "</dd></div>")
+    return rendered, raw, items
+
+
+# The start of each overview cell, by column (the same for every row).
+_TD = [f'<td data-label="{text(h)}"{_CLASS.get(h, "")}><div>' for h in OVERVIEW_COLUMNS]
 
 
 def _service_table(service: str, rows: List[Dict], converter) -> str:
-    _, cells = _service_rows(converter, rows)
+    """One service: the overview table, and the "All fields" list under each
+    resource. The "All fields" list holds the filled (field, value) pairs that
+    :func:`_service_rows` gives, each as ``_cell(value)``. Made faster in
+    v1.5.3 with the same output: field headings and text values are escaped
+    once per service, a value's HTML is made once for the list and the
+    overview, and the overview looks only at the fields the service has."""
+    flattened = [converter._flatten_dict(row) for row in rows]
+    headers = set()
+    for flat in flattened:
+        headers.update(flat.keys())
+    fields = converter._get_logical_column_order(headers)
+    present = set(fields)
+    lists = tuple([f for f in names if f in present] for names in _OVERVIEW_FIELDS)
+    tag_fields = {f: _cell(f[5:]) for f in fields if f.startswith("tags.")}
+    context = _Fields(
+        start={f: f"<div><dt>{_breakable(text(f))}</dt><dd>" for f in fields},
+        keep=set(lists[0]) | set(lists[1]),  # name and ID: raw values needed
+        structured=converter._format_structured_value,
+        seen={},
+    )
+    labels: Dict[str, str] = {}  # text() of each label
     columns = len(OVERVIEW_COLUMNS)
     parts = [
         '<div class="scroll"><table class="resources">',
@@ -431,23 +542,29 @@ def _service_table(service: str, rows: List[Dict], converter) -> str:
     ]
     parts.extend(f'<th scope="col">{text(h)}</th>' for h in OVERVIEW_COLUMNS)
     parts.append("</tr></thead>")
-    for pairs in cells:
-        filled = [(f, v) for f, v in pairs if _filled(v)]
-        values = dict(filled)
-        overview = _overview_cells(values)
-        label = _first(values, NAME_FIELDS) or _first(values, ID_FIELDS)
-        parts.append("<tbody><tr>")
-        parts.extend(
-            f'<td data-label="{text(heading)}"{_CLASS.get(heading, "")}>'
-            f"<div>{cell}</div></td>"
-            for heading, cell in zip(OVERVIEW_COLUMNS, overview)
+    # One resource, with {} for its overview cells, its field count, its
+    # label and its list of fields. Braces in the fixed parts are doubled.
+    tbody = (
+        "<tbody><tr>"
+        + "".join(
+            td.replace("{", "{{").replace("}", "}}") + "{}</div></td>" for td in _TD
         )
-        parts.append(
-            f'</tr><tr><td class="fields" colspan="{columns}"><details>'
-            f"<summary>All fields ({len(filled)})"
-            f'<span class="vh"> of {text(label)}</span></summary>'
-            f"{_field_list(filled)}</details></td></tr></tbody>"
-        )
+        + f'</tr><tr><td class="fields" colspan="{columns}"><details>'
+        "<summary>All fields ({})"
+        '<span class="vh"> of {}</span></summary>'
+        '<dl class="fields">{}</dl></details></td></tr></tbody>'
+    )
+    for row, flat in zip(rows, flattened):
+        rendered, raw, items = _resource_fields(row, flat, fields, context)
+        overview = _overview_cells(rendered, raw, lists, tag_fields)
+        label = _pick(raw, lists[0]) or _pick(raw, lists[1])
+        if type(label) is str:
+            escaped = labels.get(label)
+            if escaped is None:
+                escaped = labels[label] = text(label)
+        else:
+            escaped = text(label)
+        parts.append(tbody.format(*overview, len(rendered), escaped, "".join(items)))
     parts.append("</table></div>")
     return "".join(parts)
 
