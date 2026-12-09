@@ -271,9 +271,8 @@ DENIED_OPERATIONS: FrozenSet[Tuple[str, str]] = frozenset(
         # releases); both return credentials.
         ("finspace-data", "GetProgrammaticAccessCredentials"),
         ("finspace-data", "GetExternalDataViewAccessDetails"),
-        # v1.5.2: found in botocore 1.44.19. All but the two opensearchmemory
-        # reads are in services that 1.44.6 (the lock file) does not have.
-        # Issue a token, credentials or an API key value.
+        # v1.5.2: services new in botocore 1.44.19 (not in 1.44.6, the lock
+        # file). Issue a token, credentials or an API key value.
         ("backup-external", "GetActivationCredentials"),
         ("credentialbroker", "GetApiKey"),
         ("credentialbroker", "GetOAuthToken"),
@@ -282,16 +281,22 @@ DENIED_OPERATIONS: FrozenSet[Tuple[str, str]] = frozenset(
         ("backup-external", "GetAgentDownload"),
         ("amplifygen3", "GetDomainConnectUrl"),
         ("amplifygen3", "GetSourceUpload"),
-        # v1.5.2: file or document bodies, conversation content, or a stored
-        # definition with an inline secret (cloudextensions secretKey.literal).
+        # v1.5.2: file or document bodies, stored or conversation content.
         ("amplifygen3", "GetFile"),
         ("appconfigcloudextension", "GetConfiguration"),
         ("assurance", "GetAssessmentReportContent"),
         ("assurance", "GetEvidenceContent"),
         ("assurance", "GetChatMessages"),
+        ("context", "SearchAgentContext"),
+        ("elb-proxy", "GetProxyConfigurationContents"),
+        # v1.5.2, defence in depth: the model marks secretKey.literal and
+        # effectiveSettings sensitive; AWS documents the secret as masked in
+        # every answer but the create or update that sets it.
         ("cloudextensions", "GetProfile"),
         ("cloudextensions", "GetProfileEntry"),
-        ("elb-proxy", "GetProxyConfigurationContents"),
+        # v1.5.2: missed in v1.5.0, which denied SearchEvents. In botocore
+        # 1.44.6 (the lock file) already, so v1.5.0 and v1.5.1 allowed them.
+        # They answer with stored conversation events.
         ("opensearchmemory", "GetEvent"),
         ("opensearchmemory", "BatchGetEvent"),
     }

@@ -12,21 +12,28 @@ the flag is unchanged; the changelog lists it under Added.
 
 ### Security
 
-- The read-only guard now refuses these operations by name, found in AWS SDK
-  botocore 1.44.19 (all but the two `opensearchmemory` ones are in services
-  that 1.44.19 added). Each one issues a token, credentials or an API key,
-  answers with a signed URL, or returns file, document or conversation
-  content or an inline secret:
-  `backup-external:GetActivationCredentials`,
+- The read-only guard now refuses these operations by name. Each one issues a
+  token, credentials or an API key, answers with a signed URL, or returns
+  file, document, stored or conversation content. They are in services that
+  AWS SDK botocore 1.44.19 added: `backup-external:GetActivationCredentials`,
   `backup-external:GetAgentDownload`, `credentialbroker:GetApiKey`,
   `credentialbroker:GetOAuthToken`, `amplifygen3:GetApiKey`,
   `amplifygen3:GetDomainConnectUrl`, `amplifygen3:GetSourceUpload`,
   `amplifygen3:GetFile`, `appconfigcloudextension:GetConfiguration`,
   `assurance:GetAssessmentReportContent`, `assurance:GetEvidenceContent`,
-  `assurance:GetChatMessages`, `cloudextensions:GetProfile`,
-  `cloudextensions:GetProfileEntry`, `elb-proxy:GetProxyConfigurationContents`,
-  `opensearchmemory:GetEvent` and `opensearchmemory:BatchGetEvent`. InvenTag
-  calls none of them. `--validate-operations` now prints BLOCKED for them.
+  `assurance:GetChatMessages`, `context:SearchAgentContext` and
+  `elb-proxy:GetProxyConfigurationContents`.
+- Also refused, as defence in depth: `cloudextensions:GetProfile` and
+  `cloudextensions:GetProfileEntry` (botocore 1.44.19). The SDK marks their
+  extension secret key and effective settings sensitive; AWS documents the
+  secret key as masked in these answers.
+- Also refused: `opensearchmemory:GetEvent` and `opensearchmemory:BatchGetEvent`.
+  They answer with stored conversation events. They were missed in v1.5.0,
+  which refused `opensearchmemory:SearchEvents`: they are already in botocore
+  1.44.6 (the version of the lock file and the packaged builds), so v1.5.0
+  and v1.5.1 allowed them.
+- InvenTag calls none of these operations. `--validate-operations` now prints
+  BLOCKED for them.
 
 ## [v1.5.1] - 2026-11-27
 
