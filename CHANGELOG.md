@@ -43,7 +43,7 @@ the flag is unchanged; the changelog lists it under Added.
   second was "Some services have billing usage but no discovered resources
   (they may have untagged resources)." and is now "Some services have
   billing usage but no discovered resources."
-- Five `--verbose` lines say what they count. Old and new text:
+- Seven `--verbose` lines say what they count. Old and new text:
   - "Comprehensive discovery complete: {N} resources from {K} services in
     {t}s" is now "Comprehensive discovery complete in {t}s. Discovered
     resources: {R}. Services with discovered resources: {S}."
@@ -61,6 +61,13 @@ the flag is unchanged; the changelog lists it under Added.
     billing" are in the report, a sentence follows: "Billed services with no
     discovered resources have one row each (marked 'detected from billing');
     they are not in these counts."
+  - "Attempting optimized dynamic discovery for {n} services with billing
+    usage" is now "Trying dynamic discovery for billed services with no
+    discovered resources."
+  - "Normalized {N} resources for consistent state management" is now
+    "Normalized the resources for consistent state management."
+  The progress text "Performing optimized dynamic discovery for {n} services"
+  is now "Performing optimized dynamic discovery".
   In these lines, the counts are of discovered resources only; rows marked
   'detected from billing' are not counted. The totals of the report
   (`Total resources`) are unchanged and include them.
