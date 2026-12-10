@@ -1,5 +1,5 @@
 """v1.5.0 lead decisions (reports/v150-p6.md, "Needs a decision" 1 to 5): the
-pages say what the code does, in five languages where the page is translated.
+pages say what the code does, in six languages where the page is translated.
 
 1. Exit code 8 only from ``inventag policy check``; a scan never exits with 8.
 2. ``--finops-checks --template --policy --policy-fail-on S``: a FIN finding
@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-LANGS = ("es", "fr", "zh-Hans", "zh-Hant")
+LANGS = ("es", "fr", "zh-Hans", "zh-Hant", "ja")
 GUIDE = ROOT / "docs/guides/governance-as-code.md"
 
 
@@ -53,6 +53,7 @@ TERMINAL = {
     "fr": "Sans `--verbose`, une exécution",
     "zh-Hans": "不使用 `--verbose` 时",
     "zh-Hant": "不使用 `--verbose` 時",
+    "ja": "`--verbose` を指定しない場合、実行は",
 }
 
 
