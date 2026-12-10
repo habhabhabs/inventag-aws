@@ -162,7 +162,7 @@ security-groups:
 | 0 | 成功 | 成功 |
 | 3（タグポリシー違反） | GitHub Actions の例と同じく **失敗** します（[GitLab: `script`](https://docs.gitlab.com/ci/yaml/script/)） | 発生しません（このコマンドにはタグポリシーがありません） |
 | 4（`HIGH` 以上のセキュリティグループのルール） | 発生しません（`--risk-threshold` がありません） | 「失敗を許容」：ジョブは警告を表示し、パイプラインは続行して成功として数えられます（[GitLab](https://docs.gitlab.com/ci/yaml/#allow_failureexit_codes)） |
-| 5（スキャンできなかったアカウントがある。`--fail-on-account-error`）、6（リソースが見つからない。`--fail-if-empty`） | 失敗 | 失敗：このコードは `exit_codes` にないため、`allow_failure` は false になります |
+| 5（スキャンできなかったアカウントがある：`--fail-on-account-error`）、6（リソースが見つからなかった：`--fail-if-empty`） | 失敗 | 失敗：このコードは `exit_codes` にないため、`allow_failure` は false になります |
 | 1、2 | 失敗 | 失敗 |
 
 ### 各部分の役割 {#what-each-part-does}

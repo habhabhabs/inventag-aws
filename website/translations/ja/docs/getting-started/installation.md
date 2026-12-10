@@ -19,13 +19,13 @@ sidebar_position: 2
 
 | 方法 | 使う場面 | マシンに必要なもの | システム |
 |---|---|---|---|
-| [pipx](#install-with-pipx-recommended)（第一候補） | Python 3.11 以降がある。インストールとアップグレードをそれぞれ 1 つのコマンドで行いたい。 | Python 3.11 以降と pipx | Python のあるすべてのシステム |
-| [スタンドアロンアーカイブ](#install-the-standalone-archive)（`.tar.gz`） | マシンに Python がない、またはパッケージマネージャーを必要としないコピーが欲しい。 | なし | Linux x86_64 と arm64（glibc 2.34 以降）。macOS arm64（Apple シリコン）。 |
+| [pipx](#install-with-pipx-recommended)（第一候補） | Python 3.11 以降があり、インストールとアップグレードをそれぞれ 1 つのコマンドで行いたい場合。 | Python 3.11 以降と pipx | Python のあるすべてのシステム |
+| [スタンドアロンアーカイブ](#install-the-standalone-archive)（`.tar.gz`） | マシンに Python がない場合、またはパッケージマネージャーを必要としないコピーが欲しい場合。 | なし | Linux x86_64 と arm64（glibc 2.34 以降）。macOS arm64（Apple シリコン）。 |
 | [`.deb` パッケージ](#install-the-deb-package) | Debian、Ubuntu など `dpkg` を使うシステム。 | なし | Linux x86_64 と arm64（glibc 2.34 以降） |
 | [`.rpm` パッケージ](#install-the-rpm-package) | Fedora、RHEL 系、Amazon Linux。 | なし | Linux x86_64 と arm64（glibc 2.34 以降） |
 | [Homebrew](#install-with-homebrew) | Homebrew を使う macOS または Linux。 | Homebrew | macOS arm64（Apple シリコン）。Linux x86_64 と arm64。Intel Mac は対象外。 |
-| [仮想環境での pip](#install-with-pip-in-a-virtual-environment) | プロジェクトの環境に InvenTag を入れたい。 | Python 3.11 以降 | Python のあるすべてのシステム |
-| [ソースから](#install-from-source) | 未リリースの最新コードが欲しい、または InvenTag を変更する。 | Python 3.11 以降と Git | Python のあるすべてのシステム |
+| [仮想環境での pip](#install-with-pip-in-a-virtual-environment) | プロジェクトの環境に InvenTag を入れたい場合。 | Python 3.11 以降 | Python のあるすべてのシステム |
+| [ソースから](#install-from-source) | 未リリースの最新コードが欲しい場合、または InvenTag を変更する場合。 | Python 3.11 以降と Git | Python のあるすべてのシステム |
 
 ### パッケージ版ごとの対応システム {#systems-that-each-packaged-build-supports}
 
@@ -211,7 +211,7 @@ GitHub ランナー以外の Linux に対しては未検証です：Homebrew で
 
 Homebrew に対しては未検証です：`brew upgrade inventag`。アップグレードはまだ一度も実行されていません。`brew uninstall inventag` は GitHub ランナーでのみ実行されています。
 
-Intel Mac に対しては未検証です：インストール時にそこで表示されるメッセージ。
+Intel Mac に対しては未検証です：Intel Mac でのインストール時に表示されるメッセージ。
 
 GitHub に対しては未検証です：リリースワークフローが tap を更新すること。v1.4.0 の後の最初のリリースが、そのステップの最初の実行になります。
 

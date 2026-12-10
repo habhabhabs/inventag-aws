@@ -118,7 +118,7 @@ bom-reports/20261112_090000/multi_account_bom_20261112_090000.xlsx
 
 ## スケジュールを設定する {#schedule-it}
 
-cron で、平日の毎日 02:17 に実行する場合：
+cron で、平日は毎日 02:17 に実行する場合：
 
 ```text title="crontab -e"
 17 2 * * 1-5  cd /opt/inventag-aws && .venv/bin/python inventag_cli.py --template standard-bom --create-excel --s3-bucket acme-inventory-reports --s3-key-prefix bom-reports/ >> /var/log/inventag.log 2>&1
