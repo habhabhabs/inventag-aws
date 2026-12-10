@@ -83,7 +83,7 @@ Una tabla del documento:
 
 ![Primera página del informe de Word en horizontal con marca: un logotipo cuadrado morado, el título Cloud Estate Summary, Quarterly review, Prepared for Acme Ltd y la lista de resumen (datos de ejemplo)](../assets/examples/img/board-report-word-page1.png)
 
-[Descargar el informe de Word de ejemplo](pathname:///inventag-aws/downloads/board-report-sample.docx) (38 KB, datos de ejemplo)
+[Descargar el informe de Word de ejemplo](pathname:///downloads/board-report-sample.docx) (38 KB, datos de ejemplo)
 
 Si falta el logotipo, o no es una imagen compatible con Word, la ejecución se
 detiene antes de analizar:

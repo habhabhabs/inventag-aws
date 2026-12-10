@@ -80,7 +80,7 @@ Tag policy 'security-baseline': 1 of 23 resources compliant (4.3%), 22 non-compl
 
 ![ブランドを入れた横向きの Word レポートの 1 ページ目：紫の正方形のロゴ、タイトル Cloud Estate Summary、Quarterly review、Prepared for Acme Ltd、概要の一覧（サンプルデータ）](../assets/examples/img/board-report-word-page1.png)
 
-[サンプルの Word レポートをダウンロード](pathname:///inventag-aws/downloads/board-report-sample.docx)（38 KB、サンプルデータ）
+[サンプルの Word レポートをダウンロード](pathname:///downloads/board-report-sample.docx)（38 KB、サンプルデータ）
 
 ロゴがない場合や、Word が対応していない画像の場合は、スキャンの前に実行が止まります。
 

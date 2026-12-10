@@ -67,9 +67,14 @@ const LOCALES = ['zh-Hans', 'zh-Hant', 'es', 'fr', 'ja'];
 
 export default function NotFoundContent({className}: Props): ReactNode {
   const {
-    siteConfig: {baseUrl},
-    i18n: {currentLocale, localeConfigs},
+    siteConfig: {baseUrl: buildBase},
+    i18n: {currentLocale, defaultLocale, localeConfigs},
   } = useDocusaurusContext();
+  // The site root (/inventag-aws/): a language build has /inventag-aws/<locale>/ as its
+  // base, and the links below add the locale themselves, so they start at the root.
+  const suffix = `${currentLocale}/`;
+  const baseUrl =
+    currentLocale !== defaultLocale && buildBase.endsWith(`/${suffix}`) ? buildBase.slice(0, -suffix.length) : buildBase;
   const {pathname} = useLocation();
   const [locale, setLocale] = useState(currentLocale in STRINGS ? currentLocale : 'en');
   useEffect(() => {

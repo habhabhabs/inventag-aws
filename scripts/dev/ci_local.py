@@ -252,6 +252,9 @@ NOT_RUN: Dict[Tuple[str, str], str] = {
         "docs-deploy.yml",
         "Validate build output",
     ): "area `site`: link check on the assembly",
+    ("docs-deploy.yml", "Check links in every language (current pages)"): (
+        "area `site`: check-links --strict-locales on the assembly"
+    ),
     ("docs-deploy.yml", "Install Chromium for the accessibility checks"): (
         "installs Playwright and Chromium"
     ),
@@ -519,7 +522,12 @@ def site_plan(
     steps.append(
         {
             "label": "check:links on the assembled build",
-            "argv": ["node", "scripts/check-links.mjs", str(work / "assembled")],
+            "argv": [
+                "node",
+                "scripts/check-links.mjs",
+                str(work / "assembled"),
+                "--strict-locales",
+            ],
             "cwd": "website",
             "env": {},
         }

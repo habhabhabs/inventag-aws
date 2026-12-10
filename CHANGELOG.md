@@ -16,6 +16,14 @@ the flag is unchanged; the changelog lists it under Added.
   language after English, Simplified Chinese, Traditional Chinese, Spanish
   and French.
 
+### Fixed (documentation site)
+
+- The sample download links (Word report, workbook, tag-compliance JSON) on the
+  Chinese, Spanish and French pages pointed at a missing address
+  (`/inventag-aws/<language>/inventag-aws/downloads/...`). They now open the file.
+- The links of the "Page not found" page of a language build no longer repeat
+  the language in the address.
+
 ## [v1.5.4] - 2026-12-10
 
 ### Changed

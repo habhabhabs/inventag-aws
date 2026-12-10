@@ -896,9 +896,11 @@ def image_md(png: Optional[Path], alt: str, page: Path) -> str:
 
 
 def download_md(path: Path, label: str, page: Path) -> str:
-    # Served from website/static/downloads, so the link never depends on the page's folder
+    # Served from website/static/downloads. A pathname:// link that starts at the site root gets
+    # the base path of each language build (/inventag-aws/ or /inventag-aws/<locale>/), so the
+    # link never depends on the page folder or the language
     size = path.stat().st_size
-    return f"[{label}](pathname:///inventag-aws/downloads/{path.name}) ({max(1, round(size / 1024))} KB, sample data)"
+    return f"[{label}](pathname:///downloads/{path.name}) ({max(1, round(size / 1024))} KB, sample data)"
 
 
 def publish_download(src: Path, name: str) -> Optional[Path]:

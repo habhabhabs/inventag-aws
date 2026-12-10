@@ -118,7 +118,7 @@ Search order (first match wins):
 
 ![standard-bom テンプレートによる Word レポートの 1 ページ目：タイトル、作成日、概要の箇条書き、サービス別のリソースの表（サンプルデータ）](../assets/examples/img/standard-bom-word-page1.png)
 
-[サンプルのブックをダウンロード](pathname:///inventag-aws/downloads/standard-bom-sample.xlsx)（14 KB、サンプルデータ）、[サンプルの Word レポートをダウンロード](pathname:///inventag-aws/downloads/standard-bom-sample.docx)（37 KB、サンプルデータ）
+[サンプルのブックをダウンロード](pathname:///downloads/standard-bom-sample.xlsx)（14 KB、サンプルデータ）、[サンプルの Word レポートをダウンロード](pathname:///downloads/standard-bom-sample.docx)（37 KB、サンプルデータ）
 
 ### executive-summary {#executive-summary}
 

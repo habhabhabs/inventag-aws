@@ -82,7 +82,7 @@ Tag policy 'security-baseline': 1 of 23 resources compliant (4.3%), 22 non-compl
 
 ![帶品牌標識的橫向 Word 報告第一頁：紫色方形徽標、標題 Cloud Estate Summary、Quarterly review、Prepared for Acme Ltd，以及摘要列表（範例資料）](../assets/examples/img/board-report-word-page1.png)
 
-[下載範例 Word 報告](pathname:///inventag-aws/downloads/board-report-sample.docx)（38 KB，範例資料）
+[下載範例 Word 報告](pathname:///downloads/board-report-sample.docx)（38 KB，範例資料）
 
 如果徽標缺失，或者不是 Word 支援的圖片格式，執行會在掃描之前停止：
 

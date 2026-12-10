@@ -121,7 +121,7 @@ Search order (first match wins):
 
 ![standard-bom 模板生成的 Word 报告第一页：标题、生成日期、摘要项目符号列表，以及按服务列出的资源表（示例数据）](../assets/examples/img/standard-bom-word-page1.png)
 
-[下载示例工作簿](pathname:///inventag-aws/downloads/standard-bom-sample.xlsx)（14 KB，示例数据）和[示例 Word 报告](pathname:///inventag-aws/downloads/standard-bom-sample.docx)（37 KB，示例数据）
+[下载示例工作簿](pathname:///downloads/standard-bom-sample.xlsx)（14 KB，示例数据）和[示例 Word 报告](pathname:///downloads/standard-bom-sample.docx)（37 KB，示例数据）
 
 ### executive-summary {#executive-summary}
 

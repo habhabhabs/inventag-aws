@@ -818,8 +818,26 @@ jobs:
           # Attempt to build the site
           build_success=false
           
+          # Record the runner and the peak memory of the build (six languages): the
+          # "Maximum resident set size" line of /usr/bin/time -v, or a free -m line
+          # every 5 seconds when GNU time is not installed.
+          echo "CPUs: $(nproc)"
+          free -m
+          run_build() {
+            if [ -x /usr/bin/time ]; then
+              /usr/bin/time -v npm run build
+            else
+              ( while true; do free -m | awk '/^Mem:/ {print "free -m: available " $7 " MB"}'; sleep 5; done ) &
+              watcher=$!
+              npm run build
+              status=$?
+              kill "$watcher" 2>/dev/null || true
+              return "$status"
+            fi
+          }
+
           echo "Attempting primary build with versioning..."
-          if npm run build; then
+          if run_build; then
             echo "✅ Primary build successful"
             build_success=true
           else
@@ -858,6 +876,13 @@ jobs:
           # List key files
           echo "Build contents:"
           ls -la build/
+
+      # The build's own link check covers the English pages. This one also fails on
+      # a broken link or anchor on a current page of any language (/<locale>/...);
+      # archived versions (/docs/vX.Y.Z/) still only count.
+      - name: Check links in every language (current pages)
+        working-directory: ./website
+        run: npm run check:links -- --strict-locales
 
       - name: Validate build output
         working-directory: ./website
@@ -915,7 +940,7 @@ jobs:
             curl -fsS -o /dev/null http://localhost:4173/inventag-aws/ && break
             sleep 1
           done
-          npm run check:a11y -- --base http://localhost:4173/inventag-aws
+          npm run check:a11y -- --base http://localhost:4173/inventag-aws --strict-locales
 
       - name: Upload accessibility report
         if: always()

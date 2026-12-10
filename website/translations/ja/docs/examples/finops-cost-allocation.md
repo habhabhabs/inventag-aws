@@ -134,7 +134,7 @@ JSON ファイル：
 }
 ```
 
-[タグコンプライアンスのサンプル JSON をダウンロード](pathname:///inventag-aws/downloads/tag-compliance-sample.json)（9 KB、サンプルデータ）
+[タグコンプライアンスのサンプル JSON をダウンロード](pathname:///downloads/tag-compliance-sample.json)（9 KB、サンプルデータ）
 
 ## 次のステップ {#next-steps}
 
