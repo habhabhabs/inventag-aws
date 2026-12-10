@@ -210,6 +210,7 @@ def test_site_plan_builds_en_and_one_locale_then_assembles_and_checks(tmp_path):
 
 def test_site_plan_without_a11y_and_with_a_bad_locale(tmp_path):
     assert all("serve" not in i for i in ci.site_plan("es", tmp_path, 1, a11y=False))
+    assert all("serve" not in i for i in ci.site_plan("ja", tmp_path, 1, a11y=False))
     try:
         ci.site_plan("de", tmp_path, 1, a11y=False)
     except ValueError as exc:
