@@ -11,6 +11,7 @@ const SPEECH_LANG: Record<string, string> = {
   'zh-Hant': 'zh-TW',
   es: 'es-ES',
   fr: 'fr-FR',
+  ja: 'ja-JP',
 };
 const RATES = [1, 1.25, 1.5, 0.85];
 const SKIP = 'pre, table, button, svg, .hash-link, .theme-code-block, .it-codeblock, [aria-hidden="true"]';

@@ -1,0 +1,30 @@
+{
+  "version.label": {
+    "message": "v1.0.0",
+    "description": "The label for version 1.0.0"
+  },
+  "sidebar.docsSidebar.category.Get started": {
+    "message": "はじめに",
+    "description": "The label for category 'Get started' in sidebar 'docsSidebar'"
+  },
+  "sidebar.docsSidebar.category.Guides": {
+    "message": "ガイド",
+    "description": "The label for category 'Guides' in sidebar 'docsSidebar'"
+  },
+  "sidebar.docsSidebar.category.Templates": {
+    "message": "テンプレート",
+    "description": "The label for category 'Templates' in sidebar 'docsSidebar'"
+  },
+  "sidebar.docsSidebar.category.Examples": {
+    "message": "例",
+    "description": "The label for category 'Examples' in sidebar 'docsSidebar'"
+  },
+  "sidebar.docsSidebar.category.Reference": {
+    "message": "リファレンス",
+    "description": "The label for category 'Reference' in sidebar 'docsSidebar'"
+  },
+  "sidebar.docsSidebar.category.Contributing": {
+    "message": "コントリビュート",
+    "description": "The label for category 'Contributing' in sidebar 'docsSidebar'"
+  }
+}

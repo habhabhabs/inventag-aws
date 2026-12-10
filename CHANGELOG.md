@@ -84,6 +84,12 @@ the flag is unchanged; the changelog lists it under Added.
 - Exit codes, files and report content are unchanged; the packaged builds
   differ only by these libraries.
 
+### Added (documentation site)
+
+- The documentation site is also available in Japanese (`/ja/`), the sixth
+  language after English, Simplified Chinese, Traditional Chinese, Spanish
+  and French.
+
 ## [v1.5.3] - 2026-12-09
 
 ### Fixed

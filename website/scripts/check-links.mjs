@@ -32,7 +32,7 @@ import path from 'node:path';
 import url from 'node:url';
 
 const here = path.dirname(url.fileURLToPath(import.meta.url));
-const OTHER_LOCALE = /^\/inventag-aws\/(zh-Hans|zh-Hant|es|fr)(\/|$)/;
+const OTHER_LOCALE = /^\/inventag-aws\/(zh-Hans|zh-Hant|es|fr|ja)(\/|$)/;
 const BASE = '/inventag-aws/';
 const ARCHIVED = /^\/inventag-aws\/docs\/v\d+\.\d+\.\d+(\/|$)/;
 // Pages that are not content (no h1/meta requirements)

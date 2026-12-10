@@ -9,7 +9,7 @@ import type {Props} from '@theme/NotFound/Content';
 /**
  * GitHub Pages serves the one root 404.html for every address, in every language,
  * so the page cannot rely on the build's locale. It reads the language from the
- * address (/es/, /fr/, /zh-Hans/, /zh-Hant/) after hydration and shows its own
+ * address (/es/, /fr/, /zh-Hans/, /zh-Hant/, /ja/) after hydration and shows its own
  * small dictionary. Until then it renders in the build's language.
  */
 type Strings = {title: string; body: string; search: string; home: string; quick: string; report: string};
@@ -54,8 +54,16 @@ const STRINGS: Record<string, Strings> = {
     quick: '快速開始',
     report: '回報失效連結',
   },
+  ja: {
+    title: 'ページが見つかりません',
+    body: 'このアドレスにはページがありません。移動したか、リンクが間違っている可能性があります。',
+    search: 'ドキュメントを検索',
+    home: 'ドキュメントのホーム',
+    quick: 'クイックスタート',
+    report: 'リンク切れを報告',
+  },
 };
-const LOCALES = ['zh-Hans', 'zh-Hant', 'es', 'fr'];
+const LOCALES = ['zh-Hans', 'zh-Hant', 'es', 'fr', 'ja'];
 
 export default function NotFoundContent({className}: Props): ReactNode {
   const {

@@ -45,7 +45,7 @@ from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 REPO = Path(__file__).resolve().parents[2]
 WORKFLOWS = REPO / ".github" / "workflows"
 TOOLS_FILE = Path(__file__).resolve().parent / "ci-tools.json"
-LOCALES = ("zh-Hans", "zh-Hant", "es", "fr")
+LOCALES = ("zh-Hans", "zh-Hant", "es", "fr", "ja")
 SITE_BASE = "/inventag-aws"
 
 
