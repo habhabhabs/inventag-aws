@@ -28,7 +28,7 @@
     "description": "The label for category 'Contributing' in sidebar 'docsSidebar'"
   },
   "version.label": {
-    "message": "v1.5.3（最新）",
+    "message": "v1.5.4（最新）",
     "description": "The label for version current"
   }
 }

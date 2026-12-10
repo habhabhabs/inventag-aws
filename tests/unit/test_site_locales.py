@@ -129,3 +129,15 @@ def test_each_language_translates_the_same_pages(locale):
 
     reference = pages(SITE / "translations" / "fr" / "docs")
     assert pages(SITE / "translations" / locale / "docs") == reference
+
+
+def test_every_language_labels_the_same_current_version():
+    # ja joined after the v1.5.3 archive run: its label must move with the others
+    numbers = set()
+    for locale in TRANSLATED:
+        path = (
+            SITE / "i18n" / locale / "docusaurus-plugin-content-docs" / "current.json"
+        )
+        label = json.loads(path.read_text("utf-8"))["version.label"]["message"]
+        numbers.add(re.match(r"v(\d+\.\d+\.\d+)", label).group(1))
+    assert len(numbers) == 1, numbers
