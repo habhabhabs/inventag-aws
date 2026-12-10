@@ -12,7 +12,7 @@
     "description": "The label for category 'Templates' in sidebar 'docsSidebar'"
   },
   "sidebar.docsSidebar.category.Examples": {
-    "message": "例",
+    "message": "使用例",
     "description": "The label for category 'Examples' in sidebar 'docsSidebar'"
   },
   "sidebar.docsSidebar.category.Reference": {

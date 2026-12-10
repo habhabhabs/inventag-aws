@@ -8,7 +8,7 @@ sidebar_position: 3
 
 **対象読者：** InvenTag が何で構成されているかを知る必要があるセキュリティと調達のレビュー担当者。
 
-**読むとわかること：** どの SBOM ファイルがあり、どう作られるか、リリースのファイルの確認方法、そして自分のインストールの SBOM の作り方。
+**このページでわかること：** どの SBOM ファイルがあり、どう作られるか、リリースのファイルの確認方法、そして自分のインストールの SBOM の作り方。
 
 ## ドキュメントのビルドが生成するもの {#what-the-documentation-build-generates}
 
@@ -48,7 +48,7 @@ GitHub に対しては未検証です：リリースにこれらのファイル�
 
 ### リリースのファイルを確認する {#check-a-release-file}
 
-リリースワークフローは、私たちの鍵を使わずにファイルに署名します。`SHA256SUMS` を GitHub の `actions/attest` ステップに渡し、そのステップがワークフローの名前でビルド証明を書き込みます。GitHub CLI でファイルを確認するには：
+リリースワークフローは、プロジェクト独自の鍵を使わずにファイルに署名します。`SHA256SUMS` を GitHub の `actions/attest` ステップに渡し、そのステップがワークフローの名前でビルド証明を書き込みます。GitHub CLI でファイルを確認するには：
 
 ```bash title="Terminal"
 gh attestation verify inventag_%INVENTAG_VERSION%_amd64.deb \
@@ -66,7 +66,7 @@ GitHub に対しては未検証です：リリースのファイルに対して�
 
 InvenTag は MIT ライセンスです。パッケージ版には、ほかのプロジェクトのファイルも含まれています。通知ファイルに、それらがライセンス文とともに載っています。
 
-実行ファイルのアーカイブ、`.deb`、`.rpm` には、GNU 劣等一般公衆利用許諾書（LGPL）バージョン 2.1 のライブラリである GNU libiconv が含まれています。Homebrew の formula は同じアーカイブをインストールするため、これも含まれます。libiconv のコードは lxml の拡張モジュールの中にあります。InvenTag は Word ファイルを書き出すために lxml を必要とします。lxml プロジェクトがそれらのモジュールをビルドし、libiconv をリンクしています。アーカイブ、`.deb`、`.rpm` では、InvenTag は lxml のファイルを変更せずに同梱しています。ビルドは各ファイルを、ロックファイルの wheel 内のファイルとバイト単位で比較します。
+実行ファイルのアーカイブ、`.deb`、`.rpm` には、GNU Lesser General Public License（LGPL）バージョン 2.1 のライブラリである GNU libiconv が含まれています。Homebrew の formula は同じアーカイブをインストールするため、これも含まれます。libiconv のコードは lxml の拡張モジュールの中にあります。InvenTag は Word ファイルを書き出すために lxml を必要とします。lxml プロジェクトがそれらのモジュールをビルドし、libiconv をリンクしています。アーカイブ、`.deb`、`.rpm` では、InvenTag は lxml のファイルを変更せずに同梱しています。ビルドは各ファイルを、ロックファイルの wheel 内のファイルとバイト単位で比較します。
 
 - pip、pipx、uv でのインストールでは、InvenTag のファイルに libiconv は含まれません。インストーラーが lxml 自身の wheel を Python Package Index からダウンロードします。
 - 通知ファイルは `THIRD-PARTY-LICENSES.txt` です。アーカイブでは `inventag/THIRD-PARTY-LICENSES.txt`、`.deb` と `.rpm` では `/usr/share/doc/inventag/THIRD-PARTY-LICENSES.txt` と `/opt/inventag/THIRD-PARTY-LICENSES.txt` です。リリースにも、システムごとに独立したファイルとして載っています。LGPL 2.1 の全文を含みます。

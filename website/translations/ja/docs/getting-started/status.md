@@ -9,7 +9,7 @@ sidebar_position: 5
 
 **対象読者：** InvenTag を実際の業務で使おうとしている人。
 
-**読むとわかること：** どの機能が動作し、どこで足りないか、どのフラグがエラーで止まるか、そしてそれぞれの制限にどう対処するか。
+**このページでわかること：** どの機能が動作し、どこで足りないか、どのフラグがエラーで止まるか、そしてそれぞれの制限にどう対処するか。
 
 このページはあえて率直に書いています。現在のリリースについて説明しており、各リリースでの変更点は[変更履歴](https://github.com/habhabhabs/inventag-aws/blob/main/CHANGELOG.md)に載っています。以下の各項目は、モックした AWS（moto）に対するオフラインテストまたは実行で裏付けられています。**実際の AWS アカウントに対して実行したテストはありません。** 項目が実際の AWS の動作に依存する場合は、ページにそう書いています。これらのいずれかを修正または変更した場合は、同じプルリクエストでこのページも更新してください。
 
@@ -69,10 +69,10 @@ inventag: error: --disable-production-safety: The read-only guard cannot be disa
 
 ## InvenTag が見つけるもの、見つけないもの {#what-inventag-finds-and-what-it-does-not}
 
-- **独自の検出コードがあるサービス（46）：** VPC（VPC、サブネット、セキュリティグループ、インターネットゲートウェイと NAT ゲートウェイ、ルートテーブル、ネットワーク ACL、Elastic IP アドレス）、EC2（インスタンス、ボリューム、スナップショット、キーペア）、S3、RDS、Lambda、ELB、ELBv2、IAM、CloudFront、Route 53、KMS、CloudWatch、ECS（クラスターと、各クラスター内のサービス）、EKS、SNS、SQS、DynamoDB、API Gateway、Glue、WorkMail、CloudFormation、ACM、CloudTrail、EventBridge、ElastiCache、Redshift、Redshift Serverless、OpenSearch、EFS、ECR、Step Functions、Kinesis、Firehose、Secrets Manager（名前のみ）、Systems Manager パラメータ（名前のみ）、Auto Scaling グループ、Backup ボールト、Cognito ユーザープール、CodeBuild、CodePipeline、Athena ワークグループ、EMR、MSK、AppSync、Elastic Beanstalk、WAF ウェブ ACL。
+- **独自の検出コードがあるサービス（46）：** VPC（VPC、サブネット、セキュリティグループ、インターネットゲートウェイと NAT ゲートウェイ、ルートテーブル、ネットワーク ACL、Elastic IP アドレス）、EC2（インスタンス、ボリューム、スナップショット、キーペア）、S3、RDS、Lambda、ELB、ELBv2、IAM、CloudFront、Route 53、KMS、CloudWatch、ECS（クラスターと、各クラスター内のサービス）、EKS、SNS、SQS、DynamoDB、API Gateway、Glue、WorkMail、CloudFormation、ACM、CloudTrail、EventBridge、ElastiCache、Redshift、Redshift Serverless、OpenSearch、EFS、ECR、Step Functions、Kinesis、Firehose、Secrets Manager（名前のみ）、Systems Manager パラメーター（名前のみ）、Auto Scaling グループ、Backup ボールト、Cognito ユーザープール、CodeBuild、CodePipeline、Athena ワークグループ、EMR、MSK、AppSync、Elastic Beanstalk、WAF ウェブ ACL。
 - **それ以外のすべて** は、Resource Groups Tagging API が返した場合にのみ表示されるため、ほかのサービスのタグのないリソースは漏れます。`--fallback-display auto`（既定）では、そのようなリソースは、独自の検出コードで結果が得られなかったサービスについてのみ表示されます。`--fallback-display always` ではすべて表示されます。
-- **収集しないもの：** シークレットの値、パラメータの値、オブジェクトの内容、その他のデータ。これらを返す呼び出しは読み取り専用ガードがブロックします。
-- **許可された応答に含まれるシークレットの値はマスクされます。** 読み取り呼び出しの中には、設定と並べてシークレットを返すものがあります。シークレットを含みやすいフィールドの値は、レポート、JSON 出力、状態スナップショット、再開用チェックポイント、ログの中で `***REDACTED***` に置き換えられます。対象は、Lambda と App Runner の環境変数、ECS と CodeBuild の環境値、EC2 のユーザーデータ、CloudFormation のパラメータ値、スタックの出力値、スタックセットのテンプレート本文、Glue のジョブ・トリガー・ジョブ実行の引数と接続のプロパティ、EMR on EKS のジョブ引数、WorkSpaces Thin Client のアクティベーションコード、DMS の証明書ウォレット、接続文字列、署名付き・ダウンロード用・アップロード用の URL、Splunk HEC・Grafana・参加用のトークン、そしてパスワード、シークレット、トークン、アクセストークンやリフレッシュトークン、秘密鍵、認証情報のような名前のフィールドです（JSON テキストの中も含みます）。名前はそのまま残ります。
+- **収集しないもの：** シークレットの値、パラメーターの値、オブジェクトの内容、その他のデータ。これらを返す呼び出しは読み取り専用ガードがブロックします。
+- **許可された応答に含まれるシークレットの値はマスクされます。** 読み取り呼び出しの中には、設定と並べてシークレットを返すものがあります。シークレットを含みやすいフィールドの値は、レポート、JSON 出力、状態スナップショット、再開用チェックポイント、ログの中で `***REDACTED***` に置き換えられます。対象は、Lambda と App Runner の環境変数、ECS と CodeBuild の環境値、EC2 のユーザーデータ、CloudFormation のパラメーター値、スタックの出力値、スタックセットのテンプレート本文、Glue のジョブ・トリガー・ジョブ実行の引数と接続のプロパティ、EMR on EKS のジョブ引数、WorkSpaces Thin Client のアクティベーションコード、DMS の証明書ウォレット、接続文字列、署名付き・ダウンロード用・アップロード用の URL、Splunk HEC・Grafana・参加用のトークン、そしてパスワード、シークレット、トークン、アクセストークンやリフレッシュトークン、秘密鍵、認証情報のような名前のフィールドです（JSON テキストの中も含みます）。名前はそのまま残ります。
 - **ほかのフィールドに含まれるシークレットは見つかりません：** 説明、タグ、そのほかの自由記述のフィールド、AWS が後から追加するフィールドに含まれるシークレットは、そのままレポートにコピーされます。マスクはフィールド名で判断するためです。
 - **タグはそのまま表示されます。** `password` のように、タグキーがシークレットのように見える場合も同じです。
 - **v1.2.0 より前のバージョンが作成したレポートとスナップショットには、シークレットの値が含まれている可能性があります。** 古い `bom_output/` フォルダーと共有したコピーは、削除するかアクセスを制限してください。
@@ -113,7 +113,7 @@ inventag: error: --disable-production-safety: The read-only guard cannot be disa
 - **同じ出力フォルダーを使う 2 つの実行を同時に行うこと** は防止されません。
 - **値が誤った `--bom-config` ファイルを指定した `--validate-config-only`** は、警告を 1 つ出力して終了コード 0 で終了します。実際の実行では終了コード 1 で止まります。
 - **トップレベルのキー `service_descriptions` がないサービス説明ファイル** は、`--validate-config-only` では警告付きで終了コード 0 となって通過し、実行時にはログにエラーを出して無視され、組み込みの説明が使われます。
-- **`inventag --validate-operations` は `apigateway:GetApiKeys` と `ec2:DescribeInstanceAttribute` を ALLOWED と表示します。** それぞれにガードが適用するルール（`blocked when includeValues=true`、`blocked when Attribute=userdata`）が添えられ、終了コードは 0 です。ガードがこれらをブロックするのは、そのパラメータ付きで呼び出された場合だけだからです。
+- **`inventag --validate-operations` は `apigateway:GetApiKeys` と `ec2:DescribeInstanceAttribute` を ALLOWED と表示します。** それぞれにガードが適用するルール（`blocked when includeValues=true`、`blocked when Attribute=userdata`）が添えられ、終了コードは 0 です。ガードがこれらをブロックするのは、そのパラメーター付きで呼び出された場合だけだからです。
 
 ## コスト {#costs}
 
@@ -123,7 +123,7 @@ inventag: error: --disable-production-safety: The read-only guard cannot be disa
 
 - `--no-billing-validation` はこれらの呼び出しを止めます。その場合、レポートには比較に使う請求データがありません。
 - `--enable-cost-analysis` は、`--no-billing-validation` を指定していても Cost Explorer を呼び出します。さらに Pricing と CloudWatch の呼び出しも行い、その回数はリソースによって変わります。異なる価格の検索はそれぞれ 1 回だけ行って再利用するため、Pricing の呼び出し回数はリソースの数ではなく、リソースの種類とサイズの組み合わせの数に応じて増えます。
-- コストの推移は、各アカウントの請求をそのアカウントの認証情報で読み取り、実行前の 2 か月分（いずれも 1 か月まるごと）を比較します。応答が 1 ページに収まるアカウントでは最初のリクエストで足ります（実際の AWS に対しては未検証）。2 回目のリクエストで応答の次のページを読み取ります。応答のページがそれより多い場合は、後のページにあるサービスには推移がないことを示す警告が、アカウントごとに 1 つ出ます。リクエストが拒否された、または失敗したアカウントには推移がなく、実行は警告でそのことを示します。
+- コストの推移は、各アカウントの請求をそのアカウントの認証情報で読み取り、実行前の 2 か月分（いずれも月全体）を比較します。応答が 1 ページに収まるアカウントでは最初のリクエストで足ります（実際の AWS に対しては未検証）。2 回目のリクエストで応答の次のページを読み取ります。応答のページがそれより多い場合は、後のページにあるサービスには推移がないことを示す警告が、アカウントごとに 1 つ出ます。リクエストが拒否された、または失敗したアカウントには推移がなく、実行は警告でそのことを示します。
 - サービスは請求上の名前で請求の中から探されるため、S3、SQS、SNS にも推移が付き、EC2 の数値には ECR は含まれません。`EC2 - Other`（ボリューム、NAT ゲートウェイ、データ転送）は別の請求上の名前であり、EC2 の数値には含まれません。サービスの数値はアカウントとサービスごとの合計で、Cost Analysis シートに 1 回だけ表示されます。リソースのコストではなく、リソースに配分されることもありません。[Cost Analysis シート](../reference/outputs.md#cost-analysis-sheet)を参照してください。
 - v1.5.0 より前は、推移は最初のアカウントの認証情報で 1 つの請求を読み取り、すべてのアカウントのリソースを対象にしていました。結果はリソースごとに 1 件のエントリになっていました（`cost_analysis["cost_trends"]`。どのシートにも表示されませんでした）。そのような実行の数値は、現在の数値とは比較できません。
 

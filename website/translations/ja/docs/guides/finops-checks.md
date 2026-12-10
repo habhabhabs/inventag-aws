@@ -8,7 +8,7 @@ sidebar_position: 10
 
 **対象読者：** クラウドの支出を管理していて、手元のインベントリから確認すべきリソースの一覧を作りたい人。
 
-**読むとできること：** 6 つの FinOps チェックを実行し、`FinOps` シートを読み、チェックで見えないものを把握する。
+**このページを読むと：** 6 つの FinOps チェックを実行し、`FinOps` シートを読み、チェックで見えないものを把握できるようになります。
 
 ## チェックを実行する {#run-the-checks}
 
@@ -130,7 +130,7 @@ SDK はスロットリングされたリクエストを再試行し、再試行�
 
 ### FinOps costs シート {#the-finops-costs-sheet}
 
-シートは注記で始まります：金額は Cost Explorer が返したとおりで、アカウントごとにそのアカウント自身の認証情報で読み取った直近の 1 か月まるごとのものであり、個々のリソースのコストではありません。続いて、アカウント、グループ化、値ごとに 1 行で、`Account`、`Grouping`、`Value`、`Amount`、`Currency`、`Metric`、`Period start`、`Period end`、`Status` の列が並びます。
+シートは注記で始まります：金額は Cost Explorer が返したとおりで、アカウントごとにそのアカウント自身の認証情報で読み取った直近の 1 か月（月全体）のものであり、個々のリソースのコストではありません。続いて、アカウント、グループ化、値ごとに 1 行で、`Account`、`Grouping`、`Value`、`Amount`、`Currency`、`Metric`、`Period start`、`Period end`、`Status` の列が並びます。
 
 - 期間は、実行を開始した月の前の暦月です。`Period end` は実行した月の 1 日です。
 - メトリクスは `UnblendedCost` です。金額は AWS が返したテキストで、InvenTag は加算、除算、丸めを行いません。
@@ -159,13 +159,13 @@ SDK はスロットリングされたリクエストを再試行し、再試行�
 
 ## `--enable-cost-analysis` のコストの推移 {#the-cost-trend-of---enable-cost-analysis}
 
-`--enable-cost-analysis` は `--finops-checks` と `--finops-cost-allocation` から独立しています。AWS Pricing API による推定に加え、Cost Explorer から直近 2 か月分（いずれも 1 か月まるごと）の各サービスの請求額を読み取り、`Cost Analysis` シートに表を追加します。列は [Cost Analysis シート](../reference/outputs.md#cost-analysis-sheet)にあります。
+`--enable-cost-analysis` は `--finops-checks` と `--finops-cost-allocation` から独立しています。AWS Pricing API による推定に加え、Cost Explorer から直近 2 か月分（いずれも月全体）の各サービスの請求額を読み取り、`Cost Analysis` シートに表を追加します。列は [Cost Analysis シート](../reference/outputs.md#cost-analysis-sheet)にあります。
 
 - **アカウントごとに、そのアカウント自身の認証情報で。** 複数のアカウントのスキャンでは、各アカウントの請求を読み取ります。v1.5.0 より前は、最初のアカウントの認証情報で 1 つの請求を読み取り、各サービスの数値をそのサービスのリソースに分けていました。
 - **Cost Explorer へのリクエストはアカウントごとに最大 2 回**で、サービスの数には左右されません。2 か月分を読む 1 回と、応答の次のページがある場合だけの 2 回目です。これは、請求の検証のためのアカウントごとに最大 1 回に加えてのものです。スロットリングされたリクエストは合計 10 回まで再試行され、再試行のたびに 1 回のリクエストとして数えられます。AWS はリクエストごとに課金します。[Cost Explorer の料金](https://aws.amazon.com/aws-cost-management/aws-cost-explorer/pricing/)を参照してください。検出の前に表示される回数の行には、この分が `cost trend: N` として示されます。
 - **アカウントとサービスごとに 1 行で、リソースごとにはなりません。** 数値は、そのアカウントでのそのサービスの請求額の合計です。リソースのコストではなく、リソースに配分されることもありません。
 - **サービスは請求上の名前で探します。** S3、SQS、SNS にも推移が付き、EC2 の数値には `Amazon EC2 Container Registry (ECR)` など、請求上の名前に「EC2」を含むほかのサービスは含まれなくなりました。サービスの数値は、`Billing names counted` 列に示した請求上の名前の合計です。`EC2 - Other`（ボリューム、NAT ゲートウェイ、データ転送）は別の請求上の名前であり、EC2 の行には含まれません。
-- **月は月と比較します。** 実行前の 1 か月まるごとの 2 か月のうち、前の月と後の月を比較し、途中までの月と 1 か月まるごとの月を比べることはありません。
+- **月は月と比較します。** 実行前の 2 か月（いずれも月全体）のうち、前の月と後の月を比較します。途中までの月を月全体と比べることはありません。
 - **失敗したリクエストは警告 1 つになります。** 拒否されたリクエストには `Permissions:` の行が残ります。ほかの理由で失敗したリクエストは、そのアカウントについて警告を 1 つ出し、そのアカウントには推移がなくなります。
 
 以前のリリースからの移行：Python の結果の `cost_analysis["cost_trends"]` のエントリには、もう `resource_id` がありません。アカウントとサービスごとに 1 つのエントリがあり、代わりに `account_id`、`billing_names`、`resource_count`、`previous_month`、`current_month`、`unit` を持ちます。複数アカウントの実行の数値、EC2 の数値、そして推移を持つようになったサービスが変わります。

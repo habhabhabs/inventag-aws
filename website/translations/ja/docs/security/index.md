@@ -8,7 +8,7 @@ sidebar_position: 1
 
 **対象読者：** セキュリティレビューの担当者と、本番アカウントに対して InvenTag を実行する人。
 
-**読むとわかること：** 問題の報告方法、InvenTag の依存関係のチェック方法、そして何か問題が起きたときに被害を抑える方法。
+**このページでわかること：** 問題の報告方法、InvenTag の依存関係のチェック方法、そして何か問題が起きたときに被害を抑える方法。
 
 ## 脆弱性を報告する {#report-a-vulnerability}
 
@@ -18,11 +18,11 @@ sidebar_position: 1
 
 ## InvenTag がアカウントに対して行うこと {#what-inventag-does-with-your-accounts}
 
-- **指定したアップロード 1 つを除き、読み取りだけを行います。** 唯一の例外は、`--s3-bucket` を指定した場合に限り、自身のレポートファイルを自分の S3 バケットにアップロードすることです。読み取り専用ガードが、送信前にすべての AWS 呼び出しをチェックします。読み取り以外のものと、`secretsmanager:GetSecretValue`、`s3:GetObject`、`cloudformation:GetTemplate`、`ec2:GetLaunchTemplateData` のようにシークレットやデータを返す読み取りをブロックします。また、パラメータがシークレットを求めている場合（`includeValue` を付けた API キー、`userData` に対する `ec2:DescribeInstanceAttribute`、`withSecret` を付けた `datazone:GetConnection`）は、許可されたオペレーションもブロックします。署名付き URL の中でも同様です。さらに、AWS を呼び出さずに署名される署名付き URL とデータベースの認証トークンもチェックします。署名付き URL、ファイルや文書の本文、コマンドの出力、シークレットを含む保存済みの定義を渡す読み取り（たとえば `ssm:GetDocument`、`ssm:GetCommandInvocation`、API Gateway のエクスポート、Data Pipeline の定義、サポートと Connect の添付ファイル）と、ID を作成する `cognito-identity:GetId` もブロックします。`sts:GetWebIdentityToken`、`sts:GetScopedCredentials`、`stepfunctions:GetActivityTask`、Lake Formation の 4 つの `GetTemporary...Credentials` 呼び出し、`payment-cryptography:GetParametersForImport` と `GetParametersForExport` もブロックします。これらは名前が読み取りのような形で始まりますが、トークン、認証情報、鍵素材を発行したり、キューからタスクを取り出したりするものです。拒否リストのすべてのエントリは、AWS SDK のオペレーションの一覧に照らしてチェックされています。ガードは常にオンです。また、トークン、認証情報、署名付き URL、セッションを発行するオペレーションと、`quicksight:GetSessionEmbedUrl`、`gameliftstreams:GetStreamUrl`、`polly:GetVoice`、`opensearchmemory:GetMemory` のように顧客のコンテンツを返すオペレーションも、名前でブロックします。ガードはオペレーションを名前で判断します。新しい AWS SDK で追加されたオペレーションは、名前が読み取りのような形で始まっていれば、InvenTag のリリースがそれを名指しするまで許可されます。
+- **指定したアップロード 1 つを除き、読み取りだけを行います。** 唯一の例外は、`--s3-bucket` を指定した場合に限り、自身のレポートファイルを自分の S3 バケットにアップロードすることです。読み取り専用ガードが、送信前にすべての AWS 呼び出しをチェックします。読み取り以外のものと、`secretsmanager:GetSecretValue`、`s3:GetObject`、`cloudformation:GetTemplate`、`ec2:GetLaunchTemplateData` のようにシークレットやデータを返す読み取りをブロックします。また、パラメーターがシークレットを求めている場合（`includeValue` を付けた API キー、`userData` に対する `ec2:DescribeInstanceAttribute`、`withSecret` を付けた `datazone:GetConnection`）は、許可されたオペレーションもブロックします。署名付き URL の中でも同様です。さらに、AWS を呼び出さずに署名される署名付き URL とデータベースの認証トークンもチェックします。署名付き URL、ファイルや文書の本文、コマンドの出力、シークレットを含む保存済みの定義を渡す読み取り（たとえば `ssm:GetDocument`、`ssm:GetCommandInvocation`、API Gateway のエクスポート、Data Pipeline の定義、サポートと Connect の添付ファイル）と、ID を作成する `cognito-identity:GetId` もブロックします。`sts:GetWebIdentityToken`、`sts:GetScopedCredentials`、`stepfunctions:GetActivityTask`、Lake Formation の 4 つの `GetTemporary...Credentials` 呼び出し、`payment-cryptography:GetParametersForImport` と `GetParametersForExport` もブロックします。これらは名前が読み取りのような形で始まりますが、トークン、認証情報、鍵素材を発行したり、キューからタスクを取り出したりするものです。拒否リストのすべてのエントリは、AWS SDK のオペレーションの一覧に照らしてチェックされています。ガードは常にオンです。また、トークン、認証情報、署名付き URL、セッションを発行するオペレーションと、`quicksight:GetSessionEmbedUrl`、`gameliftstreams:GetStreamUrl`、`polly:GetVoice`、`opensearchmemory:GetMemory` のように顧客のコンテンツを返すオペレーションも、名前でブロックします。ガードはオペレーションを名前で判断します。新しい AWS SDK で追加されたオペレーションは、名前が読み取りのような形で始まっていれば、InvenTag のリリースがそれを名指しするまで許可されます。
 - **サインインは引き続き機能します。** ガードは、AWS SDK が IAM Identity Center（SSO）、ウェブ ID、`aws login` のトークンを認証情報と交換することを許可します。許可するのは、署名なしの次の 4 つの呼び出しだけです：`sso:GetRoleCredentials`、`sso-oidc:CreateToken`、`sts:AssumeRoleWithWebIdentity`、`signin:CreateOAuth2Token`。署名付きのクライアントが同じ呼び出しを行うとブロックされます。
 
   AWS IAM Identity Center に対しては未検証です：実際の SDK が送信するサインインの呼び出し。
-- **許可された応答に含まれるシークレットの値をマスクします。** Lambda の環境変数、EC2 のユーザーデータ、CloudFormation のパラメータ値など、シークレットを含みやすいフィールドの値は、レポート、スナップショット、ログの中で `***REDACTED***` になります。これには、VPN トンネルの事前共有キー（`PreSharedKey`）、IVS の `passphrase` の値、CodePipeline の Webhook のシークレットトークン（`SecretToken`）、そしてタスク、コールバック、デバイス、ウェブ ID のトークンなど、文書化されたそのほかのトークンが含まれます。名前はそのまま残ります。[機能の状況](../getting-started/status.md#what-inventag-finds-and-what-it-does-not)を参照してください。
+- **許可された応答に含まれるシークレットの値をマスクします。** Lambda の環境変数、EC2 のユーザーデータ、CloudFormation のパラメーター値など、シークレットを含みやすいフィールドの値は、レポート、スナップショット、ログの中で `***REDACTED***` になります。これには、VPN トンネルの事前共有キー（`PreSharedKey`）、IVS の `passphrase` の値、CodePipeline の Webhook のシークレットトークン（`SecretToken`）、そしてタスク、コールバック、デバイス、ウェブ ID のトークンなど、文書化されたそのほかのトークンが含まれます。名前はそのまま残ります。[機能の状況](../getting-started/status.md#what-inventag-finds-and-what-it-does-not)を参照してください。
 - **利用データを送信しません。** InvenTag にテレメトリはありません。コマンドラインツールが通信するのは AWS と、Google のオプションを使った場合の Google だけです。Python ライブラリのオプションの CI ヘルパーは、Slack、Microsoft Teams、Prometheus Pushgateway に送信できますが、送信先は自分で設定したアドレスだけです。
 - **ファイルは非公開です。** レポート、スナップショット、ログは、自分のユーザーだけが読める状態で作成されます。
 

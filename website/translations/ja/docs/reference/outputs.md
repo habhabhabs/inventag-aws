@@ -8,7 +8,7 @@ sidebar_position: 4
 
 **対象読者：** InvenTag の出力をスクリプトで処理する人や、レポートをほかの人に説明する人。
 
-**読むとわかること：** InvenTag が書き出すすべてのファイルの名前、場所、内容。
+**このページでわかること：** InvenTag が書き出すすべてのファイルの名前、場所、内容。
 
 すべては出力フォルダーに置かれます。`--output-directory` や設定テンプレートの `output_directory` を設定しない限り、出力フォルダーは `bom_output/` です。InvenTag がほかに書き込む場所は、指定したファイル（`--log-file`、`--audit-output`、`templates init --output`）、`--s3-bucket` を使った場合の S3 バケット、そして Google のオプションを使った場合の Google ドライブと、`--google-oauth-client` を使った場合のサインインのトークンのファイル `~/.config/inventag/google-token.json` だけです。
 
@@ -82,7 +82,7 @@ Lambda の環境変数、CloudFormation のスタックの出力、Glue のト�
 | `Account` | リソースのアカウント ID |
 | `Service` | レポートでのサービス名。たとえば `EC2` や `S3` |
 | `Resources` | そのアカウントのそのサービスのリソースがレポートにいくつあるか |
-| `Earlier month` | 実行前の 1 か月まるごとの 2 か月のうち前の月。`YYYY-MM` の形式 |
+| `Earlier month` | 実行前の 2 か月（いずれも月全体）のうち前の月。`YYYY-MM` の形式 |
 | `Billed (USD)`（1 つ目） | その月にそのサービスに対して Cost Explorer が請求した額 |
 | `Later month` | 後の月。`YYYY-MM` の形式 |
 | `Billed (USD)`（2 つ目） | 後の月にそのサービスに対して Cost Explorer が請求した額 |
@@ -90,7 +90,7 @@ Lambda の環境変数、CloudFormation のスタックの出力、Glue のト�
 | `Direction` | `increasing` か `decreasing`、または増減が 5% 未満の場合は `stable` |
 | `Billing names counted` | その行で合計した Cost Explorer のサービス名。カンマ区切り |
 
-金額の列には、Cost Explorer が返した単位が表示されます。すべての行が同じ単位なら `Billed (USD)`、そうでなければ `Billed (unit as returned)` となり、各セルの末尾にその単位が付きます。行はアカウント内のサービスの合計であり、1 つのリソースのコストではなく、リソースに配分されることもありません。サービスの数値は、その行に示した請求上の名前の合計です。`EC2 - Other`（ボリューム、NAT ゲートウェイ、データ転送）は別の請求上の名前であり、EC2 の行には含まれません。`Amazon EC2 Container Registry (ECR)` も含まれません。推移のリクエストが拒否された、または失敗したアカウントや、セッションのないアカウントには行がなく、実行は警告でそのことを示します。月は、実行前の 1 か月まるごとの 2 か月です。
+金額の列には、Cost Explorer が返した単位が表示されます。すべての行が同じ単位なら `Billed (USD)`、そうでなければ `Billed (unit as returned)` となり、各セルの末尾にその単位が付きます。行はアカウント内のサービスの合計であり、1 つのリソースのコストではなく、リソースに配分されることもありません。サービスの数値は、その行に示した請求上の名前の合計です。`EC2 - Other`（ボリューム、NAT ゲートウェイ、データ転送）は別の請求上の名前であり、EC2 の行には含まれません。`Amazon EC2 Container Registry (ECR)` も含まれません。推移のリクエストが拒否された、または失敗したアカウントや、セッションのないアカウントには行がなく、実行は警告でそのことを示します。月は、実行前の 2 か月（いずれも月全体）です。
 
 Python では、同じ行が `CloudBOMGenerator.generate_multi_account_bom()` の結果の `cost_analysis["cost_trends"]` にあります。各エントリには、`account_id`、`service`、`billing_names`、`resource_count`、`previous_month`、`current_month`、`previous_monthly_cost`、`current_monthly_cost`、`cost_change_percentage`、`trend_direction`、`alert_triggered`、`unit` があります。v1.5.0 より前は、どのシートにも推移は表示されず、`cost_trends` の各エントリはリソース（`resource_id`）を示し、サービスの合計をそのリソースの数で割った値を持っていました。それらのエントリはなくなりました。`cost_trends` から `resource_id` を読むコードは、代わりにアカウントとサービスごとに 1 つのエントリを読む必要があります。[FinOps チェック](../guides/finops-checks.md#the-cost-trend-of---enable-cost-analysis)を参照してください。
 

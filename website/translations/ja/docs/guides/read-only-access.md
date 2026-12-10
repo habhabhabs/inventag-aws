@@ -9,7 +9,7 @@ slug: /user-guides/production-safety
 
 **対象読者：** InvenTag が使う AWS の ID を作成する人。
 
-**読むとできること：** InvenTag 用の読み取り専用の ID を作成し、それがリソースを変更できないことを確認する。
+**このページを読むと：** InvenTag 用の読み取り専用の ID を作成し、それがリソースを変更できないことを確認できるようになります。
 
 ## これが重要な理由 {#why-this-matters}
 
@@ -179,7 +179,7 @@ Permissions: 1 action(s) were not allowed for the identity that uploads the repo
 
 InvenTag は、プロセス内のすべての AWS 呼び出しを送信前にチェックします。許可するのは、名前が `List`、`Describe`、`Get`、`Head`、`Lookup`、`Search`、`BatchGet` で始まるオペレーションと、ほかのアカウントにアクセスするための `sts:AssumeRole` だけです。オフにすることはできません。
 
-読み取りのように見えても、シークレットや顧客のデータを返すオペレーションがあります。ガードはそれらもブロックするため、範囲の広いポリシーでも InvenTag を通じてそれらが漏れることはありません。例：`secretsmanager:GetSecretValue`、`ssm:GetParameter`、`s3:GetObject`、`dynamodb:GetItem`、`lambda:GetFunction`（コードのダウンロードリンクを返します）、`cloudformation:GetTemplate`、`ec2:GetLaunchTemplateData`、`glue:GetConnection`、Athena のクエリ結果。値を伴う API キーと、ユーザーデータに対する `ec2:DescribeInstanceAttribute` もブロックし、署名付き URL とデータベースの認証トークンも同じルールでチェックします。ガードはオペレーションを名前で判断します。新しい AWS SDK で追加されたオペレーションは、名前が読み取りのような形で始まっていれば、InvenTag のリリースがそれを名指しするまで許可されます。名前は `inventag --validate-operations <service>:<Operation>` で確認できます。答えがパラメータに依存する場合はルールが示されます：`apigateway:GetApiKeys` は `ALLOWED` と `blocked when includeValues=true` を、`ec2:DescribeInstanceAttribute` は `ALLOWED` と `blocked when Attribute=userdata` を示します。ガードがこれらをブロックするのは、そのパラメータ付きで呼び出された場合だけです。
+読み取りのように見えても、シークレットや顧客のデータを返すオペレーションがあります。ガードはそれらもブロックするため、範囲の広いポリシーでも InvenTag を通じてそれらが漏れることはありません。例：`secretsmanager:GetSecretValue`、`ssm:GetParameter`、`s3:GetObject`、`dynamodb:GetItem`、`lambda:GetFunction`（コードのダウンロードリンクを返します）、`cloudformation:GetTemplate`、`ec2:GetLaunchTemplateData`、`glue:GetConnection`、Athena のクエリ結果。値を伴う API キーと、ユーザーデータに対する `ec2:DescribeInstanceAttribute` もブロックし、署名付き URL とデータベースの認証トークンも同じルールでチェックします。ガードはオペレーションを名前で判断します。新しい AWS SDK で追加されたオペレーションは、名前が読み取りのような形で始まっていれば、InvenTag のリリースがそれを名指しするまで許可されます。名前は `inventag --validate-operations <service>:<Operation>` で確認できます。答えがパラメーターに依存する場合はルールが示されます：`apigateway:GetApiKeys` は `ALLOWED` と `blocked when includeValues=true` を、`ec2:DescribeInstanceAttribute` は `ALLOWED` と `blocked when Attribute=userdata` を示します。ガードがこれらをブロックするのは、そのパラメーター付きで呼び出された場合だけです。
 
 IAM Identity Center（SSO）とウェブ ID のプロファイルは、ガードのもとで動作します。ガードは、サインインのステップがトークンを認証情報と交換することだけを許可し、それ以外は許可しません。
 
@@ -189,7 +189,7 @@ Python ライブラリの 2 つの関数は、自分のコードから呼び出�
 
 ## IAM Identity Center（SSO）を使う場合 {#with-iam-identity-center-sso}
 
-ポリシーを含む権限セットを作成し、スキャンしたいすべてのアカウントに割り当てます。
+ポリシーを含む許可セットを作成し、スキャンしたいすべてのアカウントに割り当てます。
 
 ```bash
 aws sso-admin create-permission-set \
@@ -208,7 +208,7 @@ aws sso-admin put-inline-policy-to-permission-set \
   --inline-policy file://inventag-extras.json
 ```
 
-実際の AWS に対しては未検証です：`aws sso-admin` コマンドと、それが作成する権限セット。
+実際の AWS に対しては未検証です：`aws sso-admin` コマンドと、それが作成する許可セット。
 
 AWS に対しては未検証です：管理ポリシー `ReadOnlyAccess` が現在許可する内容と、これらの呼び出しのうちどれを含むか。
 

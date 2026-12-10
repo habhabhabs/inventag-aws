@@ -8,7 +8,7 @@ sidebar_position: 2
 
 **対象読者：** ノートパソコン、サーバー、CI ランナーに InvenTag をセットアップする人。
 
-**読むとできること：** インストール方法を選び、InvenTag をインストール・アップグレード・削除し、InvenTag が AWS アカウントにアクセスできることを確認する。
+**このページを読むと：** インストール方法を選び、InvenTag のインストール、アップグレード、削除を行い、InvenTag が AWS アカウントにアクセスできることを確認できるようになります。
 
 ## 必要なもの {#what-you-need}
 
@@ -294,7 +294,7 @@ shasum -a 256 inventag-%INVENTAG_VERSION%-darwin-arm64.tar.gz
 grep darwin-arm64.tar.gz SHA256SUMS
 ```
 
-リリースワークフローは、私たちの鍵を使わずにファイルに署名します。`SHA256SUMS` を GitHub の `actions/attest` ステップに渡し、そのステップがワークフローの名前でビルド証明を書き込みます。ファイルを確認するには、GitHub CLI を使います。
+リリースワークフローは、プロジェクト独自の鍵を使わずにファイルに署名します。`SHA256SUMS` を GitHub の `actions/attest` ステップに渡し、そのステップがワークフローの名前でビルド証明を書き込みます。ファイルを確認するには、GitHub CLI を使います。
 
 ```bash title="Terminal"
 gh attestation verify inventag_%INVENTAG_VERSION%_amd64.deb \
@@ -310,7 +310,7 @@ GitHub に対しては未検証です：リリースのファイルに対して�
 
 ## パッケージ版のライセンス {#licenses-in-packaged-builds}
 
-InvenTag は MIT ライセンスです。実行ファイルのアーカイブ、`.deb`、`.rpm` には、GNU 劣等一般公衆利用許諾書（LGPL）バージョン 2.1 のライブラリである GNU libiconv が含まれています。Homebrew の formula は同じアーカイブをインストールするため、これも含まれます。libiconv のコードは lxml の拡張モジュールの中にあります。InvenTag は Word ファイルを書き出すために lxml を必要とします。lxml プロジェクトがそれらのモジュールをビルドし、libiconv をリンクしています。アーカイブ、`.deb`、`.rpm` では、InvenTag は lxml のファイルを変更せずに同梱しています。
+InvenTag は MIT ライセンスです。実行ファイルのアーカイブ、`.deb`、`.rpm` には、GNU Lesser General Public License（LGPL）バージョン 2.1 のライブラリである GNU libiconv が含まれています。Homebrew の formula は同じアーカイブをインストールするため、これも含まれます。libiconv のコードは lxml の拡張モジュールの中にあります。InvenTag は Word ファイルを書き出すために lxml を必要とします。lxml プロジェクトがそれらのモジュールをビルドし、libiconv をリンクしています。アーカイブ、`.deb`、`.rpm` では、InvenTag は lxml のファイルを変更せずに同梱しています。
 
 - pip、pipx、uv でのインストールでは、InvenTag のファイルに libiconv は含まれません。インストーラーが lxml 自身の wheel を Python Package Index からダウンロードします。
 - 通知ファイルは `THIRD-PARTY-LICENSES.txt` です。同梱している各コンポーネント、そのライセンス、ライセンス文を載せています。LGPL 2.1 の全文も含みます。リリースにはシステムごとに 1 つの通知ファイルがあり、名前は `inventag-%INVENTAG_VERSION%-<os>-<cpu>.THIRD-PARTY-LICENSES.txt` です。同じファイルがパッケージの中にもあります。

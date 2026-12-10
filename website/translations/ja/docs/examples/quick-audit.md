@@ -6,7 +6,7 @@ sidebar_position: 2
 
 # 例：1 つのアカウントの簡単な監査
 
-**目的：** 1 つのアカウントの読みやすいインベントリを、数分で Excel と Word にまとめる。
+**目的：** 1 つのアカウントの読みやすいインベントリを、数分で Excel と Word にまとめます。
 
 **必要なもの：** そのアカウントの認証情報。たとえば `aws sso login --profile prod-readonly` と `export AWS_PROFILE=prod-readonly`。
 
