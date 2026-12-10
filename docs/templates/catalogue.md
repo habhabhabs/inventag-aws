@@ -150,7 +150,7 @@ A table from the document:
 
 <!-- BEGIN EXAMPLE OUTPUT: standard-downloads -->
 
-[Download the sample workbook](pathname:///inventag-aws/downloads/standard-bom-sample.xlsx) (14 KB, sample data) and [the sample Word report](pathname:///inventag-aws/downloads/standard-bom-sample.docx) (37 KB, sample data)
+[Download the sample workbook](pathname:///downloads/standard-bom-sample.xlsx) (14 KB, sample data) and [the sample Word report](pathname:///downloads/standard-bom-sample.docx) (37 KB, sample data)
 
 <!-- END EXAMPLE OUTPUT: standard-downloads -->
 

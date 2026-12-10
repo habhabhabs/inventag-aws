@@ -23,14 +23,15 @@ if (!fs.existsSync(translations)) process.exit(0);
 // The docs version label is built in docusaurus.config.ts as "<version> (Current)".
 // Translated locales get the same label with the word "Current" translated, written
 // into the docs-plugin JSON as `version.label`, so the number never goes stale.
-const currentWord = {'zh-Hans': '当前', 'zh-Hant': '目前', es: 'actual', fr: 'actuelle'};
+const currentWord = {'zh-Hans': '当前', 'zh-Hant': '目前', es: 'actual', fr: 'actuelle', ja: '最新'};
 const versionFile = path.resolve(root, '../version.json');
 const currentVersion = fs.existsSync(versionFile) ? `v${JSON.parse(fs.readFileSync(versionFile, 'utf8')).version}` : null;
 function writeVersionLabel(locale) {
   const file = path.join(root, 'i18n', locale, 'docusaurus-plugin-content-docs', 'current.json');
   if (!currentVersion || !currentWord[locale] || !fs.existsSync(file)) return;
   const data = JSON.parse(fs.readFileSync(file, 'utf8'));
-  const label = locale.startsWith('zh') ? `${currentVersion}（${currentWord[locale]}）` : `${currentVersion} (${currentWord[locale]})`;
+  // Chinese and Japanese use full-width brackets.
+  const label = /^(zh|ja)/.test(locale) ? `${currentVersion}（${currentWord[locale]}）` : `${currentVersion} (${currentWord[locale]})`;
   data['version.label'] = {message: label, description: 'The label for version current'};
   fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
 }

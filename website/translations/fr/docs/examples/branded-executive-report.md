@@ -82,7 +82,7 @@ Un tableau du document :
 
 ![Première page du rapport Word en paysage à votre image : un logo carré violet, le titre Cloud Estate Summary, Quarterly review, Prepared for Acme Ltd et la liste de synthèse (données d’exemple)](../assets/examples/img/board-report-word-page1.png)
 
-[Télécharger l’exemple de rapport Word](pathname:///inventag-aws/downloads/board-report-sample.docx) (38 Ko, données d’exemple)
+[Télécharger l’exemple de rapport Word](pathname:///downloads/board-report-sample.docx) (38 Ko, données d’exemple)
 
 Si le logo est introuvable, ou s’il n’est pas dans un format d’image pris en charge par Word, l’exécution
 s’arrête avant l’analyse :

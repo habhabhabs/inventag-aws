@@ -1,0 +1,791 @@
+{
+  "home.pageTitle": {
+    "message": "AWS インベントリ、タグチェック、BOM レポート"
+  },
+  "home.pageDescription": {
+    "message": "InvenTag はオープンソースの Python CLI です。AWS アカウント内のリソースを一覧にし、それぞれのタグ付けの状況を示して、Excel または Word の部品表（BOM）を作成します。"
+  },
+  "home.kicker": {
+    "message": "AWS 向けオープンソース CLI"
+  },
+  "home.releaseNotes": {
+    "message": "リリースノート"
+  },
+  "home.heroTitle": {
+    "message": "AWS アカウントで動いているものを把握。{emphasis}"
+  },
+  "home.heroTitleEm": {
+    "message": "あとはレポートを渡すだけ。"
+  },
+  "home.heroLead": {
+    "message": "InvenTag は 1 つまたは複数の AWS アカウントをスキャンします。見つかったリソースと、それぞれに付いているタグを一覧にします。そのうえで、誰でも読める Excel または Word のレポート（部品表）を作成します。"
+  },
+  "home.runQuickStart": {
+    "message": "クイックスタートを試す"
+  },
+  "home.howItWorks": {
+    "message": "仕組み"
+  },
+  "home.heroNote": {
+    "message": "組み込みのガードが通すのは、{list}、{describe}、{get} などの読み取り呼び出しと、指定した場合に限り自分の S3 バケットへのレポートのアップロードだけです。あわせて読み取り専用の IAM ロールで実行してください。{link}。"
+  },
+  "home.heroNoteLink": {
+    "message": "必要な権限を確認する"
+  },
+  "home.quickStartTitle": {
+    "message": "クイックスタート"
+  },
+  "home.snippetFootnote": {
+    "message": "pip で PyPI から {pkg} をインストールします。現在の AWS 認証情報を使い、{file} を作成します。Cost Explorer のリクエストは AWS から課金されます。"
+  },
+  "home.sheetCaption": {
+    "message": "Summary シートのサンプル"
+  },
+  "home.sheetTabs": {
+    "message": "ブック内のワークシート"
+  },
+  "home.sampleData": {
+    "message": "サンプルデータ"
+  },
+  "home.sheetNote": {
+    "message": "{flag} で作成される Summary シートのレイアウトです。続いて、サービスごとに 1 リソース 1 行のシートが作られます。"
+  },
+  "home.cap.eyebrow": {
+    "message": "01 · できること"
+  },
+  "home.cap.title": {
+    "message": "コマンド 1 つで、人が読めるレポートを。"
+  },
+  "home.cap.lead": {
+    "message": "以下はすべて現在の CLI に含まれており、モックした AWS に対するオフラインテストがあります。一部だけ実装された機能や検証されていない機能は、ドキュメントにそのことを明記しています。"
+  },
+  "home.c1.title": {
+    "message": "Excel と Word のレポート"
+  },
+  "home.c1.link": {
+    "message": "レポートのオプションをすべて見る"
+  },
+  "home.c1.body": {
+    "message": "まず概要シート、続いてサービスごとに 1 シート。文書を好む人のために Word 版も追加できます。ファイルは {dir} に保存されます。"
+  },
+  "home.c2.title": {
+    "message": "読み取り専用の検出"
+  },
+  "home.c2.link": {
+    "message": "権限と安全性"
+  },
+  "home.c2.caption": {
+    "message": "{dir} にある boto3 呼び出しの一部です。"
+  },
+  "home.c2.body": {
+    "message": "Resource Groups Tagging API、各サービス固有の list・describe 呼び出し、Cost Explorer を使ってリソースを見つけます。何かを変更しうる AWS 呼び出しはガードがすべてブロックし、シークレットを含みやすい値はマスクされます。{flag} を付けると、すべての呼び出しの記録を保存できます。"
+  },
+  "home.c3.title": {
+    "message": "1 アカウントでも複数でも"
+  },
+  "home.c3.link": {
+    "message": "組織内のすべてのアカウントを棚卸しする"
+  },
+  "home.c3.body": {
+    "message": "AWS プロファイル、アクセスキー、引き受けるロールのいずれかを使えます。アカウントは並列にスキャンされ、既定では同時に 4 つです。"
+  },
+  "home.c4.title": {
+    "message": "自分たちのタグを、自分たちの列に"
+  },
+  "home.c4.link": {
+    "message": "タグを列に対応付ける"
+  },
+  "home.c4.body": {
+    "message": "チームで決めたタグを、既定のレポートの名前付きの列にできます。独自のサービス説明も追加できます。"
+  },
+  "home.c5.title": {
+    "message": "前回からの変更点"
+  },
+  "home.c5.link": {
+    "message": "スナップショットの仕組み"
+  },
+  "home.c5.body": {
+    "message": "実行のたびにスナップショットが保存されます。次の実行で、追加・削除・変更されたものがわかります。"
+  },
+  "home.c6.title": {
+    "message": "再利用できるテンプレート"
+  },
+  "home.c6.link": {
+    "message": "テンプレートを見る"
+  },
+  "home.c6.list": {
+    "message": "組み込みテンプレート"
+  },
+  "home.c6.layouts": {
+    "message": "レポートレイアウト"
+  },
+  "home.c6.policies": {
+    "message": "タグポリシー"
+  },
+  "home.c6.settings": {
+    "message": "実行設定"
+  },
+  "home.c6.body": {
+    "message": "レポートレイアウト、タグポリシー、実行設定の 8 つの組み込みテンプレートから始められます。{cmd} で一覧を表示し、1 つをプロジェクトにコピーして、必要な部分だけを変更してください。"
+  },
+  "home.c7.title": {
+    "message": "ネットワークとセキュリティのシート"
+  },
+  "home.c7.link": {
+    "message": "ネットワーク分析"
+  },
+  "home.c7.body": {
+    "message": "VPC とサブネットのシート、および {flag} によるセキュリティグループのシートを追加できます。"
+  },
+  "home.c8.title": {
+    "message": "タグポリシーのチェック"
+  },
+  "home.c8.link": {
+    "message": "タグコンプライアンス"
+  },
+  "home.c8.body": {
+    "message": "タグポリシーのテンプレートで、必須タグと許可された値をチェックします。結果はシート、Word のセクション、JSON ファイルに出力されます。"
+  },
+  "home.s1.title": {
+    "message": "認証情報"
+  },
+  "home.s1.body": {
+    "message": "既定の AWS 認証情報、名前付きプロファイル、アカウントファイル内のキー、または引き受けたロール。"
+  },
+  "home.s2.title": {
+    "message": "検出"
+  },
+  "home.s2.body": {
+    "message": "アカウントとリージョンごとに、Tagging API、サービスごとの読み取り呼び出し、Cost Explorer を使います。"
+  },
+  "home.s3.title": {
+    "message": "情報の付加"
+  },
+  "home.s3.body": {
+    "message": "タグの列と説明、オプションのネットワーク分析とセキュリティ分析。"
+  },
+  "home.s4.title": {
+    "message": "出力"
+  },
+  "home.s4.body": {
+    "message": "bom_output/ に Excel と Word のファイル、さらに次の実行で比較に使うスナップショット。"
+  },
+  "home.how.eyebrow": {
+    "message": "02 · 実行の流れ"
+  },
+  "home.how.title": {
+    "message": "左から右へ、4 つのステップ。"
+  },
+  "home.honest.eyebrow": {
+    "message": "03 · 頼る前に"
+  },
+  "home.honest.title": {
+    "message": "限界もはっきり書きます。"
+  },
+  "home.honest.1": {
+    "message": "まだ実装されていないオプションもあります。それを使うと、無視されるのではなく、「not implemented yet」というはっきりしたメッセージで実行が止まります。現在動作するものは {link} に一覧があります。"
+  },
+  "home.honest.1.link": {
+    "message": "機能の状況のページ"
+  },
+  "home.honest.2": {
+    "message": "既定では、検出時に Cost Explorer を呼び出し、AWS は Cost Explorer のリクエストごとに課金します。多数のアカウントをスキャンする前に {link} を読んでください。"
+  },
+  "home.honest.2.link": {
+    "message": "コストに関する注意"
+  },
+  "home.honest.3": {
+    "message": "InvenTag には 46 の AWS サービス向けの独自の検出コードがありますが、テストはモックした AWS に対してのみ行っており、実際のアカウントでは行っていません。"
+  },
+  "home.honest.4": {
+    "message": "InvenTag が集めるのは、リソースの一覧やタグ付けの状況といった証跡です。何らかのコンプライアンス基準を満たしていることを証明するものではありません。"
+  },
+  "home.closing.title": {
+    "message": "まずは 1 つのアカウントから。10 分ほどで終わります。"
+  },
+  "home.sourceOnGitHub": {
+    "message": "GitHub のソース"
+  },
+  "home.disclaimer": {
+    "message": "InvenTag は独立したオープンソースプロジェクトです。Amazon Web Services との提携、承認、後援の関係はありません。"
+  },
+  "consent.region": {
+    "message": "Cookie の設定"
+  },
+  "consent.close": {
+    "message": "閉じて、必須の Cookie だけを使う"
+  },
+  "consent.title": {
+    "message": "Cookie についてのちょっとした告白"
+  },
+  "consent.body": {
+    "message": "オンになっているのは必須の Cookie だけで、選択内容を覚えておくためのものです。もう 1 つ許可していただけますか？どのページが役に立っているかを知るのに役立ちます。"
+  },
+  "consent.link": {
+    "message": "保存される内容とその理由"
+  },
+  "consent.allow": {
+    "message": "アナリティクスを許可"
+  },
+  "consent.essentials": {
+    "message": "必須のものだけ"
+  },
+  "related.title": {
+    "message": "次に読む"
+  },
+  "menu.sectionOverview": {
+    "message": "{label} の概要"
+  },
+  "menu.getStarted": {
+    "message": "はじめに"
+  },
+  "menu.overview": {
+    "message": "概要"
+  },
+  "menu.documentation": {
+    "message": "ドキュメント"
+  },
+  "code.commandsCopied": {
+    "message": "コマンドをコピーしました"
+  },
+  "code.copyAll": {
+    "message": "{count} 個のコマンドをすべてコピー"
+  },
+  "code.copied": {
+    "message": "コピーしました"
+  },
+  "code.copy": {
+    "message": "コピー"
+  },
+  "code.scrollHint": {
+    "message": "コード。横にスクロールするとすべて表示されます。"
+  },
+  "code.copiedClipboard": {
+    "message": "クリップボードにコピーしました"
+  },
+  "code.copyFailedCommands": {
+    "message": "コピーできませんでした。コマンドを選択してください。"
+  },
+  "search.suggest.quickstart": {
+    "message": "クイックスタート"
+  },
+  "search.suggest.install": {
+    "message": "InvenTag をインストールする"
+  },
+  "search.suggest.cli": {
+    "message": "コマンドラインリファレンス"
+  },
+  "search.suggest.troubleshooting": {
+    "message": "よくある問題を解決する"
+  },
+  "theme.SearchBar.label": {
+    "message": "検索",
+    "description": "The ARIA label and placeholder for search button"
+  },
+  "search.results": {
+    "message": "結果"
+  },
+  "search.noResults": {
+    "message": "「{query}」に一致する結果はありません。語を減らすか、別の語でお試しください。"
+  },
+  "search.suggested": {
+    "message": "おすすめ"
+  },
+  "search.toMove": {
+    "message": "移動"
+  },
+  "search.toOpen": {
+    "message": "開く"
+  },
+  "search.seeAll": {
+    "message": "すべての結果を見る"
+  },
+  "code.showLess": {
+    "message": "折りたたむ"
+  },
+  "code.showAll": {
+    "message": "全 {count} 行を表示"
+  },
+  "menu.hide": {
+    "message": "メニューを隠す"
+  },
+  "menu.title": {
+    "message": "メニュー"
+  },
+  "menu.sidebar": {
+    "message": "ドキュメントのサイドバー"
+  },
+  "code.copyAria": {
+    "message": "コードをクリップボードにコピー"
+  },
+  "code.copyFailed": {
+    "message": "コピーできませんでした。テキストを選択してください。"
+  },
+  "breadcrumb.home": {
+    "message": "InvenTag ドキュメント"
+  },
+  "menu.show": {
+    "message": "メニューを表示"
+  },
+  "theme.ErrorPageContent.title": {
+    "message": "エラーが発生しました",
+    "description": "The title of the fallback page when the page crashed"
+  },
+  "theme.BackToTopButton.buttonAriaLabel": {
+    "message": "先頭へ戻る",
+    "description": "The ARIA label for the back to top button"
+  },
+  "theme.blog.archive.title": {
+    "message": "アーカイブ",
+    "description": "The page & hero title of the blog archive page"
+  },
+  "theme.blog.archive.description": {
+    "message": "アーカイブ",
+    "description": "The page & hero description of the blog archive page"
+  },
+  "theme.blog.paginator.navAriaLabel": {
+    "message": "ブログ記事一覧のナビゲーション",
+    "description": "The ARIA label for the blog pagination"
+  },
+  "theme.blog.paginator.newerEntries": {
+    "message": "新しい記事",
+    "description": "The label used to navigate to the newer blog posts page (previous page)"
+  },
+  "theme.blog.paginator.olderEntries": {
+    "message": "過去の記事",
+    "description": "The label used to navigate to the older blog posts page (next page)"
+  },
+  "theme.blog.post.paginator.navAriaLabel": {
+    "message": "ブログ記事のナビゲーション",
+    "description": "The ARIA label for the blog posts pagination"
+  },
+  "theme.blog.post.paginator.newerPost": {
+    "message": "新しい記事",
+    "description": "The blog post button label to navigate to the newer/previous post"
+  },
+  "theme.blog.post.paginator.olderPost": {
+    "message": "過去の記事",
+    "description": "The blog post button label to navigate to the older/next post"
+  },
+  "theme.tags.tagsPageLink": {
+    "message": "すべてのタグを見る",
+    "description": "The label of the link targeting the tag list page"
+  },
+  "theme.colorToggle.ariaLabel.mode.system": {
+    "message": "システムモード",
+    "description": "The name for the system color mode"
+  },
+  "theme.colorToggle.ariaLabel.mode.light": {
+    "message": "ライトモード",
+    "description": "The name for the light color mode"
+  },
+  "theme.colorToggle.ariaLabel.mode.dark": {
+    "message": "ダークモード",
+    "description": "The name for the dark color mode"
+  },
+  "theme.colorToggle.ariaLabel": {
+    "message": "配色モードを切り替える（現在：{mode}）",
+    "description": "The ARIA label for the color mode toggle"
+  },
+  "theme.docs.breadcrumbs.navAriaLabel": {
+    "message": "パンくずリストのナビゲーション",
+    "description": "The ARIA label for the breadcrumbs"
+  },
+  "theme.docs.paginator.navAriaLabel": {
+    "message": "ドキュメントページ",
+    "description": "The ARIA label for the docs pagination"
+  },
+  "theme.docs.paginator.previous": {
+    "message": "前へ",
+    "description": "The label used to navigate to the previous doc"
+  },
+  "theme.docs.paginator.next": {
+    "message": "次へ",
+    "description": "The label used to navigate to the next doc"
+  },
+  "theme.docs.tagDocListPageTitle.nDocsTagged": {
+    "message": "{count}記事",
+    "description": "Pluralized label for \"{count} docs tagged\". Use as much plural forms (separated by \"|\") as your language support (see https://www.unicode.org/cldr/cldr-aux/charts/34/supplemental/language_plural_rules.html)"
+  },
+  "theme.docs.tagDocListPageTitle": {
+    "message": "「{tagName}」タグのついた{nDocsTagged}",
+    "description": "The title of the page for a docs tag"
+  },
+  "theme.docs.versionBadge.label": {
+    "message": "バージョン: {versionLabel}"
+  },
+  "theme.docs.versions.unreleasedVersionLabel": {
+    "message": "これは {siteTitle} のリリース前のバージョン {versionLabel} のドキュメントです。",
+    "description": "The label used to tell the user that he's browsing an unreleased doc version"
+  },
+  "theme.docs.versions.unmaintainedVersionLabel": {
+    "message": "これは {siteTitle} のバージョン {versionLabel} のドキュメントで、現在はメンテナンスされていません。",
+    "description": "The label used to tell the user that he's browsing an unmaintained doc version"
+  },
+  "theme.docs.versions.latestVersionSuggestionLabel": {
+    "message": "最新のドキュメントは {latestVersionLink}（{versionLabel}）をご覧ください。",
+    "description": "The label used to tell the user to check the latest version"
+  },
+  "theme.docs.versions.latestVersionLinkLabel": {
+    "message": "最新バージョン",
+    "description": "The label used for the latest version suggestion link label"
+  },
+  "theme.common.editThisPage": {
+    "message": "このページを編集",
+    "description": "The link label to edit the current page"
+  },
+  "theme.common.headingLinkTitle": {
+    "message": "{heading} への直接リンク",
+    "description": "Title for link to heading"
+  },
+  "theme.lastUpdated.atDate": {
+    "message": "{date}に",
+    "description": "The words used to describe on which date a page has been last updated"
+  },
+  "theme.lastUpdated.byUser": {
+    "message": "{user}が",
+    "description": "The words used to describe by who the page has been last updated"
+  },
+  "theme.lastUpdated.lastUpdatedAtBy": {
+    "message": "{atDate}{byUser}最終更新",
+    "description": "The sentence used to display when a page has been last updated, and by who"
+  },
+  "theme.navbar.mobileVersionsDropdown.label": {
+    "message": "他のバージョン",
+    "description": "The label for the navbar versions dropdown on mobile view"
+  },
+  "theme.NotFound.title": {
+    "message": "ページが見つかりません",
+    "description": "The title of the 404 page"
+  },
+  "theme.tags.tagsListLabel": {
+    "message": "タグ:",
+    "description": "The label alongside a tag list"
+  },
+  "theme.admonition.caution": {
+    "message": "注意",
+    "description": "The default label used for the Caution admonition (:::caution)"
+  },
+  "theme.admonition.danger": {
+    "message": "危険",
+    "description": "The default label used for the Danger admonition (:::danger)"
+  },
+  "theme.admonition.info": {
+    "message": "備考",
+    "description": "The default label used for the Info admonition (:::info)"
+  },
+  "theme.admonition.note": {
+    "message": "注記",
+    "description": "The default label used for the Note admonition (:::note)"
+  },
+  "theme.admonition.tip": {
+    "message": "ヒント",
+    "description": "The default label used for the Tip admonition (:::tip)"
+  },
+  "theme.admonition.warning": {
+    "message": "警告",
+    "description": "The default label used for the Warning admonition (:::warning)"
+  },
+  "theme.AnnouncementBar.closeButtonAriaLabel": {
+    "message": "閉じる",
+    "description": "The ARIA label for close button of announcement bar"
+  },
+  "theme.blog.sidebar.navAriaLabel": {
+    "message": "最近のブログ記事のナビゲーション",
+    "description": "The ARIA label for recent posts in the blog sidebar"
+  },
+  "theme.DocSidebarItem.expandCategoryAriaLabel": {
+    "message": "'{label}'の目次を開く",
+    "description": "The ARIA label to expand the sidebar category"
+  },
+  "theme.DocSidebarItem.collapseCategoryAriaLabel": {
+    "message": "'{label}'の目次を隠す",
+    "description": "The ARIA label to collapse the sidebar category"
+  },
+  "theme.IconExternalLink.ariaLabel": {
+    "message": "（新しいタブで開きます）",
+    "description": "The ARIA label for the external link icon"
+  },
+  "theme.NavBar.navAriaLabel": {
+    "message": "ナビゲーション",
+    "description": "The ARIA label for the main navigation"
+  },
+  "theme.navbar.mobileLanguageDropdown.label": {
+    "message": "他の言語",
+    "description": "The label for the mobile language switcher dropdown"
+  },
+  "theme.NotFound.p1": {
+    "message": "お探しのページは見つかりませんでした。",
+    "description": "The first paragraph of the 404 page"
+  },
+  "theme.NotFound.p2": {
+    "message": "このページにリンクしているサイトの所有者に、リンクが切れていることをお知らせください。",
+    "description": "The 2nd paragraph of the 404 page"
+  },
+  "theme.TOCCollapsible.toggleButtonLabel": {
+    "message": "このページの見出し",
+    "description": "The label used by the button on the collapsible TOC component"
+  },
+  "theme.blog.post.readMore": {
+    "message": "もっと見る",
+    "description": "The label used in blog post item excerpts to link to full blog posts"
+  },
+  "theme.blog.post.readMoreLabel": {
+    "message": "{title}についてもっと見る",
+    "description": "The ARIA label for the link to full blog posts from excerpts"
+  },
+  "theme.blog.post.readingTime.plurals": {
+    "message": "約{readingTime}分",
+    "description": "Pluralized label for \"{readingTime} min read\". Use as much plural forms (separated by \"|\") as your language support (see https://www.unicode.org/cldr/cldr-aux/charts/34/supplemental/language_plural_rules.html)"
+  },
+  "theme.CodeBlock.copy": {
+    "message": "コピー",
+    "description": "The copy button label on code blocks"
+  },
+  "theme.CodeBlock.copied": {
+    "message": "コピーしました",
+    "description": "The copied button label on code blocks"
+  },
+  "theme.CodeBlock.copyButtonAriaLabel": {
+    "message": "クリップボードにコードをコピー",
+    "description": "The ARIA label for copy code blocks button"
+  },
+  "theme.CodeBlock.wordWrapToggle": {
+    "message": "折り返し",
+    "description": "The title attribute for toggle word wrapping button of code block lines"
+  },
+  "theme.docs.breadcrumbs.home": {
+    "message": "ホームページ",
+    "description": "The ARIA label for the home page in the breadcrumbs"
+  },
+  "theme.docs.sidebar.collapseButtonTitle": {
+    "message": "サイドバーを隠す",
+    "description": "The title attribute for collapse button of doc sidebar"
+  },
+  "theme.docs.sidebar.collapseButtonAriaLabel": {
+    "message": "サイドバーを隠す",
+    "description": "The title attribute for collapse button of doc sidebar"
+  },
+  "theme.docs.sidebar.navAriaLabel": {
+    "message": "ドキュメントのサイドバー",
+    "description": "The ARIA label for the sidebar navigation"
+  },
+  "theme.docs.sidebar.closeSidebarButtonAriaLabel": {
+    "message": "ナビゲーションバーを閉じる",
+    "description": "The ARIA label for close button of mobile sidebar"
+  },
+  "theme.navbar.mobileSidebarSecondaryMenu.backButtonLabel": {
+    "message": "← メインメニューに戻る",
+    "description": "The label of the back button to return to main menu, inside the mobile navbar sidebar secondary menu (notably used to display the docs sidebar)"
+  },
+  "theme.docs.sidebar.toggleSidebarButtonAriaLabel": {
+    "message": "ナビゲーションバーを開く",
+    "description": "The ARIA label for hamburger menu button of mobile navigation"
+  },
+  "theme.navbar.mobileDropdown.collapseButton.expandAriaLabel": {
+    "message": "ドロップダウンを展開",
+    "description": "The ARIA label of the button to expand the mobile dropdown navbar item"
+  },
+  "theme.navbar.mobileDropdown.collapseButton.collapseAriaLabel": {
+    "message": "ドロップダウンを折りたたむ",
+    "description": "The ARIA label of the button to collapse the mobile dropdown navbar item"
+  },
+  "theme.docs.sidebar.expandButtonTitle": {
+    "message": "サイドバーを開く",
+    "description": "The ARIA label and title attribute for expand button of doc sidebar"
+  },
+  "theme.docs.sidebar.expandButtonAriaLabel": {
+    "message": "サイドバーを開く",
+    "description": "The ARIA label and title attribute for expand button of doc sidebar"
+  },
+  "theme.SearchBar.noResultsText": {
+    "message": "結果が見つかりません。"
+  },
+  "theme.SearchBar.seeAllOutsideContext": {
+    "message": "「{context}」以外のすべての結果を見る"
+  },
+  "theme.SearchBar.searchInContext": {
+    "message": "「{context}」のすべての結果を見る"
+  },
+  "theme.SearchBar.seeAll": {
+    "message": "すべての結果を見る"
+  },
+  "theme.SearchPage.existingResultsTitle": {
+    "message": "検索：{query}",
+    "description": "The search page title for non-empty query"
+  },
+  "theme.SearchPage.emptyResultsTitle": {
+    "message": "検索したい語句を入力してください。",
+    "description": "The search page title for empty query"
+  },
+  "theme.SearchPage.searchContext.everywhere": {
+    "message": "すべての場所"
+  },
+  "theme.SearchPage.documentsFound.plurals": {
+    "message": "検索数：{count}件",
+    "description": "Pluralized label for \"{count} documents found\". Use as much plural forms (separated by \"|\") as your language support (see https://www.unicode.org/cldr/cldr-aux/charts/34/supplemental/language_plural_rules.html)"
+  },
+  "theme.SearchPage.noResultsText": {
+    "message": "結果が見つかりません。",
+    "description": "The paragraph for empty search result"
+  },
+  "theme.blog.post.plurals": {
+    "message": "{count}件",
+    "description": "Pluralized label for \"{count} posts\". Use as much plural forms (separated by \"|\") as your language support (see https://www.unicode.org/cldr/cldr-aux/charts/34/supplemental/language_plural_rules.html)"
+  },
+  "theme.blog.tagTitle": {
+    "message": "「{tagName}」タグの記事が{nPosts}件あります",
+    "description": "The title of the page for a blog tag"
+  },
+  "theme.blog.author.pageTitle": {
+    "message": "{authorName} - {nPosts}",
+    "description": "The title of the page for a blog author"
+  },
+  "theme.blog.authorsList.pageTitle": {
+    "message": "著者一覧",
+    "description": "The title of the authors page"
+  },
+  "theme.blog.authorsList.viewAll": {
+    "message": "すべての著者を見る",
+    "description": "The label of the link targeting the blog authors page"
+  },
+  "theme.blog.author.noPosts": {
+    "message": "この著者による投稿はまだありません。",
+    "description": "The text for authors with 0 blog post"
+  },
+  "theme.contentVisibility.unlistedBanner.title": {
+    "message": "非公開のページ",
+    "description": "The unlisted content banner title"
+  },
+  "theme.contentVisibility.unlistedBanner.message": {
+    "message": "このページは非公開です。 検索対象外となり、このページのリンクに直接アクセスできるユーザーのみに公開されます。",
+    "description": "The unlisted content banner message"
+  },
+  "theme.contentVisibility.draftBanner.title": {
+    "message": "下書きのページ",
+    "description": "The draft content banner title"
+  },
+  "theme.contentVisibility.draftBanner.message": {
+    "message": "このページは下書きです。開発環境でのみ表示され、本番環境のビルドには含まれません。",
+    "description": "The draft content banner message"
+  },
+  "theme.docs.DocCard.categoryDescription.plurals": {
+    "message": "{count}項目",
+    "description": "The default description for a category card in the generated index about how many items this category includes"
+  },
+  "theme.ErrorPageContent.tryAgain": {
+    "message": "もう一度試してください",
+    "description": "The label of the button to try again rendering when the React error boundary captures an error"
+  },
+  "theme.common.skipToMainContent": {
+    "message": "メインコンテンツまでスキップ",
+    "description": "The skip to content label used for accessibility, allowing to rapidly navigate to main content with keyboard tab/enter navigation"
+  },
+  "theme.tags.tagsPageTitle": {
+    "message": "タグ",
+    "description": "The title of the tag list page"
+  },
+  "listen.start": {
+    "message": "このページを聞く"
+  },
+  "listen.pause": {
+    "message": "一時停止"
+  },
+  "listen.resume": {
+    "message": "再開"
+  },
+  "listen.stop": {
+    "message": "停止"
+  },
+  "listen.group": {
+    "message": "このページを読み上げる"
+  },
+  "listen.speed": {
+    "message": "速度 {rate}×"
+  },
+  "listen.speedAria": {
+    "message": "読み上げ速度を変更"
+  },
+  "footer.cookiePreferences": {
+    "message": "Cookie の設定",
+    "description": "Footer button that reopens the cookie banner (read by docusaurus.config.ts)"
+  },
+  "listen.short": {
+    "message": "聞く"
+  },
+  "home.heroFlow": {
+    "message": "作成されるレポート"
+  },
+  "home.docCaption": {
+    "message": "Word 文書の構成のサンプル"
+  },
+  "home.docNote": {
+    "message": "{flag} で作成される Word 文書の構成です。各サービスのセクションには、既定で最大 50 件のリソースが載ります。"
+  },
+  "consent.body.off": {
+    "message": "アナリティクスはオフです。必須の Cookie だけがオンになっています。"
+  },
+  "consent.body.on": {
+    "message": "アナリティクスはオンです。ここでオフにできます。"
+  },
+  "consent.saved.off": {
+    "message": "保存しました。アナリティクスはオフです。"
+  },
+  "consent.saved.on": {
+    "message": "保存しました。アナリティクスはオンです。"
+  },
+  "search.loading": {
+    "message": "検索インデックスを読み込んでいます…"
+  },
+  "search.searching": {
+    "message": "検索しています…"
+  },
+  "search.failed": {
+    "message": "検索を読み込めませんでした。接続を確認してから、もう一度お試しください。"
+  },
+  "search.retry": {
+    "message": "再試行"
+  },
+  "search.count": {
+    "message": "{count} 件の結果"
+  },
+  "search.count.one": {
+    "message": "1 件の結果"
+  },
+  "search.close": {
+    "message": "閉じる"
+  },
+  "table.scrollHint": {
+    "message": "表。横にスクロールするとすべての列が表示されます。"
+  },
+  "menu.backToSections": {
+    "message": "{section}：すべてのセクションに戻る"
+  },
+  "menu.language": {
+    "message": "言語：{language}。言語を変更"
+  },
+  "listen.starting": {
+    "message": "開始しています…"
+  },
+  "listen.status.started": {
+    "message": "読み上げを開始しました。"
+  },
+  "listen.status.paused": {
+    "message": "一時停止しました。"
+  },
+  "listen.status.finished": {
+    "message": "読み上げが終わりました。"
+  },
+  "listen.noVoice": {
+    "message": "このデバイスには、この言語の音声がありません。"
+  },
+  "listen.failed": {
+    "message": "このデバイスでは読み上げを開始できませんでした。"
+  },
+  "listen.speedLabel": {
+    "message": "読み上げ速度 {rate}×。押すと変更します。"
+  },
+  "code.notCopied": {
+    "message": "コピーされませんでした"
+  }
+}

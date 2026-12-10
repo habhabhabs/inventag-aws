@@ -19,7 +19,7 @@ from inventag.cli import safety
 from inventag.security.redaction import redact
 
 ROOT = Path(__file__).resolve().parents[2]
-LANGS = (None, "es", "fr", "zh-Hans", "zh-Hant")
+LANGS = (None, "es", "fr", "zh-Hans", "zh-Hant", "ja")
 
 SEC_GAP = {
     None: "Two exceptions are known: with `--debug` or `-vv`, a secret that AWS returns inside a mapping under a masked field name, or as an XML list (`<member>` items), can appear in the log file.",
@@ -27,6 +27,7 @@ SEC_GAP = {
     "fr": "Deux exceptions sont connues : avec `--debug` ou `-vv`, un secret qu’AWS renvoie dans un dictionnaire sous le nom d’un champ masqué, ou sous forme de liste XML (éléments `<member>`), peut apparaître dans le fichier journal.",
     "zh-Hans": "已知有两个例外：使用 `--debug` 或 `-vv` 时，AWS 在会被遮盖的字段名下以映射形式返回的机密，或以 XML 列表（`<member>` 项）形式返回的机密，可能出现在日志文件中。",
     "zh-Hant": "已知有兩個例外：使用 `--debug` 或 `-vv` 時，AWS 在會被遮蓋的欄位名下以對應形式返回的機密，或以 XML 列表（`<member>` 項）形式返回的機密，可能出現在日誌檔案中。",
+    "ja": "既知の例外が 2 つあります：`--debug` または `-vv` を使うと、マスクされるフィールド名の下でマッピングとして、または XML の一覧（`<member>` 項目）として AWS が返したシークレットが、ログファイルに現れることがあります。",
 }
 STATUS_GAP = {
     None: "With `--debug` or `-vv`, a secret that AWS returns inside a mapping under a masked field name, or as an XML list (`<member>` items), can appear in the log file.",
@@ -34,6 +35,7 @@ STATUS_GAP = {
     "fr": "Avec `--debug` ou `-vv`, un secret qu’AWS renvoie dans un dictionnaire sous le nom d’un champ masqué, ou sous forme de liste XML (éléments `<member>`), peut apparaître dans le fichier journal.",
     "zh-Hans": "使用 `--debug` 或 `-vv` 时，AWS 在会被遮盖的字段名下以映射形式返回的机密，或以 XML 列表（`<member>` 项）形式返回的机密，可能出现在日志文件中。",
     "zh-Hant": "使用 `--debug` 或 `-vv` 時，AWS 在會被遮蓋的欄位名下以對應形式返回的機密，或以 XML 列表（`<member>` 項）形式返回的機密，可能出現在日誌檔案中。",
+    "ja": "`--debug` または `-vv` を使うと、マスクされるフィールド名の下でマッピングとして、または XML の一覧（`<member>` 項目）として AWS が返したシークレットが、ログファイルに現れることがあります。",
 }
 STATUS_URL = {
     None: "A few AWS answers hold a URL in a field named only `Url`; InvenTag does not call those operations and does not mask that field name.",
@@ -41,6 +43,7 @@ STATUS_URL = {
     "fr": "Quelques réponses d’AWS contiennent une URL dans un champ nommé seulement `Url` ; InvenTag n’appelle pas ces opérations et ne masque pas ce nom de champ.",
     "zh-Hans": "少数 AWS 响应会在仅名为 `Url` 的字段中包含 URL；InvenTag 不调用这些操作，也不遮盖该字段名。",
     "zh-Hant": "少數 AWS 回應會在僅名為 `Url` 的欄位中包含 URL；InvenTag 不呼叫這些操作，也不遮蓋該欄位名。",
+    "ja": "AWS の応答の一部には、`Url` という名前だけのフィールドに URL を含むものがあります。InvenTag はそれらの操作を呼び出さず、そのフィールド名もマスクしません。",
 }
 SEC_CLASS = {
     None: "It also blocks, by name, operations that issue a token, credentials, a signed URL or a session, and operations that return customer content, such as `quicksight:GetSessionEmbedUrl`, `gameliftstreams:GetStreamUrl`, `polly:GetVoice` and `opensearchmemory:GetMemory`.",
@@ -48,6 +51,7 @@ SEC_CLASS = {
     "fr": "Elle bloque aussi, par leur nom, les opérations qui émettent un jeton, des identifiants, une URL signée ou une session, et les opérations qui renvoient du contenu des clients, comme `quicksight:GetSessionEmbedUrl`, `gameliftstreams:GetStreamUrl`, `polly:GetVoice` et `opensearchmemory:GetMemory`.",
     "zh-Hans": "它还按名称阻止签发令牌、凭证、签名 URL 或会话的操作，以及返回客户内容的操作，例如 `quicksight:GetSessionEmbedUrl`、`gameliftstreams:GetStreamUrl`、`polly:GetVoice` 和 `opensearchmemory:GetMemory`。",
     "zh-Hant": "它還按名稱阻止簽發權杖、憑證、簽名 URL 或會話的操作，以及返回客戶內容的操作，例如 `quicksight:GetSessionEmbedUrl`、`gameliftstreams:GetStreamUrl`、`polly:GetVoice` 和 `opensearchmemory:GetMemory`。",
+    "ja": "また、トークン、認証情報、署名付き URL、セッションを発行するオペレーションと、`quicksight:GetSessionEmbedUrl`、`gameliftstreams:GetStreamUrl`、`polly:GetVoice`、`opensearchmemory:GetMemory` のように顧客のコンテンツを返すオペレーションも、名前でブロックします。",
 }
 
 OLD_GAP = {
@@ -56,6 +60,7 @@ OLD_GAP = {
     "fr": "un secret qu’AWS renvoie sous forme de liste sous le nom",
     "zh-Hans": "AWS 以列表形式返回、且字段名会被遮盖的机密",
     "zh-Hant": "AWS 以列表形式返回、且欄位名會被遮蓋的機密",
+    "ja": "マスクされるフィールド名の下でリストとして AWS が返したシークレット",
 }
 EXAMPLE_CAVEAT = (
     "# -vv gives debug output: account IDs, ARNs, IP addresses, tag values and "

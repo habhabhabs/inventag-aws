@@ -51,6 +51,7 @@ const OG_LOCALES: Record<string, string> = {
   'zh-Hant': 'zh_TW',
   es: 'es_ES',
   fr: 'fr_FR',
+  ja: 'ja_JP',
 };
 
 // Fail the build on broken links in the homepage and the current docs.
@@ -107,13 +108,14 @@ const config: Config = {
 
   i18n: {
     defaultLocale: 'en',
-    locales: ['en', 'zh-Hans', 'zh-Hant', 'es', 'fr'],
+    locales: ['en', 'zh-Hans', 'zh-Hant', 'es', 'fr', 'ja'],
     localeConfigs: {
       en: {label: 'English', htmlLang: 'en'},
       'zh-Hans': {label: '简体中文', htmlLang: 'zh-Hans'},
       'zh-Hant': {label: '繁體中文', htmlLang: 'zh-Hant'},
       es: {label: 'Español', htmlLang: 'es'},
       fr: {label: 'Français', htmlLang: 'fr'},
+      ja: {label: '日本語', htmlLang: 'ja'},
     },
   },
 
@@ -243,7 +245,7 @@ const config: Config = {
         indexDocs: true,
         indexBlog: false,
         indexPages: false,
-        language: ['en', 'zh', 'es', 'fr'],
+        language: ['en', 'zh', 'es', 'fr', 'ja'],
         searchBarShortcut: true,
         searchBarShortcutHint: true,
         highlightSearchTermsOnTargetPage: true,

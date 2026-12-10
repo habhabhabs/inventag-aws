@@ -2,7 +2,7 @@
 /**
  * Link check for the built site (no dependencies).
  *
- *   cd website && npm run build && npm run check:links [-- DIR]
+ *   cd website && npm run build && npm run check:links [-- DIR] [--strict-locales[=ja,...]]
  *
  * Fails (exit 1) on:
  *   - internal links/images/icons in the homepage or the *current* docs that
@@ -14,6 +14,10 @@
  * Reports but does not fail on:
  *   - broken links inside archived versions (/docs/vX.Y.Z/...), which are
  *     snapshots and are not edited
+ *   - broken links on the pages of the other languages (/<locale>/...), unless
+ *     `--strict-locales` is given: then a broken link or anchor on a current
+ *     page of a language (not under /<locale>/docs/vX.Y.Z/) is an error too.
+ *     `--strict-locales=ja,fr` makes only those languages strict.
  *   - <img> without width/height in current pages (layout-shift risk; most
  *     come from Markdown images in docs/)
  *
@@ -32,9 +36,11 @@ import path from 'node:path';
 import url from 'node:url';
 
 const here = path.dirname(url.fileURLToPath(import.meta.url));
-const OTHER_LOCALE = /^\/inventag-aws\/(zh-Hans|zh-Hant|es|fr)(\/|$)/;
+const OTHER_LOCALE = /^\/inventag-aws\/(zh-Hans|zh-Hant|es|fr|ja)(\/|$)/;
 const BASE = '/inventag-aws/';
 const ARCHIVED = /^\/inventag-aws\/docs\/v\d+\.\d+\.\d+(\/|$)/;
+// an archived version inside a language: /inventag-aws/<locale>/docs/vX.Y.Z/
+const LOCALE_ARCHIVED = /^\/inventag-aws\/[\w-]+\/docs\/v\d+\.\d+\.\d+(\/|$)/;
 // Pages that are not content (no h1/meta requirements)
 const NON_CONTENT = /^\/inventag-aws\/(404|search)$/;
 
@@ -82,7 +88,14 @@ function ids(file) {
   return idCache.get(file);
 }
 
-export function checkLinks(build) {
+/**
+ * @param {string} build  the built site
+ * @param {{strictLocales?: boolean | string[]}} [options]  strictLocales: true for every
+ *   language, or a list of locales: a broken link on their current pages is an error.
+ */
+export function checkLinks(build, options = {}) {
+  const strict = options.strictLocales;
+  const strictFor = (locale) => strict === true || (Array.isArray(strict) && strict.includes(locale));
   const errors = [];
   const archived = [];
   const warnings = [];
@@ -93,7 +106,10 @@ export function checkLinks(build) {
     const pagePath = BASE + path.relative(build, file).replace(/\\/g, '/').replace(/(index)?\.html$/, '');
     const cleanPath = pagePath.replace(/\/$/, '') || BASE;
     // other-language copies are checked but only warn, like archived versions
-    const isArchived = ARCHIVED.test(pagePath) || OTHER_LOCALE.test(pagePath);
+    const pageLocale = pagePath.match(OTHER_LOCALE)?.[1];
+    const isArchived = ARCHIVED.test(pagePath) || Boolean(pageLocale);
+    // --strict-locales: a current page of that language fails like an English one
+    const linksFail = !isArchived || (pageLocale && strictFor(pageLocale) && !LOCALE_ARCHIVED.test(pagePath));
     const html = fs.readFileSync(file, 'utf8');
     // static/docs/index.html is a hand-written redirect stub, not a Docusaurus page
     const isStub = /http-equiv=["']?refresh/i.test(html);
@@ -135,7 +151,7 @@ export function checkLinks(build) {
       else if (target.hash && f.endsWith('.html') && !ids(f).has(decodeURIComponent(target.hash.slice(1)))) {
         problem = `missing anchor ${target.hash}`;
       }
-      if (problem) (isArchived ? archived : errors).push(`${pagePath} -> ${ref} (${problem})`);
+      if (problem) (linksFail ? errors : archived).push(`${pagePath} -> ${ref} (${problem})`);
     }
 
     if (!isArchived && !isStub) {
@@ -190,13 +206,18 @@ export function printReport({checked, pages, errors, archived, warnings}, buildD
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === url.fileURLToPath(import.meta.url)) {
-  // optional argument: another folder than build/ (an assembled build)
-  const build = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(here, '..', 'build');
+  // optional arguments: another folder than build/ (an assembled build), --strict-locales[=ja,fr]
+  const args = process.argv.slice(2);
+  const flag = args.find((a) => a === '--strict-locales' || a.startsWith('--strict-locales='));
+  const folder = args.find((a) => !a.startsWith('--'));
+  const strictLocales = !flag ? false : flag.includes('=') ? flag.split('=')[1].split(',').filter(Boolean) : true;
+  const build = folder ? path.resolve(folder) : path.resolve(here, '..', 'build');
   if (!fs.existsSync(build)) {
     console.error(`No build folder at ${build}. Run \`npm run build\` first.`);
     process.exit(2);
   }
-  const result = checkLinks(build);
+  const result = checkLinks(build, {strictLocales});
+  if (strictLocales) console.log(`Strict for the current pages of: ${strictLocales === true ? 'every language' : strictLocales.join(', ')}`);
   printReport(result, build);
   process.exit(result.errors.length ? 1 : 0);
 }

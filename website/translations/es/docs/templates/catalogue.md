@@ -124,7 +124,7 @@ Una tabla del documento:
 
 ![Primera página del informe de Word de la plantilla standard-bom: título, fecha de generación, lista con viñetas del resumen y la tabla de recursos por servicio (datos de ejemplo)](../assets/examples/img/standard-bom-word-page1.png)
 
-[Descarga el libro de ejemplo](pathname:///inventag-aws/downloads/standard-bom-sample.xlsx) (14 KB, datos de ejemplo) y [el informe de Word de ejemplo](pathname:///inventag-aws/downloads/standard-bom-sample.docx) (37 KB, datos de ejemplo)
+[Descarga el libro de ejemplo](pathname:///downloads/standard-bom-sample.xlsx) (14 KB, datos de ejemplo) y [el informe de Word de ejemplo](pathname:///downloads/standard-bom-sample.docx) (37 KB, datos de ejemplo)
 
 ### executive-summary {#executive-summary}
 

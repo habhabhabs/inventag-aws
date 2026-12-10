@@ -124,7 +124,7 @@ Un tableau du document :
 
 ![Première page du rapport Word produit par le modèle standard-bom : titre, date de génération, liste à puces du résumé et tableau des ressources par service (données d’exemple)](../assets/examples/img/standard-bom-word-page1.png)
 
-[Télécharger le classeur d’exemple](pathname:///inventag-aws/downloads/standard-bom-sample.xlsx) (14 Ko, données d’exemple) et [le rapport Word d’exemple](pathname:///inventag-aws/downloads/standard-bom-sample.docx) (37 Ko, données d’exemple)
+[Télécharger le classeur d’exemple](pathname:///downloads/standard-bom-sample.xlsx) (14 Ko, données d’exemple) et [le rapport Word d’exemple](pathname:///downloads/standard-bom-sample.docx) (37 Ko, données d’exemple)
 
 ### executive-summary {#executive-summary}
 

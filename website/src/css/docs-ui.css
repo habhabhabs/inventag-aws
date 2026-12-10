@@ -997,6 +997,7 @@ textarea {
 :lang(zh-Hant) .theme-doc-toc-desktop::before { content: '本頁內容'; }
 :lang(es) .theme-doc-toc-desktop::before { content: 'En esta página'; }
 :lang(fr) .theme-doc-toc-desktop::before { content: 'Sur cette page'; }
+:lang(ja) .theme-doc-toc-desktop::before { content: 'このページの内容'; }
 
 /* ------------------------------------------------------------------
    Less chrome above the page title.
@@ -1367,7 +1368,7 @@ a.it-card:is(:active, [data-nav-pending]),
 }
 
 /* Tablet (768 to 996 px): the Docs link and the language menu with its word
-   stay in the header. Measured in en, fr, es, zh-Hans and zh-Hant at 768,
+   stay in the header. Measured in en, fr, es, zh-Hans, zh-Hant and ja at 768,
    820, 900 and 996 px: no overlap, no wrap, no sideways scroll. Search and
    theme sit at the right edge on these widths, so the language menu keeps
    clear of them. */

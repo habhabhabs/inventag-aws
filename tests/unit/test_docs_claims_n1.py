@@ -4,7 +4,7 @@ DOC1  examples/README.md says what the shipped accounts files do (C-12)
 DOC4  every command in the shipped CI examples is accepted by the parser of the
       program it runs; every shipped configuration file loads with no warning (D-10, D-11)
 DOC2  the sentences added for T-12, A-08b, A-43, D-02b to D-05 are on the pages
-      in all five languages
+      in all six languages
 """
 
 import importlib.util
@@ -20,7 +20,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 EXAMPLES = ROOT / "examples"
-LOCALES = ("zh-Hans", "zh-Hant", "es", "fr")
+LOCALES = ("zh-Hans", "zh-Hant", "es", "fr", "ja")
 
 
 # --------------------------------------------------------------------------- DOC1
@@ -361,6 +361,7 @@ CAVEATS = {
         "zh-Hant": "未針對真實的 AWS 驗證：會話過期時 AWS 返回的錯誤程式碼。",
         "es": "No verificado contra AWS real: el código de error que devuelve AWS cuando caduca una sesión.",
         "fr": "Non vérifié sur un vrai AWS : le code d’erreur que renvoie AWS quand une session expire.",
+        "ja": "実際の AWS に対しては未検証です：セッションの期限切れ時に AWS が返すエラーコード。",
     },
     "getting-started/introduction.md": {
         "en": "Not verified against AWS IAM Identity Center: sign-in with a real SSO session and the message for an expired token.",
@@ -368,6 +369,7 @@ CAVEATS = {
         "zh-Hant": "未針對 AWS IAM Identity Center 驗證：使用真實 SSO 會話登入，以及權杖過期時的提示資訊。",
         "es": "No verificado contra AWS IAM Identity Center: el inicio de sesión con una sesión SSO real y el mensaje de un token caducado.",
         "fr": "Non vérifié sur AWS IAM Identity Center : la connexion avec une vraie session SSO et le message d’un jeton expiré.",
+        "ja": "AWS IAM Identity Center に対しては未検証です：実際の SSO セッションでのサインインと、トークンの期限切れ時のメッセージ。",
     },
     "guides/troubleshooting.md": {
         "en": "Not verified against AWS IAM Identity Center: the message for an expired token.",
@@ -375,6 +377,7 @@ CAVEATS = {
         "zh-Hant": "未針對 AWS IAM Identity Center 驗證：權杖過期時的提示資訊。",
         "es": "No verificado contra AWS IAM Identity Center: el mensaje de un token caducado.",
         "fr": "Non vérifié sur AWS IAM Identity Center : le message d’un jeton expiré.",
+        "ja": "AWS IAM Identity Center に対しては未検証です：トークンの期限切れ時のメッセージ。",
     },
     "examples/scheduled-s3-upload.md": {
         "en": "Not verified against real AWS: the answer S3 gives for a bucket in another region.",
@@ -382,6 +385,7 @@ CAVEATS = {
         "zh-Hant": "未針對真實的 AWS 驗證：S3 對另一個區域中的儲存貯體給出的回應。",
         "es": "No verificado contra AWS real: la respuesta que da S3 para un bucket de otra región.",
         "fr": "Non vérifié sur un vrai AWS : la réponse que donne S3 pour un bucket d’une autre région.",
+        "ja": "実際の AWS に対しては未検証です：別のリージョンにあるバケットに対して S3 が返す応答。",
     },
 }
 
@@ -393,6 +397,7 @@ ADDED = {
         "zh-Hant": "資源行中的子網欄只寫出該資源的第一個子網。",
         "es": "Las columnas de subred de la fila de un recurso nombran solo su primera subred.",
         "fr": "Les colonnes de sous-réseau de la ligne d’une ressource ne nomment que son premier sous-réseau.",
+        "ja": "リソースの行のサブネットの列には、最初のサブネットだけが示されます。",
     },
     "reference/outputs.md": {
         "en": "No option leaves the `raw_data.*` columns out or compresses a snapshot; both are planned for a later release.",
@@ -400,6 +405,7 @@ ADDED = {
         "zh-Hant": "目前沒有選項可以省略 `raw_data.*` 欄或壓縮快照；兩者都計劃在以後的版本中提供。",
         "es": "Ninguna opción omite las columnas `raw_data.*` ni comprime una instantánea; ambas están previstas para una versión posterior.",
         "fr": "Aucune option n’omet les colonnes `raw_data.*` ni ne compresse un instantané ; les deux sont prévues pour une version ultérieure.",
+        "ja": "`raw_data.*` 列を省くオプションやスナップショットを圧縮するオプションは現在ありません。どちらも後のリリースで提供する予定です。",
     },
     "development/architecture.md": {
         "en": "Planned for removal in a later release:",
@@ -407,6 +413,7 @@ ADDED = {
         "zh-Hant": "計劃在以後的版本中移除：",
         "es": "Previstos para su eliminación en una versión posterior:",
         "fr": "Dont la suppression est prévue dans une version ultérieure :",
+        "ja": "後のリリースで削除する予定のもの：",
     },
     "getting-started/installation.md": {
         "en": "The launchers are not part\nof the installed package, and no test runs them.",
@@ -414,6 +421,7 @@ ADDED = {
         "zh-Hant": "這兩個指令碼不屬於已安裝的包，也沒有測試執行過它們。",
         "es": "ninguna prueba los ejecuta.",
         "fr": "aucun test ne les exécute.",
+        "ja": "起動スクリプトはインストールされるパッケージには含まれず、テストでも実行していません。",
     },
     "examples/scheduled-s3-upload.md": {
         "en": "the error text in the log\n  adds a hint: set `AWS_DEFAULT_REGION` to the bucket's region and run again.",
@@ -421,6 +429,7 @@ ADDED = {
         "zh-Hant": "日誌中的錯誤文字會附上一條提示：把 `AWS_DEFAULT_REGION` 設為儲存貯體所在的區域，然後重新執行。",
         "es": "el texto del error en el registro añade una pista: define `AWS_DEFAULT_REGION` con la región del bucket y ejecuta de nuevo.",
         "fr": "le texte de l’erreur dans le journal ajoute une indication : définissez `AWS_DEFAULT_REGION` sur la région du bucket et relancez.",
+        "ja": "ログのエラーテキストにヒントが付きます：`AWS_DEFAULT_REGION` をバケットのリージョンに設定して、もう一度実行してください。",
     },
     "guides/troubleshooting.md": {
         "en": "It prints no traceback.",
@@ -428,6 +437,7 @@ ADDED = {
         "zh-Hant": "不會輸出回溯資訊。",
         "es": "No muestra ningún traceback.",
         "fr": "Elle n’affiche aucune trace d’appels (traceback).",
+        "ja": "トレースバックは表示されません。",
     },
 }
 
@@ -446,13 +456,13 @@ def _flat(text):
 
 @pytest.mark.parametrize("locale", ("en",) + LOCALES)
 @pytest.mark.parametrize("relative", sorted(CAVEATS))
-def test_the_added_caveats_are_on_the_pages_in_five_languages(locale, relative):
+def test_the_added_caveats_are_on_the_pages_in_six_languages(locale, relative):
     assert CAVEATS[relative][locale] in _flat(_page(locale, relative))
 
 
 @pytest.mark.parametrize("locale", ("en",) + LOCALES)
 @pytest.mark.parametrize("relative", sorted(ADDED))
-def test_the_added_sentences_are_on_the_pages_in_five_languages(locale, relative):
+def test_the_added_sentences_are_on_the_pages_in_six_languages(locale, relative):
     assert _flat(ADDED[relative][locale]) in _flat(_page(locale, relative))
 
 
@@ -464,9 +474,12 @@ def test_the_caveats_use_the_frame_of_each_language():
         "es": "No verificado contra ",
         "fr": "Non vérifié sur ",
     }
+    # Japanese names the target first: "<target> に対しては未検証です：..."
+    patterns = {locale: re.escape(frame) for locale, frame in frames.items()}
+    patterns["ja"] = r"\S.* に対しては未検証です："
     for relative, by_locale in CAVEATS.items():
         for locale, sentence in by_locale.items():
-            assert sentence.startswith(frames[locale]), (relative, locale)
+            assert re.match(patterns[locale], sentence), (relative, locale)
 
 
 def test_no_space_between_han_characters_in_the_added_chinese_sentences():
