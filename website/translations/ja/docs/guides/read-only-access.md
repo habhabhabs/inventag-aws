@@ -64,7 +64,7 @@ AWS に対しては未検証です：管理ポリシー `ReadOnlyAccess` が現�
 
 `config/defaults/iam-policy-read-only.json` には、`tag:GetResources`、`ce:GetCostAndUsage`、`pricing:GetProducts` を含む 123 の具体的な読み取りアクションと、API のメタデータのみ（API キーは対象外）に対する `apigateway:GET` が載っています。コードが使うのと同じ一覧から生成されているため、InvenTag が呼び出すものと一致します。InvenTag が独自の呼び出しで一覧にするサービスのアクションと、[ネットワーク分析とセキュリティ分析](./network-and-security-analysis.md#permissions)のための `ec2:DescribeRouteTables` と `ec2:DescribeNetworkInterfaces` を含みます。古いバージョンのファイルをコピーしていた場合は、もう一度コピーしてください。アクションが欠けていても実行は止まりませんが、そのサービスや詳細が欠けます。
 
-実際の AWS に対しては未検証です：`apigateway:GET` のステートメントで API キーの値に手が届かないこと。
+実際の AWS に対しては未検証です：`apigateway:GET` のステートメントにより、API キーの値を読み取れないこと。
 
 その `OptionalS3ReportUpload` ステートメントは、`--s3-bucket` のために、サーバー側暗号化を伴う `s3:PutObject` を許可します。`YOUR-REPORTS-BUCKET-NAME` を自分のバケットに置き換えるか、レポートをアップロードしない場合はステートメントを削除してください。
 
@@ -92,7 +92,7 @@ ID に AWS 管理ポリシー `ReadOnlyAccess` だけをアタッチし、ほか
 
 ### ReadOnlyAccess が含まない 3 つのアクション {#three-actions-that-readonlyaccess-does-not-include}
 
-| アクション | 必要になるのは | ない場合に起きること |
+| アクション | 必要になる場面（これのみ） | ない場合に起きること |
 |---|---|---|
 | `sts:AssumeRole` | ロールを通じたほかのアカウントのスキャン（`role_arn` または `--cross-account-role`） | そのアカウントが失敗します。InvenTag はほかのアカウントをスキャンします。実行は終了コード 0 で終了し、`--fail-on-account-error` を指定した場合は終了コード 5 です。 |
 | `s3:PutObject` | `--s3-bucket` によるレポートのアップロード | アップロードが失敗し、レポートはローカルの出力フォルダーに残ります。実行は終了コード 1 で終了します。 |
@@ -107,7 +107,7 @@ ID に AWS 管理ポリシー `ReadOnlyAccess` だけをアタッチし、ほか
 - サービスコントロールポリシーまたはアクセス許可の境界
 - リソースのポリシー（たとえば KMS キーポリシーやバケットポリシー）
 - アカウントで有効になっていないリージョンやサービス
-- AWS がポリシーを変更するため、`ReadOnlyAccess` の新しいバージョン
+- `ReadOnlyAccess` の新しいバージョン（AWS はこのポリシーを変更します）
 
 実際の AWS に対しては未検証です：これらの原因と、そのうちどれを AWS がアクセス拒否として報告するか。
 
@@ -331,7 +331,7 @@ echo $?
 }
 ```
 
-## セキュリティのインシデントの後に {#after-a-security-incident}
+## セキュリティインシデントの後に {#after-a-security-incident}
 
 認証情報や依存関係が侵害された疑いがある場合は、InvenTag が使った認証情報をローテーションまたは失効させ、その ID からの予期しない呼び出しがないか AWS CloudTrail を確認し、ID を読み取り専用のままにしてください。詳しくは[セキュリティ](../security/index.md)のページを参照してください。
 

@@ -59,7 +59,7 @@ InvenTag は AWS をスキャンする前にキーファイルや OAuth クラ�
 
 ## ファイルを開ける人 {#who-can-open-the-files}
 
-ファイルは、それを作成したアカウントにとって **非公開** です。指定しない限り、何も共有されません。
+ファイルは **非公開** で、作成したアカウントしか開けません。指定しない限り、何も共有されません。
 
 ```bash title="Terminal"
 inventag --create-google-sheets --create-google-docs \
@@ -72,7 +72,7 @@ inventag --create-google-sheets --create-google-docs \
 
 - `--google-share-with EMAIL` は繰り返し指定できます。`--google-share-role` で、そのすべてに対して `reader`（既定）、`commenter`、`writer` のいずれかを設定します。
 - `--google-share-anyone` は、リンクを知っている人なら誰でもファイルを読めるようにします。公開してもよいデータにだけ使ってください。
-- サービスアカウントは、作成したものを自身のドライブで所有し、そこはあなたが開けない場所です。サービスアカウントでサインインし、`--google-share-with` も `--google-folder-id` も指定しない場合、InvenTag はこのことを警告します。
+- サービスアカウントは、作成したものを自身のドライブで所有します。そこにあるファイルは、自分では開けません。サービスアカウントでサインインし、`--google-share-with` も `--google-folder-id` も指定しない場合、InvenTag はこのことを警告します。
 - `--create-google-sheets` や `--create-google-docs` なしで `--google-share-with`、`--google-share-role`、`--google-share-anyone`、`--google-folder-id`、`--google-title` を指定すると、終了コード 2 で止まります。
 
 実際の Google に対しては未検証です：新しいファイルが非公開のままであること、共有、サービスアカウントが所有するファイルを開けないこと。
@@ -99,7 +99,7 @@ inventag --create-google-sheets --create-google-docs \
 
 ## 検証されていない内容 {#what-is-not-verified}
 
-ほとんどのテストは、モックした Google クライアントを使います。Google アカウントが必要なため、**実際の Google API に対する実行は記録していません**。特に、InvenTag が Google ドキュメントの表を埋めるときに計算する位置は、私たちが読み取った Docs API のルールに照らしてチェックしており、実際のサービスに対してはチェックしていません。まず小さなアカウントで試し、ドキュメントのレイアウトの問題は issue で報告してください。上の各セクションのうち Google に依存するものには、検証されていない内容を書いています。
+ほとんどのテストは、モックした Google クライアントを使います。Google アカウントが必要なため、**実際の Google API に対する実行は記録していません**。特に、InvenTag が Google ドキュメントの表を埋めるときに計算する位置は、プロジェクトが解釈した Docs API のルールに照らしてチェックしており、実際のサービスに対してはチェックしていません。まず小さなアカウントで試し、ドキュメントのレイアウトの問題は issue で報告してください。上の各セクションのうち Google に依存するものには、検証されていない内容を書いています。
 
 ## 自分の Google アカウントで確認する {#check-it-against-your-own-google-account}
 
@@ -144,7 +144,7 @@ Google Cloud に対しては未検証です：API の有効化、OAuth クライ
 - 長いテキスト、アクセント付きのテキスト、CJK のテキスト、空のシートがそのまま残ること。
 - ヘッダー行が太字で色付きであり、上の行が固定されていること。
 - ドキュメントの見出しと表のすべてのセルが Word ファイルと一致すること。
-- 両方のファイルが、そのアカウント（と `--share-with` のアドレス）にとって非公開であること。
+- 両方のファイルを開けるのが、そのアカウント（と `--share-with` のアドレス）だけであること。
 
 実行した場合は、最後の表を送ってください。実際のアカウントで合格した後にだけ、このページを変更します。
 

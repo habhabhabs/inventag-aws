@@ -199,7 +199,7 @@ GitLab のすべての例に共通する行は、[CI/CD で InvenTag を実行�
 |---|---|
 | `--accounts-file accounts.yaml --cross-account-role InvenTagReadOnly` | ジョブは OIDC で 1 つのロールにサインインします。そこから InvenTag が、ファイル内の各アカウントでロール `InvenTagReadOnly` を引き受けます。 |
 | `cache:` と `key: inventag-state`、`paths: - bom_output/state/`、`when: always` | InvenTag は完了したアカウントを `bom_output/state/partial/` に保存します（[失敗した実行の後に続ける](./run-a-scan.md#continue-after-a-failed-run)）。新しいジョブは空のフォルダーで始まるため、キャッシュが `bom_output/state/` を次のジョブに引き継ぎます。`when: always` はジョブが失敗したときにもキャッシュを保存します。既定では成功したときにだけ保存されます（[GitLab: `cache:when`](https://docs.gitlab.com/ci/yaml/#cachewhen)、[GitLab: caching](https://docs.gitlab.com/ci/caching/)）。 |
-| `--resume --resume-max-age-hours 12` | 実行が失敗した後は、ジョブの **Retry** を押すか（または次の実行を待つと）、欠けているアカウントだけがスキャンされます。`12` は意図的な値です。既定の 24 時間では、翌晩の実行が、失敗した前夜の実行の結果を再利用する可能性があります。保存済みの結果がない場合、`--resume` は何も変えません。キャッシュがない場合はすべてのアカウントが再びスキャンされます。遅くはなりますが、誤りにはなりません。保存済みの結果を再利用するルールは[失敗した実行の後に続ける](./run-a-scan.md#continue-after-a-failed-run)にあります。 |
+| `--resume --resume-max-age-hours 12` | 実行が失敗した後は、ジョブの **Retry** を押す（または次の実行を待つ）と、欠けているアカウントだけがスキャンされます。`12` は意図的な値です。既定の 24 時間では、翌晩の実行が、失敗した前夜の実行の結果を再利用する可能性があります。保存済みの結果がない場合、`--resume` は何も変えません。キャッシュがない場合はすべてのアカウントが再びスキャンされます。遅くはなりますが、誤りにはなりません。保存済みの結果を再利用するルールは[失敗した実行の後に続ける](./run-a-scan.md#continue-after-a-failed-run)にあります。 |
 | `--fail-on-account-error --fail-if-empty` | アカウントをスキャンできなかった場合は終了コード 5、リソースが見つからなかった場合は終了コード 6 です。ほかのアカウントのレポートは書き出され、`artifacts: when: always` で保持されます（[GitLab: `artifacts:when`](https://docs.gitlab.com/ci/yaml/#artifactswhen)）。 |
 | `timeout: 3 hours` | GitLab.com の GitLab ホステッドランナーでジョブを実行できる最長の時間です（[GitLab: hosted runners](https://docs.gitlab.com/ci/runners/hosted_runners/)）。 |
 
@@ -212,12 +212,12 @@ GitLab のすべての例に共通する行は、[CI/CD で InvenTag を実行�
 
 ## アカウントファイルをチェックする {#check-the-accounts-file}
 
-InvenTag は、最大 1 MiB のファイルから、アカウントファイルを UTF-8 のテキストとして読み込みます。バイトオーダーマークの有無は問いません。次の場合、問題を示して終了コード 1 で止まります。
+InvenTag は、アカウントファイル（最大 1 MiB）を UTF-8 のテキストとして読み込みます。バイトオーダーマークの有無は問いません。次の場合、問題を示して終了コード 1 で止まります。
 
-- ファイルが空である、またはトップレベルが `key: value` の組の集まりではなくリストである。
-- キーが 2 回書かれている（メッセージには行が示されます。たとえば `accounts file accounts.yaml:3: duplicate key 'accounts'`）。
-- ファイルの種類が `.json`、`.yaml`、`.yml` のいずれでもない。
-- アカウントに空でない `account_id` がない、またはフィールドの型が誤っている。
+- ファイルが空の場合、またはトップレベルが `key: value` の組の集まりではなくリストの場合。
+- キーが 2 回書かれている場合（メッセージには行が示されます。たとえば `accounts file accounts.yaml:3: duplicate key 'accounts'`）。
+- ファイルの種類が `.json`、`.yaml`、`.yml` のいずれでもない場合。
+- アカウントに空でない `account_id` がない場合、またはフィールドの型が誤っている場合。
 
 ファイルに `secret_access_key` や `session_token` が含まれていて、ほかのユーザーがそれを読める場合、InvenTag は警告し、`chmod 600` を実行するよう伝えます。キーではなく `profile_name` か `role_arn` を使ってください。スキャンせずにファイルをチェックするには：`inventag --accounts-file accounts.yaml --validate-config-only --skip-credential-validation`。
 

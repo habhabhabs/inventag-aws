@@ -266,7 +266,7 @@ Region 'us-east-9' could not be checked and the installed boto3 does not know it
 Region 'cn-north-1' is in the aws-cn partition, but the credentials of account 123456789012 are for the aws partition, so it cannot be scanned with them; scan it with credentials of that partition.
 ```
 
-そのリージョンもそれでも試され、実行は終了コード 0 で終了します。アカウントのチェック（`sts:GetCallerIdentity`）には、スキャンするパーティションの STS エンドポイントが使われます。実際の AWS に対しては未検証です：GovCloud と中国の認証情報。
+そのリージョンはそれでも試され、実行は終了コード 0 で終了します。アカウントのチェック（`sts:GetCallerIdentity`）には、スキャンするパーティションの STS エンドポイントが使われます。実際の AWS に対しては未検証です：GovCloud と中国の認証情報。
 
 **解決方法：** そのリージョンは、そのパーティションの認証情報を使った別の実行でスキャンしてください。
 
@@ -494,7 +494,7 @@ Microsoft Excel に対しては未検証です：シート名のルール。
 | メッセージ | 無視してよい理由 |
 |---|---|
 | ``Failed to render template vpc_vpc: 'cidr_block'``（`--service-descriptions` 使用時） | VPC の説明のテンプレートが、リソースにないフィールドを求めています。レポートには影響しません。 |
-| `Cross-account role not usable for account ... trying default credentials` | InvenTag はそのアカウントでロールを引き受けられず、自分の認証情報を試しました。それを使うのはそのアカウントに属する場合だけで、そうでなければそのアカウントは省かれます。アカウントごとに 1 回、`--verbose` を指定した場合にのみログに記録されます。 |
+| `Cross-account role not usable for account ... trying default credentials` | InvenTag はそのアカウントでロールを引き受けられず、既定の認証情報を試しました。その認証情報を使うのは、それがそのアカウントに属する場合だけで、そうでなければそのアカウントは省かれます。アカウントごとに 1 回、`--verbose` を指定した場合にのみログに記録されます。 |
 
 ## インストールの問題 {#install-problems}
 
