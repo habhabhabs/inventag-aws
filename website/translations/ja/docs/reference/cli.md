@@ -36,7 +36,7 @@ inventag policy lock [PATH] [--check]
 
 Windows と macOS に対しては未検証です：`inventag` コマンドが Linux と同じように動作すること。
 
-`templates`、`selftest`、`completion`、`policy` は、プログラム名の直後の最初の語でなければなりません。
+`templates`、`selftest`、`completion`、`policy` は、プログラム名の直後の語でなければなりません。
 
 ## オプションなしで実行する {#run-without-options}
 
@@ -179,11 +179,11 @@ inventag completion fish > ~/.config/fish/completions/inventag.fish
 
 | フラグ | 既定値 | 状況 | 役割 |
 |---|---|---|---|
-| `--max-concurrent-accounts N` | `4` | 動作します | 同時にスキャンするアカウント（最低 1）。 |
+| `--max-concurrent-accounts N` | `4` | 動作します | 同時にスキャンするアカウントの数（最低 1）。 |
 | `--concurrency N` | `64` | 動作します | 実行全体で同時に処理中にできる AWS リクエストの最大数（1 から 256）。1 では一度に 1 つのリクエストを送信します。1 から 256 の範囲外の値や、整数でない値では終了コード 2。設定テンプレートでは `spec.concurrency`。[同時実行](../guides/run-a-scan.md#concurrency)を参照してください。 |
 | `--account-processing-timeout SECONDS` | `1800` | 動作します | アカウントごとの許容時間で、そのスキャンの開始から数えます（最低 60）。時間切れになったアカウントは失敗として数えられ、見つかったリソースはレポートに残ります。 |
 | `--disable-parallel-processing` | オフ | 動作します | アカウントを 1 つずつスキャンします。アカウント内のスレッドは変わりません。 |
-| `--resume` | オフ | 動作します | 完了しなかった、同じコマンド（同じアカウント、リージョン、サービス、フィルター）の以前の実行で完了したアカウントの保存済みの結果を再利用し、残りだけをスキャンします。`--disable-state-management` と一緒では終了コード 2。 |
+| `--resume` | オフ | 動作します | 同じコマンド（同じアカウント、リージョン、サービス、フィルター）による以前の実行が完了しなかった場合に、その実行で完了したアカウントの保存済みの結果を再利用し、残りだけをスキャンします。`--disable-state-management` と一緒では終了コード 2。 |
 | `--resume-max-age-hours HOURS` | `24` | 動作します | `--resume` と一緒に使い、この時間以内の保存済みの結果だけを再利用します（最大 168）。 |
 
 ## 状態と変更の追跡 {#state-and-change-tracking}
@@ -191,7 +191,7 @@ inventag completion fish > ~/.config/fish/completions/inventag.fish
 | フラグ | 既定値 | 状況 | 役割 |
 |---|---|---|---|
 | `--enable-state-management` | オン | 動作します | `<output>/state/` にスナップショットを保存します。 |
-| `--disable-state-management` | オフ | 動作します | スナップショットも変更履歴も保存しません。 |
+| `--disable-state-management` | オフ | 動作します | スナップショットも変更レポートも保存しません。 |
 | `--enable-delta-detection` / `--disable-delta-detection` | オン | 動作します | 新しいスナップショットを前回のものと比較します。`--disable-delta-detection` では変更レポートは書き出されません。 |
 | `--generate-changelog`、`--no-generate-changelog` | オン | 動作します | 2 回目の実行から `changelog_<timestamp>.md` を書き出します。`--no-generate-changelog` で止めます。 |
 | `--state-retention-days N` | `30` | 動作します | 実行で新しいスナップショットを保存するときに、N 日より古い状態スナップショットを削除します。`0` または `none` では、何日経ったスナップショットも保持します。 |

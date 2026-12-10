@@ -38,7 +38,7 @@ inventag_cli.py
 | `inventag/discovery/` | リソースの検出：サービスごとの API 呼び出し、Tagging API、Cost Explorer | `inventory.py`、`comprehensive_discovery.py` |
 | `inventag/reporting/` | リソースの正規化と、既定の Excel と Word のファイルの書き出し | `bom_processor.py`、`converter.py` |
 | `inventag/templating/` | テンプレートの読み込み、検証、継承、タグポリシーのチェック、テンプレートに基づく Excel と Word の出力 | `schema.py`、`registry.py`、`runner.py` |
-| `inventag/state/` | スナップショット、差分、変更履歴 | `state_manager.py` |
+| `inventag/state/` | スナップショット、差分、変更レポート | `state_manager.py` |
 | `inventag/compliance/` | タグのチェックと安全性のためのライブラリのクラス。タグポリシーの経路は `checker.py` を使い、ほかのクラスは CLI から使われません | `checker.py` |
 | `inventag/security/` | 読み取り専用ガード、IAM ポリシーの一覧、ログの墨消し、安全な出力ファイル | `read_only_guard.py`、`iam_policy.py` |
 

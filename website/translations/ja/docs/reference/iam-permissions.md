@@ -10,7 +10,7 @@ sidebar_position: 3
 
 **このページを読むと：** InvenTag が必要とするものを過不足なく付与し、レビュー担当者に各権限を説明できるようになります。
 
-手順ごとのセットアップについては、[読み取り専用アクセスを設定する](../guides/read-only-access.md)を参照してください。
+手順を追ったセットアップについては、[読み取り専用アクセスを設定する](../guides/read-only-access.md)を参照してください。
 
 ## すべての実行に必要なもの {#what-every-run-needs}
 
@@ -42,7 +42,7 @@ sidebar_position: 3
 
 `--finops-checks` に追加の権限は不要です。チェックはスキャンですでに得た行を読み、AWS を呼び出しません。
 
-`--policy` と `inventag policy` に追加の権限は不要です。ポリシーファイルと状態スナップショットを読むだけで、AWS を呼び出しません。テストでは、ネットワークを遮断した状態でポリシーエンジンと `inventag policy check` を実行しています。`inventag policy` に認証情報は不要です。`--policy` を付けたスキャンには、スキャンに必要なものが必要です。
+`--policy` と `inventag policy` に追加の権限は不要です。ポリシーファイルと状態スナップショットを読むだけで、AWS を呼び出しません。テストでは、ネットワークを遮断した状態でポリシーエンジンと `inventag policy check` を実行しています。`inventag policy` に認証情報は不要です。`--policy` を付けたスキャンに必要なのは、通常のスキャンと同じ権限です。
 
 ## アクションが拒否されたとき {#when-an-action-is-refused}
 

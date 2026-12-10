@@ -55,7 +55,7 @@ GitHub Actions ランナーに対しては未検証です：以下のルール�
 ## 既知の制限 {#known-limits}
 
 - GitHub Actions ランナーに対しては未検証です：バンプのステップが `git pull --rebase` で取り込んだコミットは、タグと PyPI のパッケージには含まれますが、チェックアウトまでのコミットを一覧にするリリースノートには含まれません。そのようなコミットの変更履歴のエントリは `[Unreleased]` の下に残り、その後ジョブ「Changelog rolled」が失敗します（R17）。
-- GitHub に対しては未検証です：v1.2.2 のタグの失敗の原因。実行 44499441432 では、バンプのコミットをプッシュした 1 ステップ後に、タグのプッシュが `missing necessary objects` で拒否されました。git がこの応答を返すのは、サーバーがあるコミットのブランチを示しているのにそのコミットを読めない場合です。テスト `tests/unit/test_release_tag.py::test_missing_necessary_objects_is_the_answer_git_gives` がこれをローカルで再現します。
+- GitHub に対しては未検証です：v1.2.2 のタグの失敗の原因。実行 44499441432 では、バンプのコミットをプッシュした 1 ステップ後に、タグのプッシュが `missing necessary objects` で拒否されました。git がこの応答を返すのは、サーバーがブランチはそのコミットを指していると示しているのに、そのコミットを読み取れない場合です。テスト `tests/unit/test_release_tag.py::test_missing_necessary_objects_is_the_answer_git_gives` がこれをローカルで再現します。
 
 ## タグのプッシュが失敗した {#the-tag-push-failed}
 

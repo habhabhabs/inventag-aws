@@ -87,7 +87,7 @@ Windows に対しては未検証です：`INVENTAG_TEMPLATE_PATH` の区切り�
 
 そのため、`.inventag/templates/standard-bom.yaml` というファイルは、そのプロジェクトでは組み込みの `standard-bom` を置き換えます。それでも `extends: standard-bom` で元のテンプレートをもとに作ることはできます。何がどこから見つかったかを確認するには、`inventag templates list` を実行してください。
 
-## 設計から安全 {#safe-by-design}
+## 安全を考慮した設計 {#safe-by-design}
 
 テンプレートはただのデータです。
 

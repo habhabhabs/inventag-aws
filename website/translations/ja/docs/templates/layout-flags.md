@@ -45,7 +45,7 @@ sidebar_position: 5
      --excel-template my_excel_template.json
    ```
 
-   ファイルが有効であれば、CLI はファイルごとに `OK` の行を 1 行表示し、終了コード `0` で止まります。
+   ファイルが有効であれば、CLI はファイルごとに `OK` の行を 1 行表示し、終了コード `0` で終了します。
 
 4. 実行でファイルを使います。
 
@@ -63,8 +63,8 @@ CLI は、どちらの形式でもファイル名の拡張子 `.yaml`、`.yml`�
 |---|---|
 | `--word-template PATH` | Word レポートのテンプレート。このフラグには `--create-word` が必要です。 |
 | `--excel-template PATH` | Excel レポートのテンプレート。このフラグには `--create-excel` が必要です。ないと CLI は終了コード `2` で止まります。 |
-| `--print-default-template word` または `--print-default-template excel` | 既定のテンプレートを出力し、終了コード `0` で止まります。 |
-| `--validate-templates` | `--word-template` と `--excel-template` のファイルを検証して止まります。AWS は呼び出しません。 |
+| `--print-default-template word` または `--print-default-template excel` | 既定のテンプレートを出力し、終了コード `0` で終了します。 |
+| `--validate-templates` | `--word-template` と `--excel-template` のファイルを検証して終了します。AWS は呼び出しません。 |
 
 ## 最小限の例 {#minimal-examples}
 
@@ -221,9 +221,9 @@ header_footer:
 | `footer_text` | 文字列 | Word と Excel | 空 | Word：ページのフッター。Excel：各シートの印刷用フッター。最大 255 文字。 |
 | `include_page_numbers` | 真偽値 | Word | `false` | ページのフッターに `Page <number>` を追加します。 |
 
-Excel の印刷用ヘッダーと印刷用フッターは、ページレイアウトの表示と紙の上でだけ見えます。
+Excel の印刷用ヘッダーと印刷用フッターは、ページレイアウト表示と印刷したときにだけ表示されます。
 
-Microsoft Excel に対しては未検証です：印刷用ヘッダーとフッターがページレイアウトの表示と紙の上でだけ見えること。
+Microsoft Excel に対しては未検証です：印刷用ヘッダーとフッターがページレイアウト表示と印刷したときにだけ表示されること。
 
 ### `sections` {#sections}
 
@@ -282,7 +282,7 @@ Microsoft Excel に対しては未検証です：印刷用ヘッダーとフッ�
 
 既定の見出し：
 
-- Word：フィールド名を空白と大文字で区切ったもの。たとえば、`source_account_id` は `Source Account Id` になります。
+- Word：フィールド名の区切りを空白にし、各語の先頭を大文字にしたもの。たとえば、`source_account_id` は `Source Account Id` になります。
 - Excel：フィールド名。
 
 `auto` の機能：

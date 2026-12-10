@@ -64,7 +64,7 @@ spec:                      # the settings for this kind
 | `spec.logo_alt_text` | テキスト | 空 | ロゴの代替テキストで、スクリーンリーダーが読み上げます。既定は `<company_name> logo`、`company_name` がない場合は `Logo` です。 |
 | `spec.columns` | マッピングのリスト | 組み込みの `standard-bom` を参照 | リソースの表の列（順序どおり）。 |
 | `spec.tag_columns` | `all`、`none`、またはタグキーのリスト | `all` | `columns` の後に追加する、タグキーごとに 1 列の追加の列。タグキーのリスト、その表のリソースで見つかったすべてのタグキーを表す `all`、または `none` のいずれかです。 |
-| `spec.tag_policy` | テンプレート名または相対パス | 未設定 | チェックするタグポリシー。名前または相対パスで指定します。コマンドラインのタグポリシーの `--template` が優先され、次に設定テンプレートの `tag_policy` が優先されます。 |
+| `spec.tag_policy` | テンプレート名または相対パス | 未設定 | チェックするタグポリシー。名前または相対パスで指定します。コマンドラインでタグポリシーを指定した `--template` が最も優先され、次に設定テンプレートの `tag_policy` が優先されます。 |
 | `spec.excel` | マッピング | 下記を参照 | Excel ブックのレイアウト。 |
 | `spec.word` | マッピング | 下記を参照 | Word 文書のレイアウト。 |
 | `spec.colors.header_fill` | 16 進数の色 | `1F3A5F` | 表のヘッダー行の背景色。 |
@@ -119,7 +119,7 @@ spec:                      # the settings for this kind
 | `spec.report_template` | テンプレート名または相対パス | `standard-bom` | 使うレポートテンプレート。名前または相対パスで指定します。 |
 | `spec.tag_policy` | テンプレート名または相対パス | 未設定 | チェックするタグポリシー。名前または相対パスで指定します。 |
 | `spec.fail_on_tag_violations` | true または false | `false` | 対象となるリソースがタグポリシーに違反している場合、レポートを書き出した後に終了コード 3 で終了します。`tag_policy` が必要です。 |
-| `spec.max_concurrent_accounts` | 整数（最小 1、最大 64） | `4` | 同時にスキャンするアカウント（`--max-concurrent-accounts`）。 |
+| `spec.max_concurrent_accounts` | 整数（最小 1、最大 64） | `4` | 同時にスキャンするアカウントの数（`--max-concurrent-accounts`）。 |
 | `spec.concurrency` | 整数（最小 1、最大 256） | `64` | 実行全体で同時に処理中にできる AWS リクエストの最大数（`--concurrency`）。1 では一度に 1 つのリクエストを送信します。 |
 | `spec.account_processing_timeout` | 整数（最小 60） | `1800` | アカウントごとの許容秒数（`--account-processing-timeout`）。 |
 | `spec.parallel_processing` | true または false | `true` | アカウントを並列にスキャンします。`false` は `--disable-parallel-processing` と同じです。 |

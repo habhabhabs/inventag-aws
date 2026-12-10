@@ -1,6 +1,6 @@
 ---
 title: 出力ファイル
-description: InvenTag が書き出すすべてのファイル（Excel と Word のレポート、タグコンプライアンスの JSON、スナップショット、変更履歴）の名前、場所、内容。
+description: InvenTag が書き出すすべてのファイル（Excel と Word のレポート、タグコンプライアンスの JSON、スナップショット、変更レポート）の名前、場所、内容。
 sidebar_position: 4
 ---
 
@@ -35,7 +35,7 @@ Windows に対しては未検証です：ファイルとフォルダーが自分
 | `--audit-output` で指定したファイル | 要求した場合 | 実行で呼び出したすべての AWS オペレーション |
 | `state/partial/<key>/<account-id>.json` | 一部のアカウントが失敗した実行 | 完了したアカウントの結果。`--resume` で再利用され、完全な実行の後に削除されます |
 
-`<timestamp>` は `YYYYMMDD_HHMMSS` です。レポート、Word、変更履歴、タグコンプライアンスの名前には、コンピューターのローカル時刻が使われます。スナップショットと S3 のフォルダーには UTC が使われます。`policy_findings_` ファイルの `<timestamp>` は、チェックしたスナップショットに保存された時刻（UTC）で、チェックした時刻ではありません。
+`<timestamp>` は `YYYYMMDD_HHMMSS` です。レポート、Word、変更レポート、タグコンプライアンスの名前には、コンピューターのローカル時刻が使われます。スナップショットと S3 のフォルダーには UTC が使われます。`policy_findings_` ファイルの `<timestamp>` は、チェックしたスナップショットに保存された時刻（UTC）で、チェックした時刻ではありません。
 
 既定のブックには API のフィールドごとに `raw_data.*` 列があるため、シートは横に長くなることがあります。スナップショットはインデント付きの JSON で、すべてのリソースの `raw_data` 全体を保持するため、大きくなることがあります。`raw_data.*` 列を省くオプションやスナップショットを圧縮するオプションは現在ありません。どちらも後のリリースで提供する予定です。
 
@@ -109,7 +109,7 @@ Python では、同じ行が `CloudBOMGenerator.generate_multi_account_bom()` �
 
 スキャンは、`--policy-format` で別の指定がない限り `.json` を書き出します。`inventag policy check` は画面にテキストを表示し、`--format` で指定しない限りファイルは書き出しません。終了コード 1 または 2 で終了する場合は何も書き出しません。Linux と macOS では、スキャンでも `inventag policy check` でも、ファイルは所有者だけが読み書きできます（モード 0600）。InvenTag がそのために作成するフォルダーはモード 0700 で、既存のフォルダーはモードを保ちます。
 
-JSON ファイルには、次のトップレベルのキーがあります：`schema_version`、`inventag_version`、`now`、`snapshot`、`baseline`、`policies`、`summary`、`findings`、`not_evaluated_units`、`not_evaluated_policies`、`unused_waivers`。キーは並べ替えられ、ファイルは改行で終わります。ホスト名、ユーザー名、絶対パス、時計の時刻は含まないため、同じスナップショットとポリシーからは同じバイト列が得られます。その JSON Schema は InvenTag にパッケージされており（`inventag/policy/outputs/schemas/policy-findings-1.json`）、`$id` はウェブのアドレスではなく、`urn:inventag:schema:policy-findings:1` という名前です。
+JSON ファイルには、次のトップレベルのキーがあります：`schema_version`、`inventag_version`、`now`、`snapshot`、`baseline`、`policies`、`summary`、`findings`、`not_evaluated_units`、`not_evaluated_policies`、`unused_waivers`。キーは並べ替えられ、ファイルは改行で終わります。ホスト名、ユーザー名、絶対パス、実行時の時刻は含まないため、同じスナップショットとポリシーからは同じバイト列が得られます。その JSON Schema は InvenTag にパッケージされており（`inventag/policy/outputs/schemas/policy-findings-1.json`）、`$id` はウェブのアドレスではなく、`urn:inventag:schema:policy-findings:1` という名前です。
 
 - `findings` には、結果が `fail`、`waived`、`not_evaluated` の各行が載ります。`pass` と、ポリシーが選ばない行（`out_of_scope`）は、`summary` と各ポリシーの `counts` に数えられますが、一覧には載りません。
 - `not_evaluated` の検出結果には `reason` があります：`identity_only`、`field_missing`、`tags_not_read`、`listing_not_read`、`not_comparable`、`not_convertible`、`value_too_long`。データの欠落が合格になることはありません。
@@ -136,7 +136,7 @@ JSON ファイルには、次のトップレベルのキーがあります：`sc
 
 ## HTML レポート {#html-report}
 
-`--create-html` は、レポートを 1 つの静的な HTML ファイル `multi_account_bom_<timestamp>.html` として、出力フォルダーに書き出します。名前の語幹は、その実行の Excel と Word のファイルと同じです。`--per-account-reports` を使うと、各アカウントに専用の `<account-id>_bom_<timestamp>.html` ができます。ファイルはウェブブラウザーで開きます。
+`--create-html` は、レポートを 1 つの静的な HTML ファイル `multi_account_bom_<timestamp>.html` として、出力フォルダーに書き出します。拡張子を除いたファイル名は、その実行の Excel と Word のファイルと同じです。`--per-account-reports` を使うと、各アカウントに専用の `<account-id>_bom_<timestamp>.html` ができます。ファイルはウェブブラウザーで開きます。
 
 ```bash
 inventag --create-excel --create-html
