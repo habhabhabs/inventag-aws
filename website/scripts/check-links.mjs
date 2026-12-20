@@ -39,8 +39,8 @@ const here = path.dirname(url.fileURLToPath(import.meta.url));
 const OTHER_LOCALE = /^\/inventag-aws\/(zh-Hans|zh-Hant|es|fr|ja)(\/|$)/;
 const BASE = '/inventag-aws/';
 const ARCHIVED = /^\/inventag-aws\/docs\/v\d+\.\d+\.\d+(\/|$)/;
-// an archived version inside a language: /inventag-aws/<locale>/docs/vX.Y.Z/
-const LOCALE_ARCHIVED = /^\/inventag-aws\/[\w-]+\/docs\/v\d+\.\d+\.\d+(\/|$)/;
+// an archived version inside a language: /inventag-aws/<locale>/docs/X.Y.Z/ (the real folders have no "v"; "vX.Y.Z" is accepted too)
+const LOCALE_ARCHIVED = /^\/inventag-aws\/[\w-]+\/docs\/v?\d+\.\d+\.\d+(\/|$)/;
 // Pages that are not content (no h1/meta requirements)
 const NON_CONTENT = /^\/inventag-aws\/(404|search)$/;
 
