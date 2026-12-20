@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-LANGS = (None, "es", "fr", "zh-Hans", "zh-Hant")
+LANGS = (None, "es", "fr", "zh-Hans", "zh-Hant", "ja")
 SCAN_LINES = [
     "`Exit code 3: the template's tag policy found violations (fail_on_tag_violations); this code comes before the policy check's code.`",
     "`Exit code 4: a security group rule is at or above --risk-threshold; this code comes before the policy check's code.`",
@@ -22,6 +22,7 @@ OUT_SCAN = {
     "fr": "Lors d’une analyse avec `--policy`, la dernière ligne donne le code de sortie de l’analyse : 7 quand un constat a échoué à la gravité de `--policy-fail-on` ou au-dessus (une analyse ne sort jamais avec 8 ; seul `inventag policy check` donne 8). 3, 4, 5 et 6 gardent leur sens et l’emportent quand ils s’appliquent ; la ligne est alors l’une de celles-ci :",
     "zh-Hans": "在使用 `--policy` 的扫描中，最后一行给出扫描的退出码：当某个发现项在 `--policy-fail-on` 或更高的严重程度上失败时为 7（扫描从不以 8 退出；只有 `inventag policy check` 会给出 8）。3、4、5 和 6 保持其含义，并在适用时优先；此时最后一行是以下之一：",
     "zh-Hant": "在使用 `--policy` 的掃描中，最後一行給出掃描的結束代碼：當某個發現項在 `--policy-fail-on` 或更高的嚴重程度上失敗時為 7（掃描從不以 8 退出；只有 `inventag policy check` 會給出 8）。3、4、5 和 6 保持其含義，並在適用時優先；此時最後一行是以下之一：",
+    "ja": "`--policy` を使ったスキャンでは、最後の行はスキャンが終了するコードを示します：`--policy-fail-on` 以上で失敗した検出結果があれば 7 です（スキャンが 8 で終了することはなく、8 になるのは `inventag policy check` だけです）。3、4、5、6 はその意味を保ち、当てはまる場合は優先されます。その場合、行は次のいずれかになります。",
 }
 TPL_PATTERN = {
     None: "A regular expression that can take very long to match (a repeated group whose length varies, or two repeats with nothing fixed between them) is a problem; see [Policy files](./policy-files.md).",
@@ -29,6 +30,7 @@ TPL_PATTERN = {
     "fr": "Une expression régulière qui peut mettre très longtemps à correspondre (un groupe répété dont la longueur varie, ou deux répétitions sans rien de fixe entre elles) est un problème ; voir [Fichiers de politiques](./policy-files.md).",
     "zh-Hans": "可能需要很长时间才能匹配的正则表达式（长度可变的重复组，或两个重复之间没有固定内容）算作问题；见[策略文件](./policy-files.md)。",
     "zh-Hant": "可能需要很長時間才能匹配的正規表示式（長度可變的重複組，或兩個重複之間沒有固定內容）算作問題；見[策略檔案](./policy-files.md)。",
+    "ja": "一致に非常に長い時間がかかりうる正規表現（長さが変わる繰り返しのグループや、間に固定の内容がない 2 つの繰り返し）は問題になります。[ポリシーファイル](./policy-files.md)を参照してください。",
 }
 
 

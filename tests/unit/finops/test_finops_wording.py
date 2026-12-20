@@ -15,7 +15,7 @@ from tests.unit.finops import test_checks_rules as rules
 
 REPO = Path(__file__).resolve().parents[3]
 BANNED = re.compile(r"\b(savings?|waste|wasted|wasteful|compliant)\b", re.I)
-LOCALES = ("es", "fr", "zh-Hans", "zh-Hant")
+LOCALES = ("es", "fr", "zh-Hans", "zh-Hant", "ja")
 
 
 def sources():

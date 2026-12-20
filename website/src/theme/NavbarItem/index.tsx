@@ -5,7 +5,7 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {useAddressLocale} from '@site/src/address/addressLocale';
 
 /**
- * Navbar labels and links of the 404 page under /fr/, /es/, /zh-Hans/, /zh-Hant/.
+ * Navbar labels and links of the 404 page under /fr/, /es/, /zh-Hans/, /zh-Hant/, /ja/.
  * That page is the English build's 404.html (see src/address/addressLocale.tsx). Once
  * Root has loaded the navbar.json of the address's language, the labels are read
  * from it and the internal links point at that language's routes as plain links

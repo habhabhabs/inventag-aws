@@ -42,6 +42,15 @@ def test_assembles_english_at_the_root_and_the_locale_under_its_name(tmp_path):
     assert (out / "docs" / "x.html").is_file()
 
 
+def test_assembles_japanese_under_its_name(tmp_path):
+    en = _site(tmp_path / "en", "en", "/inventag-aws/")
+    ja = _site(tmp_path / "ja", "ja", "/inventag-aws/ja/")
+    out = tmp_path / "out"
+    done = _run("--en", en, "--locale", f"ja={ja}", "--out", out)
+    assert done.returncode == 0, done.stderr
+    assert 'lang="ja"' in (out / "ja" / "index.html").read_text()
+
+
 def test_refuses_a_locale_built_without_its_base_path(tmp_path):
     en = _site(tmp_path / "en", "en", "/inventag-aws/")
     fr = _site(tmp_path / "fr", "fr", "/inventag-aws/")

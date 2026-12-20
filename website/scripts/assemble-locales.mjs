@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Assemble the site the way `docusaurus build` (all locales) lays it out, from
- * one build per locale, so a machine that cannot hold all five builds in memory
+ * one build per locale, so a machine that cannot hold all six builds in memory
  * can still check the real paths (L-04):
  *
  *   build/                 the English build (base /inventag-aws/)
@@ -23,7 +23,7 @@ import path from 'node:path';
 import url from 'node:url';
 
 export const BASE = '/inventag-aws/';
-export const LOCALES = ['zh-Hans', 'zh-Hant', 'es', 'fr'];
+export const LOCALES = ['zh-Hans', 'zh-Hant', 'es', 'fr', 'ja'];
 
 /** Problems with a locale build folder (an empty list means it can be assembled). */
 export function inspectBuild(dir, locale) {

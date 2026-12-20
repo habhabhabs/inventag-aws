@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-LANGS = (None, "es", "fr", "zh-Hans", "zh-Hant")
+LANGS = (None, "es", "fr", "zh-Hans", "zh-Hant", "ja")
 cli_main = importlib.import_module("inventag.cli.main")
 
 OUT_EXIT = {
@@ -18,6 +18,7 @@ OUT_EXIT = {
     "fr": "- `summary.exit_code` vaut 0, 7 ou 8 avec `inventag policy check`. Lors d’une analyse, c’est le code de sortie de l’analyse : 0, 3, 4, 5, 6 ou 7 (5, 6, 3 et 4 passent avant 7), et la dernière ligne du texte dit la même chose.",
     "zh-Hans": "- 使用 `inventag policy check` 时，`summary.exit_code` 是 0、7 或 8。在扫描中，它是扫描的退出码：0、3、4、5、6 或 7（5、6、3 和 4 优先于 7），文本的最后一行也给出同一个退出码。",
     "zh-Hant": "- 使用 `inventag policy check` 時，`summary.exit_code` 是 0、7 或 8。在掃描中，它是掃描的結束代碼：0、3、4、5、6 或 7（5、6、3 和 4 優先於 7），文字的最後一行也給出同一個結束代碼。",
+    "ja": "- `summary.exit_code` は、`inventag policy check` では 0、7、8 のいずれかです。スキャンでは、スキャンが終了するコード：0、3、4、5、6、7 のいずれかで（5、6、3、4 は 7 より優先されます）、テキストの最後の行も同じことを示します。",
 }
 CLI_SUMMARY_OLD = {
     None: "a text summary is printed",
@@ -25,6 +26,7 @@ CLI_SUMMARY_OLD = {
     "fr": "un résumé en texte est affiché",
     "zh-Hans": "打印文字摘要",
     "zh-Hant": "列印文字摘要",
+    "ja": "テキストの概要が表示され",
 }
 CLI_SUMMARY = {
     None: "a summary is printed (the counts of each policy, the fails by severity and the first 10 findings; `-v` prints every finding, and the files always hold all of them)",
@@ -32,6 +34,7 @@ CLI_SUMMARY = {
     "fr": "un résumé est affiché (les comptes de chaque politique, les échecs par gravité et les 10 premiers constats ; `-v` affiche tous les constats, et les fichiers les contiennent toujours tous)",
     "zh-Hans": "打印摘要（每个策略的计数、按严重程度统计的失败数以及前 10 条发现项；`-v` 会打印全部发现项，文件中总是包含全部发现项）",
     "zh-Hant": "列印摘要（每個策略的計數、按嚴重程度統計的失敗數以及前 10 條發現項；`-v` 會列印全部發現項，檔案中總是包含全部發現項）",
+    "ja": "概要（各ポリシーの件数、重大度ごとの失敗数、最初の 10 件の検出結果。`-v` ではすべての検出結果を表示し、ファイルには常にすべてが入ります）が表示され",
 }
 
 

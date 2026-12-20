@@ -1,5 +1,5 @@
 """Docs claims of v1.5.3 (the readable ``--create-html`` layout): the
-sentences on the outputs page that the code decides, in all five languages.
+sentences on the outputs page that the code decides, in all six languages.
 
 The behaviours are proven in ``test_html_report.py`` and
 ``test_html_report_cli.py``; this file keeps the pages true to the code.
@@ -13,7 +13,7 @@ import pytest
 from inventag.reporting import html_report
 
 ROOT = Path(__file__).resolve().parents[2]
-LOCALES = ["en", "es", "fr", "zh-Hans", "zh-Hant"]
+LOCALES = ["en", "es", "fr", "zh-Hans", "zh-Hant", "ja"]
 
 
 def _page(locale, name):

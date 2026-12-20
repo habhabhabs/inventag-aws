@@ -143,7 +143,7 @@ El archivo JSON:
 }
 ```
 
-[Descargar el JSON de cumplimiento de etiquetas de ejemplo](pathname:///inventag-aws/downloads/tag-compliance-sample.json) (9 KB, datos de ejemplo)
+[Descargar el JSON de cumplimiento de etiquetas de ejemplo](pathname:///downloads/tag-compliance-sample.json) (9 KB, datos de ejemplo)
 
 ## Siguientes pasos {#next-steps}
 

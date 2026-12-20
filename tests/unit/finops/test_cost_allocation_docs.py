@@ -1,11 +1,11 @@
-"""Docs of --finops-cost-allocation in five languages (security review F3)."""
+"""Docs of --finops-cost-allocation in six languages (security review F3)."""
 
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 PAGES = [REPO / "docs"] + [
     REPO / "website" / "translations" / loc / "docs"
-    for loc in ("es", "fr", "zh-Hans", "zh-Hant")
+    for loc in ("es", "fr", "zh-Hans", "zh-Hant", "ja")
 ]
 
 
@@ -29,6 +29,7 @@ def test_the_guide_says_what_a_payer_accounts_tables_can_hold():
             "n’a pas analysés",
             "没有扫描",
             "沒有掃描",
+            "スキャンしなかった",
         )
         assert any(w in part for w in words), docs
 

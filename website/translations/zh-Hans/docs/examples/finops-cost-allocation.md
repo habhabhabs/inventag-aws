@@ -136,7 +136,7 @@ JSON 文件：
 }
 ```
 
-[下载示例标签合规 JSON](pathname:///inventag-aws/downloads/tag-compliance-sample.json)（9 KB，示例数据）
+[下载示例标签合规 JSON](pathname:///downloads/tag-compliance-sample.json)（9 KB，示例数据）
 
 ## 下一步 {#next-steps}
 

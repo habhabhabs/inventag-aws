@@ -9,14 +9,14 @@ import FooterLayout from '@theme/Footer/Layout';
 
 /**
  * GitHub Pages serves one root 404.html for every address, and that file is built
- * in English. On the 404 page under /fr/ (or /es/, /zh-Hans/, /zh-Hant/) the
+ * in English. On the 404 page under /fr/ (or /es/, /zh-Hans/, /zh-Hant/, /ja/) the
  * footer would therefore stay English, because the theme reads the footer text
  * of the build's locale. When the locale in the address differs from the build's
  * locale, this footer loads the footer strings of the locale in the address and
  * points the links at that locale. On every normal page the two locales are the
  * same and the footer is the theme's own.
  */
-const LOCALES = ['zh-Hans', 'zh-Hant', 'es', 'fr'] as const;
+const LOCALES = ['zh-Hans', 'zh-Hant', 'es', 'fr', 'ja'] as const;
 type Messages = Record<string, {message: string}>;
 type Bundle = {footer: Messages; code: Messages};
 
@@ -36,6 +36,10 @@ const LOADERS: Record<string, () => Promise<Bundle>> = {
   fr: async () => ({
     footer: (await import('@site/i18n/fr/docusaurus-theme-classic/footer.json')).default,
     code: (await import('@site/i18n/fr/code.json')).default,
+  }),
+  ja: async () => ({
+    footer: (await import('@site/i18n/ja/docusaurus-theme-classic/footer.json')).default,
+    code: (await import('@site/i18n/ja/code.json')).default,
   }),
 };
 

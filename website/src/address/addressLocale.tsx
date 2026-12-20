@@ -4,12 +4,12 @@ import codeTranslations from '@generated/codeTranslations';
 
 /**
  * GitHub Pages serves one root 404.html (built in English) for every address.
- * Under /fr/, /es/, /zh-Hans/ or /zh-Hant/ the page must still speak that
+ * Under /fr/, /es/, /zh-Hans/, /zh-Hant/ or /ja/ the page must still speak that
  * language. This module reads the locale from the address and loads the
  * translation files the real locale builds already use (code.json and
  * docusaurus-theme-classic/navbar.json). It keeps no second copy of the texts.
  */
-export const LOCALES = ['zh-Hans', 'zh-Hant', 'es', 'fr'] as const;
+export const LOCALES = ['zh-Hans', 'zh-Hant', 'es', 'fr', 'ja'] as const;
 export type Messages = Record<string, {message: string}>;
 export type Bundle = {code: Messages; navbar: Messages; docs: Messages};
 
@@ -33,6 +33,11 @@ const LOADERS: Record<string, () => Promise<Bundle>> = {
     code: (await import('@site/i18n/fr/code.json')).default,
     navbar: (await import('@site/i18n/fr/docusaurus-theme-classic/navbar.json')).default,
     docs: (await import('@site/i18n/fr/docusaurus-plugin-content-docs/current.json')).default,
+  }),
+  ja: async () => ({
+    code: (await import('@site/i18n/ja/code.json')).default,
+    navbar: (await import('@site/i18n/ja/docusaurus-theme-classic/navbar.json')).default,
+    docs: (await import('@site/i18n/ja/docusaurus-plugin-content-docs/current.json')).default,
   }),
 };
 

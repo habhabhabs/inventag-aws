@@ -136,7 +136,7 @@ JSON 檔案：
 }
 ```
 
-[下載範例標籤合規 JSON](pathname:///inventag-aws/downloads/tag-compliance-sample.json)（9 KB，範例資料）
+[下載範例標籤合規 JSON](pathname:///downloads/tag-compliance-sample.json)（9 KB，範例資料）
 
 ## 下一步 {#next-steps}
 

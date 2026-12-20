@@ -1,6 +1,6 @@
 """UX plan U2/U3 (reports/architect-v150-ux-plan.md) and Alex's request of
 24 Nov 2026 21:57 SGT ("Recommend -vv for CICD executions"): the pages state
-the bare run and the levels, in five languages, and every page that
+the bare run and the levels, in six languages, and every page that
 recommends ``-vv`` for CI/CD also says what debug output holds and to restrict
 who can read the job log. The behaviour is proven by test_cli_bare_invocation
 and test_cli_verbosity. The caveat's wording follows the v1.5.0 security review
@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-LANGS = (None, "es", "fr", "zh-Hans", "zh-Hant")
+LANGS = (None, "es", "fr", "zh-Hans", "zh-Hant", "ja")
 
 BARE_LINE = (
     "inventag: error: no option was given, so no scan was started. For the scan "
@@ -25,6 +25,7 @@ CAVEAT = {
     "fr": "Pour les exécutions CI/CD, utilisez `-vv`. La sortie de débogage contient les ID de compte, les ARN, les adresses IP, les valeurs des étiquettes et les corps complets des requêtes et des réponses du SDK AWS. Les secrets sont masqués ; les lacunes connues figurent dans [État des fonctionnalités](../getting-started/status.md#security-notes). Dans un dépôt public, le journal du job est public : utilisez donc `-v` dans ce cas. Ailleurs, limitez qui peut lire le journal du job et ne téléversez pas le journal de débogage comme artefact.",
     "zh-Hans": "在 CI/CD 运行中，请使用 `-vv`。调试输出包含账户 ID、ARN、IP 地址、标签值，以及 AWS SDK 完整的请求和响应正文。机密会被遮盖；已知的缺口列在[功能状态](../getting-started/status.md#security-notes)中。在公开仓库中，作业日志是公开的，因此请在那里使用 `-v`。在其他情况下，请限制谁可以读取作业日志，并且不要把调试日志作为产物上传。",
     "zh-Hant": "在 CI/CD 執行中，請使用 `-vv`。除錯輸出包含帳戶 ID、ARN、IP 地址、標籤值，以及 AWS SDK 完整的請求和回應正文。機密會被遮蓋；已知的缺口列在[功能狀態](../getting-started/status.md#security-notes)中。在公開儲存庫中，作業日誌是公開的，因此請在那裡使用 `-v`。在其他情況下，請限制誰可以讀取作業日誌，並且不要把除錯日誌作為產物上傳。",
+    "ja": "CI/CD での実行では `-vv` を使ってください。デバッグ出力には、アカウント ID、ARN、IP アドレス、タグの値、AWS SDK のリクエストとレスポンスの本文全体が含まれます。シークレットはマスクされます。既知のギャップは[機能の状況](../getting-started/status.md#security-notes)に一覧があります。公開リポジトリではジョブのログも公開されるため、そこでは `-v` を使ってください。それ以外の場所では、ジョブのログを読める人を制限し、デバッグログをアーティファクトとしてアップロードしないでください。",
 }
 RECOMMENDING = ("reference/cli.md", "guides/run-a-scan.md", "guides/run-in-ci.md")
 CI_PAGES = (

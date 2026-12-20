@@ -1,5 +1,5 @@
 """Docs claims of v1.5.1 (``--create-html``): each sentence on the pages that
-the code decides is checked against the code, in all five languages.
+the code decides is checked against the code, in all six languages.
 
 The behaviours themselves are proven in ``test_html_report.py`` (writer) and
 ``test_html_report_cli.py`` (CLI under moto); this file keeps the pages true
@@ -13,7 +13,7 @@ import pytest
 from inventag.reporting import html_report
 
 ROOT = Path(__file__).resolve().parents[2]
-LOCALES = ["en", "es", "fr", "zh-Hans", "zh-Hant"]
+LOCALES = ["en", "es", "fr", "zh-Hans", "zh-Hant", "ja"]
 
 
 def _page(locale, name):
@@ -123,6 +123,7 @@ SETS_NO_CONTENT_TYPE = {
     "fr": "InvenTag ne définit aucun type de contenu lors de l’envoi.",
     "zh-Hans": "InvenTag 上传时不设置内容类型。",
     "zh-Hant": "InvenTag 上傳時不設定內容型別。",
+    "ja": "InvenTag はアップロード時にコンテンツタイプを設定しません。",
 }
 
 

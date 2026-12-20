@@ -62,9 +62,9 @@
  *     jump and a fast flick never leave a waiting element in view
  *   - no table edge cue on a table that does not scroll (820 px); light theme
  *     code blocks have a light body
- *   - tablet header (768, 820 px), five languages: Docs link and language word
+ *   - tablet header (768, 820 px), six languages: Docs link and language word
  *     visible, no overlap, no sideways scroll
- *   - 404 page under /fr/, /es/, /zh-Hans/, /zh-Hant/: html lang and the
+ *   - 404 page under /fr/, /es/, /zh-Hans/, /zh-Hant/, /ja/: html lang and the
  *     version menu label follow the address's language (register X-14)
  * Exit code 1 if anything fails.
  */
@@ -628,8 +628,8 @@ async function siteV2Checks() {
     await ctx.close();
   }
 
-  // 7e. tablet header in five languages
-  for (const locale of ['', '/fr', '/es', '/zh-Hans', '/zh-Hant']) {
+  // 7e. tablet header in six languages
+  for (const locale of ['', '/fr', '/es', '/zh-Hans', '/zh-Hant', '/ja']) {
     for (const w of [768, 820]) {
       const tag = `tablet header ${locale ? locale.slice(1) : 'en'} ${w}px`;
       const ctx = await newContext(browser, {viewport: {width: w, height: 1024}, dpr: 1, mobile: true, theme: 'light'});
@@ -663,7 +663,7 @@ async function siteV2Checks() {
   }
 
   // 7f. X-14: the 404 page under a language path speaks that language
-  for (const locale of ['fr', 'es', 'zh-Hans', 'zh-Hant']) {
+  for (const locale of ['fr', 'es', 'zh-Hans', 'zh-Hant', 'ja']) {
     const tag = `404 /${locale}/ (X-14)`;
     const ctx = await newContext(browser, {viewport: {width: 1440, height: 900}, theme: 'light'});
     const page = await ctx.newPage();

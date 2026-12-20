@@ -121,7 +121,7 @@ Search order (first match wins):
 
 ![standard-bom 範本生成的 Word 報告第一頁：標題、生成日期、摘要專案符號列表，以及按服務列出的資源表（範例資料）](../assets/examples/img/standard-bom-word-page1.png)
 
-[下載範例工作簿](pathname:///inventag-aws/downloads/standard-bom-sample.xlsx)（14 KB，範例資料）和[範例 Word 報告](pathname:///inventag-aws/downloads/standard-bom-sample.docx)（37 KB，範例資料）
+[下載範例工作簿](pathname:///downloads/standard-bom-sample.xlsx)（14 KB，範例資料）和[範例 Word 報告](pathname:///downloads/standard-bom-sample.docx)（37 KB，範例資料）
 
 ### executive-summary {#executive-summary}
 

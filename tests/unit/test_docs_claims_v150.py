@@ -1,7 +1,7 @@
 """Docs claims of v1.5.0 (package P8b): the pages equal the code.
 
 Each test names the page and the sentence it protects. They read the English
-pages and, where a claim is a number or a command, the four translations too.
+pages and, where a claim is a number or a command, the five translations too.
 """
 
 import importlib
@@ -18,7 +18,7 @@ cli_main = importlib.import_module("inventag.cli.main")
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs"
-LANGS = ("es", "fr", "zh-Hans", "zh-Hant")
+LANGS = ("es", "fr", "zh-Hans", "zh-Hant", "ja")
 POLICY_COMMANDS = ("validate", "list", "schema", "test", "check", "explain", "lock")
 
 

@@ -1,7 +1,7 @@
 """The release runbook (docs/development/release-runbook.md) and its rules.
 
 Every rule R1, R2, ... in the runbook's table names the tests that prove it.
-The first group checks that each named test exists, in English and in the four
+The first group checks that each named test exists, in English and in the five
 translations. The other groups are the proofs that live in this file: they
 run steps of release.yml (read from the workflow file) with stand-ins for
 ``gh`` and ``semver``, and read the committed translation files.
@@ -19,7 +19,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNBOOK = ROOT / "docs" / "development" / "release-runbook.md"
-LOCALES = ("zh-Hans", "zh-Hant", "es", "fr")
+LOCALES = ("zh-Hans", "zh-Hant", "es", "fr", "ja")
 RELEASE_WORKFLOW = ROOT / ".github" / "workflows" / "release.yml"
 DOCS_VERSIONING = ROOT / ".github" / "workflows" / "release-docs-versioning.yml"
 
@@ -280,7 +280,13 @@ def test_docs_versioning_commits_the_current_json_labels():
     assert package["scripts"]["prebuild"] == "node scripts/sync-i18n.mjs"
 
 
-CURRENT_WORD = {"zh-Hans": "当前", "zh-Hant": "目前", "es": "actual", "fr": "actuelle"}
+CURRENT_WORD = {
+    "zh-Hans": "当前",
+    "zh-Hant": "目前",
+    "es": "actual",
+    "fr": "actuelle",
+    "ja": "最新",
+}
 
 
 @pytest.mark.parametrize("locale", sorted(CURRENT_WORD))
@@ -301,7 +307,7 @@ def test_committed_current_labels_name_a_released_version(locale):
     word = CURRENT_WORD[locale]
     match = re.fullmatch(
         r"v(\d+\.\d+\.\d+)"
-        + (f"（{word}）" if locale.startswith("zh") else f" \\({word}\\)"),
+        + (f"（{word}）" if locale.startswith(("zh", "ja")) else f" \\({word}\\)"),
         label,
     )
     assert match, label

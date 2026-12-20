@@ -1,0 +1,67 @@
+---
+title: InvenTag ドキュメント
+description: InvenTag は、AWS アカウント内のリソースを一覧にし、タグをチェックして、Excel と Word のレポートを作成するオープンソースの Python コマンドラインツールです。
+sidebar_position: 1
+slug: /
+---
+
+# InvenTag ドキュメント
+
+InvenTag は、Python で書かれた無料のオープンソース（MIT）のコマンドラインツールです。1 つまたは複数の AWS アカウントを指定すると、見つかったリソースを一覧にし、タグをチェックして、その結果を Excel ブックと Word 文書として書き出します。AWS コンソールを開かない人にもそのまま渡せます。
+
+この一覧を **部品表（BOM、bill of materials）** と呼びます。何を動かしているか、どこで動いているか、誰が所有しているか、どのようにタグ付けされているかをまとめたものです。
+
+![InvenTag のワードマーク](/img/logo-wordmark.svg#gh-light-mode-only)![InvenTag のワードマーク](/img/logo-wordmark-dark.svg#gh-dark-mode-only)
+
+## はじめに {/* #start-here */}
+
+<CardGroup cols={2}>
+  <Card title="クイックスタート" icon="rocket" href="/docs/getting-started/quick-start">
+    1 つのアカウントをスキャンし、10 分ほどで Excel と Word のレポートを開けます。
+  </Card>
+  <Card title="InvenTag のインストール" icon="download" href="/docs/getting-started/installation">
+    pip または pipx でインストールし、AWS 認証情報を接続します。
+  </Card>
+  <Card title="InvenTag とは" icon="info" href="/docs/getting-started/introduction">
+    できることとできないことを 1 ページで。
+  </Card>
+  <Card title="機能の状況" icon="check" href="/docs/getting-started/status">
+    現在動作する機能と、既知の制限。
+  </Card>
+  <Card title="テンプレート" icon="layers" href="/docs/templates">
+    小さな YAML ファイルで、レポートレイアウトやタグポリシーを再利用します。
+  </Card>
+  <Card title="使用例" icon="terminal" href="/docs/examples">
+    よくある作業のための、コピーしてそのまま使えるレシピ。
+  </Card>
+  <Card title="コマンドラインリファレンス" icon="book" href="/docs/reference/cli">
+    すべてのフラグ、ファイル形式、IAM 権限。
+  </Card>
+  <Card title="用語集" icon="help" href="/docs/reference/glossary">
+    このドキュメントで使う用語のわかりやすい説明。
+  </Card>
+</CardGroup>
+
+## 試してみる {/* #try-it */}
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install inventag-aws
+inventag --template standard-bom --create-excel --account-regions us-east-1
+```
+
+InvenTag は [PyPI](https://pypi.org/project/inventag-aws/) で公開されています。ソースから実行する場合は、[インストール](./getting-started/installation.md)を参照してください。
+
+InvenTag は現在の AWS 認証情報を使い、ブックを `bom_output/` に書き出します。読み取り専用の ID を与えてください。[読み取り専用アクセスを設定する](./guides/read-only-access.md)を参照してください。
+
+## ヘルプ {/* #get-help */}
+
+- バグの報告や機能のリクエストは [GitHub Issues](https://github.com/habhabhabs/inventag-aws/issues) へどうぞ。
+- 質問は [GitHub Discussions](https://github.com/habhabhabs/inventag-aws/discussions) でどうぞ。
+- セキュリティの問題は、[セキュリティ](./security/index.md)のページに書かれた方法で報告してください。
+
+InvenTag は [MIT ライセンス](https://github.com/habhabhabs/inventag-aws/blob/main/LICENSE)で公開されています。
+
+---
+
+*AWS は Amazon.com, Inc. またはその関連会社の商標です。InvenTag は独立したプロジェクトであり、Amazon Web Services との提携、承認、後援の関係はありません。*
