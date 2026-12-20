@@ -45,6 +45,11 @@ def _site(tmp_path):
         build / "ja" / "docs" / "v1.0.0" / "index.html",
         '<a href="/inventag-aws/ja/docs/v1.0.0/gone">g</a>',
     )
+    # the real archive folders have no "v": /<locale>/docs/1.0.0/
+    _page(
+        build / "ja" / "docs" / "1.0.0" / "index.html",
+        '<a href="/inventag-aws/ja/docs/1.0.0/gone">g</a>',
+    )
     return build
 
 
@@ -84,6 +89,12 @@ def test_archived_locale_versions_stay_out_of_the_errors(tmp_path):
     result = _check(_site(tmp_path), {"strictLocales": True})
     assert not [e for e in result["errors"] if "/docs/v1.0.0" in e]
     assert any("/ja/docs/v1.0.0/gone" in a for a in result["archived"])
+
+
+def test_archive_folders_without_a_v_stay_out_of_the_errors(tmp_path):
+    result = _check(_site(tmp_path), {"strictLocales": True})
+    assert not [e for e in result["errors"] if "/docs/1.0.0" in e]
+    assert any("/ja/docs/1.0.0/gone" in a for a in result["archived"])
 
 
 def test_strict_locales_can_name_the_languages(tmp_path):
