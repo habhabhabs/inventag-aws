@@ -67,6 +67,7 @@ jobs:
           tests/unit/test_secret_field_sweep.py \
           tests/unit/test_v150_p9_carryover.py \
           tests/unit/test_v152_botocore_14419_denials.py \
+          tests/unit/test_v155_botocore_14423_denials.py \
           tests/unit/test_review_security_guard.py \
           tests/unit/test_read_only_guard*.py \
           tests/unit/test_security_read_only_guard.py \
