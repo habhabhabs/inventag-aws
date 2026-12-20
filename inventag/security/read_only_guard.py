@@ -317,6 +317,31 @@ DENIED_OPERATIONS: FrozenSet[Tuple[str, str]] = frozenset(
         # v1.5.5: new in botocore 1.45.5. Attack and remediation code, a
         # script URL.
         ("continuum", "BatchGetPentestFindings"),
+        # v1.5.5: missed earlier; in botocore 1.44.19 already, so v1.5.4 and
+        # earlier allowed them. One-time codes, a device unlock code, a data key.
+        ("securityagent", "ListActorMessages"),
+        ("snowball", "GetJobUnlockCode"),
+        ("customer-profiles", "GetUploadJobPath"),
+        # v1.5.5: missed earlier. Attack and remediation code, artifact and
+        # message bodies.
+        ("securityagent", "BatchGetFindings"),
+        ("continuum", "GetCodeIssueArtifact"),
+        ("mailmanager", "GetArchiveMessageContent"),
+        # v1.5.5: missed earlier. Every answer is a presigned or preview URL.
+        ("mailmanager", "GetArchiveMessage"),
+        ("invoicing", "GetInvoicePDF"),
+        ("amplify", "GetArtifactUrl"),
+        ("lex-models", "GetExport"),
+        ("lexv2-models", "GetTestExecutionArtifactsUrl"),
+        ("qconnect", "GetContent"),
+        ("wisdom", "GetContent"),
+        ("imagebuilder", "GetMarketplaceResource"),
+        ("elbv2", "GetTrustStoreCaCertificatesBundle"),
+        ("elbv2", "GetTrustStoreRevocationContent"),
+        ("snowball", "GetJobManifest"),
+        ("snowball", "GetSoftwareUpdates"),
+        ("socialmessaging", "ListWhatsAppFlowAssets"),
+        ("socialmessaging", "GetWhatsAppFlowPreview"),
     }
 )
 
