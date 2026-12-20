@@ -70,6 +70,8 @@ and offer tokens (v1.3.1)                 Cryptography, EC2, Bedrock
 ``Code.Location``                         Lambda GetFunction (presigned code URL)
 ``value`` of an API key (``id`` +         API Gateway GetApiKeys
 ``enabled`` + ``value``)
+``agreementUrl`` (v1.5.5)                 End User Messaging agreements (presigned
+                                          URL of the agreement document)
 names ending in password, passwd,         RDS/Redshift/DocumentDB master passwords,
 secret string/binary, secret access key,  Cognito client secrets, FSx, MSK, Storage
 client/shared secret, private key,        Gateway CHAP secrets, Amplify basic auth,
@@ -158,6 +160,9 @@ SECRET_VALUE_KEYS = frozenset(
         "s3objecturl",
         "authorizationurl",
         "oauthauthorizationurl",
+        # v1.5.5: botocore 1.44.23, endusermessaging. A presigned URL for an
+        # agreement document (1 hour). No other service uses the name.
+        "agreementurl",
     }
 )
 # Normalised names that END like this are secret too (DbPassword, api_key...).

@@ -31,7 +31,9 @@ Allowlist rules (see :meth:`ReadOnlyGuard.evaluate`):
 4. A few read operations return secrets only when asked to with a parameter
    (``apigateway:GetApiKey(s)`` with ``includeValue(s)``,
    ``ec2:DescribeInstanceAttribute`` for ``userData``,
-   ``datazone:GetConnection`` with ``withSecret``); those parameter values
+   ``datazone:GetConnection`` with ``withSecret``,
+   ``endusermessaging:GetAgreementAcceptance`` with ``includeAgreement``);
+   those parameter values
    are blocked (:data:`DENIED_PARAMETERS`), also in a presigned URL.
 5. Methods that sign a request locally without calling AWS
    (``generate_presigned_url``, ``generate_presigned_post``, RDS/DSQL auth
@@ -299,6 +301,22 @@ DENIED_OPERATIONS: FrozenSet[Tuple[str, str]] = frozenset(
         # They answer with stored conversation events.
         ("opensearchmemory", "GetEvent"),
         ("opensearchmemory", "BatchGetEvent"),
+        # v1.5.5: new in botocore 1.44.23. Answer with a presigned URL
+        # (agreementUrl, 1 hour; a download URL, 15 minutes).
+        ("endusermessaging", "GetAgreement"),
+        ("partnercentral-account", "GetBusinessPlanAttachment"),
+        # v1.5.5: new in botocore 1.44.23. Returns a document body (the
+        # e-invoice as an XML string).
+        ("invoicing", "GetEinvoiceDocument"),
+        # v1.5.5: new in botocore 1.45.5. One-time codes and verification
+        # links in message bodies; sign-in values and header values of test
+        # accounts.
+        ("continuum", "ListPentestActorMessages"),
+        ("continuum", "BatchGetPentestJobs"),
+        ("continuum", "BatchGetPentests"),
+        # v1.5.5: new in botocore 1.45.5. Attack and remediation code, a
+        # script URL.
+        ("continuum", "BatchGetPentestFindings"),
     }
 )
 
@@ -312,6 +330,10 @@ DENIED_PARAMETERS: Dict[Tuple[str, str], Dict[str, FrozenSet[str]]] = {
     ("ec2", "DescribeInstanceAttribute"): {"Attribute": frozenset({"userdata"})},
     # The connection's credentials (connectionCredentials).
     ("datazone", "GetConnection"): {"withSecret": frozenset({"true"})},
+    # v1.5.5: the agreement with a presigned URL for its document (agreementUrl).
+    ("endusermessaging", "GetAgreementAcceptance"): {
+        "includeAgreement": frozenset({"true"})
+    },
 }
 
 # Client methods that sign locally (no AWS call) -> how to name the operation
