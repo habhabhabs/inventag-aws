@@ -29,6 +29,12 @@ botocore 1.45.5 (the newest SDK on 20 Dec 2026, run by the early-warning job):
 allowed: AWS documents their answers as not holding the URL. REVIEWED in
 ``test_v150_p9_carryover.py`` is not changed.
 
+Section 7 of the ruling (security review F1 and F2) adds twenty operations
+that earlier releases missed (DENIED_MISSED): message bodies with one-time
+codes, a device unlock code, a data key, attack and remediation code, artifact
+and stored email bodies, and operations whose every answer is a presigned or
+preview URL. They are in botocore 1.44.19 already.
+
 InvenTag calls none of the refused operations.
 """
 
@@ -59,7 +65,34 @@ DENIED_14505 = [
     ("continuum", "BatchGetPentests"),
     ("continuum", "BatchGetPentestFindings"),
 ]
-DENIED = DENIED_14423 + DENIED_14505
+# Architect ruling section 7 (security review F1 and F2): missed earlier. All
+# are in botocore 1.44.19 already, so v1.5.4 and earlier allowed them.
+DENIED_MISSED = [
+    # One-time codes, a device unlock code, a data key.
+    ("securityagent", "ListActorMessages"),
+    ("snowball", "GetJobUnlockCode"),
+    ("customer-profiles", "GetUploadJobPath"),
+    # Attack and remediation code, artifact and message bodies.
+    ("securityagent", "BatchGetFindings"),
+    ("continuum", "GetCodeIssueArtifact"),
+    ("mailmanager", "GetArchiveMessageContent"),
+    # Every answer is a presigned or preview URL.
+    ("mailmanager", "GetArchiveMessage"),
+    ("invoicing", "GetInvoicePDF"),
+    ("amplify", "GetArtifactUrl"),
+    ("lex-models", "GetExport"),
+    ("lexv2-models", "GetTestExecutionArtifactsUrl"),
+    ("qconnect", "GetContent"),
+    ("wisdom", "GetContent"),
+    ("imagebuilder", "GetMarketplaceResource"),
+    ("elbv2", "GetTrustStoreCaCertificatesBundle"),
+    ("elbv2", "GetTrustStoreRevocationContent"),
+    ("snowball", "GetJobManifest"),
+    ("snowball", "GetSoftwareUpdates"),
+    ("socialmessaging", "ListWhatsAppFlowAssets"),
+    ("socialmessaging", "GetWhatsAppFlowPreview"),
+]
+DENIED = DENIED_14423 + DENIED_14505 + DENIED_MISSED
 
 # Inventory reads of the same services: still allowed.
 NEIGHBOURS = [
@@ -73,6 +106,25 @@ NEIGHBOURS = [
     ("continuum", "ListPentests"),
     ("continuum", "ListPentestJobs"),
     ("continuum", "ListPentestFindings"),
+    # Neighbours of the section 7 denials.
+    ("securityagent", "ListFindings"),
+    ("securityagent", "ListPentests"),
+    ("securityagent", "BatchGetPentestJobs"),
+    ("securityagent", "BatchGetPentests"),
+    ("continuum", "GetCodeFinding"),
+    ("continuum", "GetCodeIssue"),
+    ("mailmanager", "GetArchiveExport"),
+    ("mailmanager", "GetArchiveSearchResults"),
+    ("qconnect", "GetContentSummary"),
+    ("wisdom", "GetContentSummary"),
+    ("snowball", "DescribeJob"),
+    ("snowball", "ListJobs"),
+    ("elbv2", "DescribeTrustStores"),
+    ("amplify", "GetApp"),
+    ("lexv2-models", "DescribeBot"),
+    ("imagebuilder", "GetImage"),
+    ("customer-profiles", "GetUploadJob"),
+    ("socialmessaging", "GetWhatsAppFlow"),
 ]
 
 ACCEPTANCE = {"acceptanceId": "acc-123"}
@@ -85,12 +137,19 @@ def _operations(service):
     return frozenset(session.get_service_model(service).operation_names)
 
 
+def _older_than_the_lock():
+    version = tuple(int(p) for p in botocore.__version__.split(".")[:3])
+    return version < (1, 44, 19)
+
+
 def _skip_if_absent(service, operation):
     if not _operations(service):
         pytest.skip("the installed botocore lacks the service (the floor, 1.35.0)")
     if operation not in _operations(service):
         if service == "continuum":
             pytest.skip("the continuum pentest operations are new in botocore 1.45.5")
+        if _older_than_the_lock():
+            pytest.skip("the installed botocore is older than 1.44.19 (the floor job)")
         pytest.fail(f"{service}:{operation} is not in botocore {botocore.__version__}")
 
 
@@ -166,7 +225,11 @@ def test_the_guard_docstring_names_the_parameter_rule():
     assert "``includeAgreement``" in rule4
 
 
-def test_validate_operations_prints_blocked_for_the_seven():
+def test_v155_denies_twenty_seven_operations():
+    assert len(DENIED) == len(set(DENIED)) == 27
+
+
+def test_validate_operations_prints_blocked_for_the_twenty_seven():
     names = [f"{s}:{o}" for s, o in DENIED]
     ok, lines = safety.validate_operations(names)
     assert ok is False

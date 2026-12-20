@@ -315,6 +315,10 @@ ADDED_AFTER_BOTOCORE_FLOOR = frozenset(
         ("continuum", "BatchGetPentestJobs"),
         ("continuum", "BatchGetPentests"),
         ("continuum", "BatchGetPentestFindings"),
+        # v1.5.5 (architect ruling section 7): in botocore 1.44.19, not in the
+        # floor's model of the service.
+        ("customer-profiles", "GetUploadJobPath"),
+        ("imagebuilder", "GetMarketplaceResource"),
     }
 )
 
