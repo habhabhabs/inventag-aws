@@ -12,11 +12,13 @@ the flag is unchanged; the changelog lists it under Added.
 
 ### Security
 
-- The read-only guard now refuses these operations by name. They are new in
-  AWS SDK botocore 1.44.23. `endusermessaging:GetAgreement` and
+- The read-only guard now refuses these operations by name. AWS SDK botocore
+  1.44.23 has them and 1.44.19, the SDK of v1.5.4's packaged builds, does
+  not. `endusermessaging:GetAgreement` and
   `partnercentral-account:GetBusinessPlanAttachment` answer with a presigned
   URL. `invoicing:GetEinvoiceDocument` returns an e-invoice document.
-- Also refused, new in botocore 1.45.5: `continuum:ListPentestActorMessages`
+- Also refused, in botocore 1.45.5 and not in 1.44.23:
+  `continuum:ListPentestActorMessages`
   (message bodies with one-time codes), `continuum:BatchGetPentestJobs` and
   `continuum:BatchGetPentests` (sign-in values of test accounts) and
   `continuum:BatchGetPentestFindings` (attack and remediation code, a script
