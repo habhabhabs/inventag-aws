@@ -136,11 +136,18 @@ def test_every_parameter_rule_applies_to_a_presigned_url():
             "Attribute": "userData",
         },
         ("datazone", "GetConnection"): {**CONNECTION, "withSecret": True},
+        # v1.5.5
+        ("endusermessaging", "GetAgreementAcceptance"): {
+            "acceptanceId": "acc-123",
+            "includeAgreement": True,
+        },
     }
     assert set(examples) == set(DENIED_PARAMETERS)
     for (service, operation), params in examples.items():
         if operation == "GetConnection" and not HAS_GET_CONNECTION:
             continue  # the rule stays in the table; the call needs the method
+        if service not in botocore.session.get_session().get_available_services():
+            continue  # endusermessaging: not in the floor (1.35.0)
         client = _client(service)
         method = {v: k for k, v in client.meta.method_to_api_mapping.items()}[operation]
         with pytest.raises(ReadOnlyViolationError):

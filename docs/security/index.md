@@ -33,7 +33,9 @@ maintainer for a private channel.
   `cloudformation:GetTemplate` or `ec2:GetLaunchTemplateData`. It also blocks
   allowed operations when a parameter asks for a secret (API keys with
   `includeValue`, `ec2:DescribeInstanceAttribute` for `userData`,
-  `datazone:GetConnection` with `withSecret`), also in a presigned URL, and it
+  `datazone:GetConnection` with `withSecret`,
+  `endusermessaging:GetAgreementAcceptance` with `includeAgreement`), also in
+  a presigned URL, and it
   checks presigned URLs and database auth tokens, which are signed without a
   call to AWS. It also blocks reads that hand out a signed URL, a file or
   document body, command output or a stored definition with secrets (for

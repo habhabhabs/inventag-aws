@@ -32,7 +32,8 @@ mainteneur un canal privé.
   `cloudformation:GetTemplate` ou `ec2:GetLaunchTemplateData`. Elle bloque aussi des
   opérations autorisées quand un paramètre demande un secret (clés d’API avec
   `includeValue`, `ec2:DescribeInstanceAttribute` pour `userData`,
-  `datazone:GetConnection` avec `withSecret`), y compris dans une URL présignée, et elle vérifie
+  `datazone:GetConnection` avec `withSecret`,
+  `endusermessaging:GetAgreementAcceptance` avec `includeAgreement`), y compris dans une URL présignée, et elle vérifie
   les URL présignées et les jetons d’authentification de base de données, qui sont
   signés sans appel à AWS. Elle bloque aussi les lectures qui fournissent une URL
   signée, le corps d’un fichier ou d’un document, la sortie d’une commande ou une

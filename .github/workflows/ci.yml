@@ -201,6 +201,7 @@ jobs:
           tests/unit/test_unmasked_secret_fields_never_read.py \
           tests/unit/test_secret_values_never_written.py \
           tests/unit/test_v152_botocore_14419_denials.py \
+          tests/unit/test_v155_botocore_14423_denials.py \
           tests/unit/test_v131_masking_names.py \
           tests/unit/test_security_redaction.py \
           tests/unit/test_guard_block_visible.py \

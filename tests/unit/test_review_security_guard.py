@@ -309,6 +309,16 @@ ADDED_AFTER_BOTOCORE_FLOOR = frozenset(
         ("opensearchmemory", "SearchMemories"),
         ("opensearchmemory", "SearchEvents"),
         ("connecthealth", "GetMedicalCodingJob"),
+        # v1.5.5: botocore 1.45.5. The continuum service of 1.44.23 (the lock
+        # file) lacks them; the floor lacks the service.
+        ("continuum", "ListPentestActorMessages"),
+        ("continuum", "BatchGetPentestJobs"),
+        ("continuum", "BatchGetPentests"),
+        ("continuum", "BatchGetPentestFindings"),
+        # v1.5.5 (architect ruling section 7): in botocore 1.44.19, not in the
+        # floor's model of the service.
+        ("customer-profiles", "GetUploadJobPath"),
+        ("imagebuilder", "GetMarketplaceResource"),
     }
 )
 
