@@ -27,6 +27,26 @@ the flag is unchanged; the changelog lists it under Added.
 - A field named `agreementUrl` is masked in reports, snapshots and logs.
   `endusermessaging:ListAgreements` and `ListAgreementAcceptances` stay
   allowed; AWS documents their answers as not holding the URL.
+- Also refused: operations that earlier releases missed. They are in botocore
+  1.44.19 already, so v1.5.4 and earlier allowed them.
+  `securityagent:ListActorMessages` (message bodies with one-time codes),
+  `snowball:GetJobUnlockCode` (the unlock code of a device),
+  `customer-profiles:GetUploadJobPath` (a presigned upload URL and a data
+  key), `securityagent:BatchGetFindings` (attack and remediation code, a
+  script URL), `continuum:GetCodeIssueArtifact` (artifact bodies),
+  `mailmanager:GetArchiveMessageContent` (the text of a stored email), and
+  these, which answer with a presigned or preview URL:
+  `mailmanager:GetArchiveMessage`, `invoicing:GetInvoicePDF`,
+  `amplify:GetArtifactUrl`, `lex-models:GetExport`,
+  `lexv2-models:GetTestExecutionArtifactsUrl`, `qconnect:GetContent`,
+  `wisdom:GetContent`, `imagebuilder:GetMarketplaceResource`,
+  `elbv2:GetTrustStoreCaCertificatesBundle`,
+  `elbv2:GetTrustStoreRevocationContent`, `snowball:GetJobManifest`,
+  `snowball:GetSoftwareUpdates`, `socialmessaging:ListWhatsAppFlowAssets`
+  and `socialmessaging:GetWhatsAppFlowPreview`.
+- Still allowed, for a later release to decide: some operations that answer
+  with a record that holds a presigned URL, for example `snowball:DescribeJob`,
+  `devicefarm:ListArtifacts` and `qconnect:GetMessageTemplate`.
 - InvenTag calls none of the refused operations. `--validate-operations`
   prints BLOCKED for them.
 

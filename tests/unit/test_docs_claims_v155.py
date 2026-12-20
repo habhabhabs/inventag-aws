@@ -102,3 +102,18 @@ def test_the_changelog_names_the_locked_versions():
     for pin in ("boto3==1.44.23", "botocore==1.44.23", "cryptography==51.0.1"):
         assert pin in lock, pin
     assert "pyinstaller-hooks-contrib==2026.11" in build
+
+
+def test_the_changelog_names_the_twenty_operations_missed_earlier():
+    from tests.unit.test_v155_botocore_14423_denials import DENIED, DENIED_MISSED
+
+    notes = _unreleased()
+    security = notes[notes.index("### Security") : notes.index("### Changed")]
+    for service, operation in DENIED_MISSED:
+        assert f"`{service}:{operation}`" in security, (service, operation)
+    for service, operation in DENIED:
+        assert f"{service}:{operation}" in security or (f"`{operation}`" in security), (
+            service,
+            operation,
+        )
+    assert "for example `snowball:DescribeJob`" in security
