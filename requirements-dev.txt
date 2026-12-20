@@ -12,7 +12,7 @@ moto[all]==5.2.7          # 5.2.7 answers Athena over REST-JSON (botocore >= 1.4
 # Formatting and linting (run once in CI's lint job)
 black==26.12.0          # 26.10.1 fixes CVE-2026-114134 (Oct 2026); do not pin lower
 flake8==7.5.0
-mypy==2.4.1
+mypy==2.5.0
 
 # Security
 bandit==1.9.4
