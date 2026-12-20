@@ -32,7 +32,8 @@ persona mantenedora un canal privado.
   `s3:GetObject`, `cloudformation:GetTemplate` o `ec2:GetLaunchTemplateData`.
   También bloquea operaciones permitidas cuando un parámetro pide un secreto
   (claves de API con `includeValue`, `ec2:DescribeInstanceAttribute` para
-  `userData`, `datazone:GetConnection` con `withSecret`), también en una URL
+  `userData`, `datazone:GetConnection` con `withSecret`,
+  `endusermessaging:GetAgreementAcceptance` con `includeAgreement`), también en una URL
   prefirmada, y comprueba las URL prefirmadas y los tokens de autenticación de
   bases de datos, que se firman sin llamar a AWS. También bloquea las lecturas
   que entregan una URL firmada, el cuerpo de un archivo o documento, la salida

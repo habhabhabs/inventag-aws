@@ -25,7 +25,7 @@ sidebar_position: 1
   以及會返回機密或資料的讀取，例如 `secretsmanager:GetSecretValue`、`s3:GetObject`、
   `cloudformation:GetTemplate` 或 `ec2:GetLaunchTemplateData`。當引數要求返回機密時
   （帶 `includeValue` 的 API 金鑰、針對 `userData` 的 `ec2:DescribeInstanceAttribute`、
-  帶 `withSecret` 的 `datazone:GetConnection`），它也會攔截原本允許的操作，預簽名 URL 中也是如此；它還會檢查預簽名 URL 和資料庫認證權杖，這些在簽名時不會呼叫 AWS。
+  帶 `withSecret` 的 `datazone:GetConnection`、帶 `includeAgreement` 的 `endusermessaging:GetAgreementAcceptance`），它也會攔截原本允許的操作，預簽名 URL 中也是如此；它還會檢查預簽名 URL 和資料庫認證權杖，這些在簽名時不會呼叫 AWS。
   它還會攔截返回簽名 URL、檔案或文件正文、命令輸出或含有機密的已儲存定義的讀取（例如 `ssm:GetDocument`、
   `ssm:GetCommandInvocation`、API Gateway 匯出、Data Pipeline 定義，以及 Support 和 Connect 附件），
   以及會建立身份的 `cognito-identity:GetId`。它還會攔截 `sts:GetWebIdentityToken`、`sts:GetScopedCredentials`、

@@ -10,6 +10,34 @@ the flag is unchanged; the changelog lists it under Added.
 
 ## [Unreleased]
 
+### Security
+
+- The read-only guard now refuses these operations by name. They are new in
+  AWS SDK botocore 1.44.23. `endusermessaging:GetAgreement` and
+  `partnercentral-account:GetBusinessPlanAttachment` answer with a presigned
+  URL. `invoicing:GetEinvoiceDocument` returns an e-invoice document.
+- Also refused, new in botocore 1.45.5: `continuum:ListPentestActorMessages`
+  (message bodies with one-time codes), `continuum:BatchGetPentestJobs` and
+  `continuum:BatchGetPentests` (sign-in values of test accounts) and
+  `continuum:BatchGetPentestFindings` (attack and remediation code, a script
+  URL).
+- `endusermessaging:GetAgreementAcceptance` is refused when the parameter
+  `includeAgreement` is true, also in a presigned URL. With that parameter
+  the answer holds a presigned URL. Without it the operation is allowed.
+- A field named `agreementUrl` is masked in reports, snapshots and logs.
+  `endusermessaging:ListAgreements` and `ListAgreementAcceptances` stay
+  allowed; AWS documents their answers as not holding the URL.
+- InvenTag calls none of the refused operations. `--validate-operations`
+  prints BLOCKED for them.
+
+### Changed
+
+- The packaged builds carry newer libraries: boto3 and botocore 1.44.23 (was
+  1.44.19) and cryptography 51.0.1 (was 50.0.2). They are built with
+  pyinstaller-hooks-contrib 2026.11 (was 2026.10). `pip install inventag-aws`
+  is not affected: its requirements did not change.
+- Exit codes, files, report content and log text are unchanged.
+
 ## [v1.5.4] - 2026-12-10
 
 ### Changed
