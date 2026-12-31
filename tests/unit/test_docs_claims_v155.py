@@ -68,8 +68,9 @@ def test_the_page_names_every_parameter_rule():
 
 
 def _unreleased():
+    # The release workflow renames "## [Unreleased]" to "## [v1.5.5]" after the release.
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    start = text.index("## [Unreleased]")
+    start = text.index("## [v1.5.5]")
     return " ".join(text[start : text.index("\n## [", start + 1)].split())
 
 
