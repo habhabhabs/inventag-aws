@@ -12,7 +12,8 @@ accent square with vermilion.
 
 The wordmark is **Outfit SemiBold (600)**, outlined to paths: "Inven" in ink,
 "Tag" in vermilion. Outfit is only used for the logo; the site itself is set in
-Instrument Sans and JetBrains Mono. The Outfit file the generator reads is
+JetBrains Mono (headings, labels, code) and Instrument Sans (running text,
+menu links). The Outfit file the generator reads is
 `fonts/outfit-latin-600-normal.woff2` (SIL OFL 1.1, licence in
 `fonts/OFL-Outfit.txt`, npm `@fontsource/outfit@5.3.0`, SHA-256
 `8cfe15c2c6de6ef8efff3eedbd52a383ac9ef23d6c23f6cd9f9b838f5f37dc36`). The site
@@ -73,18 +74,24 @@ and 3x of the same pixel grid). From 64 px up use the full mark.
 ## Palette and contrast
 
 Contrast is WCAG 2.x relative luminance, computed for every pair the site uses
-(the same values are in `src/css/custom.css`).
+(the same values are in `src/css/custom.css`). Dark is the site's default theme.
+
+Two rules carry the colour. **Vermilion** means "act here" (primary button,
+links, focus ring) or "found" (the resource map on the landing page). **Reverse
+video**, text and background swapped, means "you are here" (current page in the
+menu and table of contents, open item in a list, chosen search result). Do not
+use vermilion for the current item, or reverse video for a button.
 
 | Token | Light | Dark |
 |---|---|---|
 | Background | `#F9F8F6` | `#111110` |
 | Surface | `#FFFFFF` | `#1A1A18` |
 | Code background | `#F3F1EC` | `#161615` |
-| Text (ink) | `#141413` | `#F2F0EC` |
+| Text (ink), reverse-video fill | `#141413` | `#F9F8F6` |
 | Secondary text | `#575652` | `#A8A59E` |
 | Hairline (decorative) | `#E4E2DD` | `#2A2A27` |
 | Control border | `#8A8780` | `#77756E` |
-| Vermilion (fills, focus ring) | `#E04F33` | `#E04F33` |
+| Vermilion (fills, focus ring) | `#E04F33` | `#F0623F` |
 | Logo accent | `#E04F33` | `#F0623F` |
 | Accent text | `#B83A21` | `#F07A5F` |
 
@@ -93,14 +100,17 @@ Contrast is WCAG 2.x relative luminance, computed for every pair the site uses
 | Ink `#141413` on background `#F9F8F6` / surface `#FFFFFF` | 17.37 / 18.43 | 4.5 | pass |
 | Secondary `#575652` on background / surface / code `#F3F1EC` | 6.92 / 7.35 / 6.51 | 4.5 | pass |
 | Accent text `#B83A21` on background / surface / active tint `#FBEDE9` | 5.40 / 5.73 / 5.02 | 4.5 | pass |
-| **Ink `#141413` on vermilion `#E04F33`** (primary button) | 4.68 | 4.5 | pass |
+| **Ink `#141413` on vermilion `#E04F33`** (primary button, light) | 4.68 | 4.5 | pass |
 | White `#FFFFFF` on vermilion (not used) | 3.94 | 4.5 | **fail, rejected** |
 | Vermilion focus ring on background / surface | 3.71 / 3.94 | 3 (non-text) | pass |
 | Control border `#8A8780` on background / surface | 3.38 / 3.58 | 3 (non-text) | pass |
-| Dark text `#F2F0EC` on `#111110` / `#1A1A18` | 16.60 / 15.31 | 4.5 | pass |
+| **Ink `#141413` on vermilion `#F0623F`** (primary button, dark) | 5.73 | 4.5 | pass |
+| Reverse video, light: `#F9F8F6` on `#141413` | 17.37 | 4.5 | pass |
+| Reverse video, dark: `#111110` on `#F9F8F6` | 17.80 | 4.5 | pass |
+| Dark text `#F9F8F6` on `#111110` / `#1A1A18` / code `#161615` | 17.80 / 16.42 / 17.06 | 4.5 | pass |
 | Dark secondary `#A8A59E` on `#111110` / `#1A1A18` / code `#161615` | 7.68 / 7.09 / 7.36 | 4.5 | pass |
 | Dark accent text `#F07A5F` on `#111110` / `#1A1A18` / tint `#2A1C17` | 6.89 / 6.35 / 5.99 | 4.5 | pass |
-| Vermilion focus ring on `#111110` / `#1A1A18` | 4.80 / 4.43 | 3 (non-text) | pass |
+| Vermilion `#F0623F` focus ring on `#111110` / `#1A1A18` | 5.87 / 5.41 | 3 (non-text) | pass |
 | **Logo accent** `#E04F33` on paper `#F9F8F6` / white | 3.71 / 3.94 | 3 (graphical object) | pass |
 | **Logo accent** `#F0623F` on dark `#111110` / `#1A1A18` | 5.87 / 5.41 | 3 (graphical object) | pass |
 | Logo ink `#141413` on paper `#F9F8F6`; paper `#F9F8F6` on `#111110` | 17.37 / 17.80 | 3 | pass |
@@ -126,6 +136,15 @@ against the highlighted-line background (`#F7E4DD` light, `#2B1F1A` dark):
 
 `npm run check:a11y` measures the rendered pages as well, so a new colour that
 breaks these ratios fails the check.
+
+## Landing-page artwork
+
+`../static/img/art/` holds the pictures of the landing page: `hero.webp` behind
+the headline (dark theme only; the light theme draws the resource map in CSS)
+and `reports.webp`, `inventory.webp`, `finops.webp`, `policy.webp` beside the
+options they belong to. They are decoration: empty alt text, no words in the
+picture, no AWS marks. The glow in them is part of the pictures; the logo stays
+flat. `social-tag.webp` and `social-card-dark.png` are not used by the site.
 
 ## Files
 
