@@ -3,8 +3,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  /* one inset on top and right: block 14 - 8 = 6 (sm buttons) */
-  min-height: 2.75rem;
+  min-height: 2.25rem;
   padding: 0 var(--it-inset-2) 0 var(--ifm-pre-padding);
   border-bottom: 1px solid var(--it-line);
   background: var(--it-surface);
@@ -19,10 +18,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   min-width: 0;
-}
-.language {
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 .title {
   color: var(--it-ink);
@@ -90,7 +85,6 @@
   height: 0.95rem;
 }
 @media (pointer: coarse) {
-  /* 44 px buttons take md, at a 4 px inset: 14 - 4 = 10 */
   .expand {
     min-height: 44px;
     border-radius: var(--it-r-md);

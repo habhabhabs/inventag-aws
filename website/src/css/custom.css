@@ -1,10 +1,13 @@
 /**
- * InvenTag site styles: "tactile editorial, neo-brutalist utility".
+ * InvenTag site styles: a dark console, split into panes by 1px rules.
  *
- * Hierarchy comes from 1px hairlines, type and whitespace, not shadows.
- * Vermilion (#E04F33) is used sparingly: primary action, active state,
- * focus ring. Every text/background pair below is at least 4.5:1; the
- * full contrast table is in website/brand/README.md.
+ * Two rules carry the colour:
+ *   vermilion      = act here (primary action, links, focus ring) or found
+ *   reverse video  = you are here (current page, open item, chosen result)
+ * Headings, labels and figures are mono; running text and menu links are sans. Labels are
+ * sentence case. Dark is the default theme (src/theme/Root.tsx); light follows
+ * the same rules. Every text/background pair below is at least 4.5:1; the full
+ * contrast table is in website/brand/README.md.
  *
  * Sections:
  *   1. Fonts (self-hosted, with metric-matched fallbacks)
@@ -48,15 +51,6 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
     U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-@font-face {
-  font-family: 'Newsreader';
-  font-style: italic;
-  font-weight: 200 800;
-  font-display: swap;
-  src: url('/fonts/newsreader-latin-wght-italic.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
-    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
 /* Metric-matched fallbacks: while the web fonts load, local system fonts are
    scaled to the same advance width and line metrics, so the swap does not
    shift the layout. Values computed from the font files (fonts/README.md). */
@@ -76,22 +70,12 @@
   descent-override: 30%;
   line-gap-override: 0%;
 }
-@font-face {
-  font-family: 'Newsreader Fallback';
-  src: local('Times New Roman Italic'), local('Times New Roman'), local('Liberation Serif Italic'), local('Georgia');
-  font-style: italic;
-  size-adjust: 98.5%;
-  ascent-override: 74.6%;
-  descent-override: 26.9%;
-  line-gap-override: 0%;
-}
 
 /* ----------------------------------------------------------- 2. Tokens */
 :root {
   --it-font-sans: 'Instrument Sans', 'Instrument Sans Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --it-font-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, 'SFMono-Regular', Menlo, Consolas,
     monospace;
-  --it-font-serif: 'Newsreader', 'Newsreader Fallback', Georgia, serif;
 
   /* paper (light) */
   --it-bg: #f9f8f6;
@@ -108,18 +92,17 @@
   --it-code-bg: #f3f1ec;
   --it-code-line: #f7e4dd; /* highlighted line */
   --it-navbar-bg: rgb(249 248 246 / 0.86);
-  /* Corners. One scale; a box nested in another takes the outer radius
-     minus the inset (14 - 4 = 10, 18 - 8 = 10, 14 - 8 = 6). A region that
-     touches the edge of the screen or of another region stays square. */
+  /* Corners: panes are square, controls and text-size boxes take 2px. The
+     size names stay, because the component styles use them. */
   --it-r-0: 0;
-  --it-r-xs: 4px; /* text-scale boxes: inline code, kbd */
-  --it-r-sm: 6px; /* controls 24-32 px tall on fine pointers */
-  --it-r-md: 10px; /* controls 36-48 px, rows, icon tiles, nested boxes */
-  --it-r-lg: 14px; /* containers: cards, tiles, code, tables, callouts, menus */
-  --it-r-xl: 18px; /* modal overlay (search) */
-  --it-r-pill: 999px; /* badges, tags, step numbers */
-  --it-inset-1: 4px; /* lg container to md item */
-  --it-inset-2: 8px; /* xl container to md item; code header to sm button */
+  --it-r-xs: 2px; /* inline code, kbd, badges */
+  --it-r-sm: 2px; /* small controls */
+  --it-r-md: 2px; /* controls, rows */
+  --it-r-lg: 0; /* panes: code, tables, callouts, menus, tiles */
+  --it-r-xl: 0; /* search dialog */
+  --it-r-pill: 2px; /* tags */
+  --it-inset-1: 4px; /* menu to row */
+  --it-inset-2: 8px; /* dialog to row; code header to button */
   --it-bw: 1px; /* the one border weight */
   --it-radius: var(--it-r-md); /* older name, kept */
 
@@ -134,8 +117,12 @@
   --it-space-8: 4rem;
   --it-space-9: 6rem;
   --it-gutter: 1rem;
-  --it-type-h1: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
+  --it-type-h1: clamp(1.625rem, 1.35rem + 1vw, 2.125rem);
   --it-grid-max: 1520px;
+
+  /* reverse video: the current item */
+  --it-here-bg: var(--it-ink);
+  --it-here-ink: var(--it-bg);
 
   --it-note: #575652;
   --it-tip: #2f6b3a;
@@ -179,16 +166,16 @@
   --ifm-hr-height: 1px;
 
   --ifm-font-family-base: var(--it-font-sans);
-  --ifm-heading-font-family: var(--it-font-sans);
+  --ifm-heading-font-family: var(--it-font-mono);
   --ifm-font-family-monospace: var(--it-font-mono);
   --ifm-font-size-base: 100%;
-  --ifm-line-height-base: 1.65;
+  --ifm-line-height-base: 1.6;
   --ifm-heading-font-weight: 600;
-  --ifm-heading-line-height: 1.15;
+  --ifm-heading-line-height: 1.25;
   --ifm-font-weight-semibold: 600;
   --ifm-font-weight-bold: 650;
   --ifm-leading: 1.25rem;
-  --ifm-paragraph-margin-bottom: 1.1rem;
+  --ifm-paragraph-margin-bottom: 1rem;
 
   --ifm-global-radius: var(--it-radius);
   --ifm-global-shadow-lw: none;
@@ -210,7 +197,7 @@
   --ifm-code-padding-vertical: 0.1em;
   --ifm-pre-background: var(--it-code-bg);
   --ifm-pre-color: var(--it-ink);
-  --ifm-pre-padding: 1.05rem;
+  --ifm-pre-padding: 0.875rem;
   --ifm-pre-line-height: 1.6;
   --docusaurus-highlighted-code-line-bg: var(--it-code-line);
 
@@ -220,7 +207,7 @@
   --ifm-navbar-link-color: var(--it-ink-2);
   --ifm-navbar-link-hover-color: var(--it-ink);
   --ifm-navbar-link-active-color: var(--it-ink);
-  --ifm-navbar-item-padding-horizontal: 0.7rem;
+  --ifm-navbar-item-padding-horizontal: 0.6rem;
   --ifm-navbar-sidebar-width: min(86vw, 22rem);
 
   --ifm-dropdown-background-color: var(--it-surface);
@@ -228,7 +215,7 @@
   --ifm-dropdown-hover-background-color: var(--it-hover);
 
   --ifm-menu-color: var(--it-ink-2);
-  --ifm-menu-color-active: var(--it-accent-ink);
+  --ifm-menu-color-active: var(--it-here-ink);
   --ifm-menu-color-background-active: transparent;
   --ifm-menu-color-background-hover: transparent;
   --ifm-menu-link-padding-horizontal: 0.75rem;
@@ -245,7 +232,7 @@
   --ifm-table-head-font-weight: 600;
   --ifm-table-stripe-background: transparent;
   --ifm-table-background: transparent;
-  --ifm-table-cell-padding: 0.6rem 0.8rem;
+  --ifm-table-cell-padding: 0.4rem 0.75rem;
 
   --ifm-breadcrumb-color-active: var(--it-ink);
   --ifm-breadcrumb-item-background-active: transparent;
@@ -257,7 +244,7 @@
   --ifm-footer-link-color: var(--it-ink-2);
   --ifm-footer-link-hover-color: var(--it-ink);
   --ifm-footer-title-color: var(--it-ink);
-  --ifm-footer-padding-vertical: 3.5rem;
+  --ifm-footer-padding-vertical: 2.5rem;
 
   --ifm-button-border-radius: var(--it-radius);
   --ifm-button-font-weight: 600;
@@ -282,12 +269,13 @@
 [data-theme='dark'] {
   --it-bg: #111110;
   --it-surface: #1a1a18;
-  --it-ink: #f2f0ec;
+  --it-ink: #f9f8f6; /* 17.8:1 on bg, 16.4:1 on surface */
   --it-ink-2: #a8a59e; /* 7.7:1 on bg, 7.1:1 on surface */
   --it-line: #2a2a27;
   --it-line-strong: #77756e; /* 4.1:1 on bg, 3.8:1 on surface */
   --it-hover: #222220;
-  --it-on-accent: #141413;
+  --it-accent: #f0623f; /* the brand's vermilion on dark: 5.9:1 on bg */
+  --it-on-accent: #141413; /* 5.7:1 */
   --it-accent-ink: #f07a5f; /* 6.9:1 on bg, 6.4:1 on surface */
   --it-accent-wash: #2a1c17;
   --it-code-bg: #161615;
@@ -313,6 +301,7 @@
 @media (min-width: 997px) {
   :root {
     --it-gutter: 1.5rem;
+    --ifm-navbar-height: 3.25rem;
   }
 }
 
@@ -339,11 +328,11 @@ h1,
 h2,
 h3,
 h4 {
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 h1 {
-  letter-spacing: -0.03em;
+  letter-spacing: -0.05em;
 }
 p,
 li {
@@ -425,39 +414,26 @@ kbd {
   font-size: 1.125rem;
   letter-spacing: -0.03em;
 }
+/* sans: French and Spanish labels in mono do not fit beside the menus on laptops */
 .navbar__item {
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
 }
 .navbar__link {
   font-weight: 500;
   position: relative;
   border-radius: var(--it-radius);
-  padding-block: 0.45rem;
+  padding-block: 0.35rem;
   transition: color var(--ifm-transition-fast) ease, background-color var(--ifm-transition-fast) ease;
 }
 .navbar__link:hover {
   background: var(--it-hover);
 }
-/* active section: ink text and a vermilion rule on the navbar's hairline */
-.navbar__items--left .navbar__link--active {
-  color: var(--it-ink);
-}
-.navbar__items--left .navbar__link--active::after {
-  content: '';
-  position: absolute;
-  left: var(--ifm-navbar-item-padding-horizontal);
-  right: var(--ifm-navbar-item-padding-horizontal);
-  bottom: calc((var(--ifm-navbar-height) - 2.3rem) / -2 - 1px);
-  height: 2px;
-  background: var(--it-accent);
-}
-
 /* GitHub link: icon only, label via aria-label */
 .header-github-link {
   align-items: center;
   justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.25rem;
+  height: 2.25rem;
   padding: 0;
   margin-inline: 0.35rem;
   border: 1px solid var(--it-line-strong);
@@ -495,8 +471,8 @@ kbd {
 }
 [class*='colorModeToggle'] button {
   flex: none;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.25rem;
+  height: 2.25rem;
   border: 1px solid var(--it-line-strong);
   border-radius: var(--it-radius);
   color: var(--it-ink);
@@ -507,7 +483,7 @@ kbd {
     border-color: var(--it-ink);
   }
 }
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 996px) {
   [class*='colorModeToggle'] button,
   .header-github-link {
     width: 2.75rem;
@@ -524,12 +500,12 @@ kbd {
   padding: 0.35rem 1.7rem 0.35rem 0.6rem;
   color: var(--it-ink);
 }
-/* every navbar control is 40 px tall on desktop (search, GitHub and theme are) */
+/* every navbar control is 36 px tall on desktop (search, GitHub and theme are) */
 @media (min-width: 997px) {
   .navbar__item.dropdown > .navbar__link {
     display: inline-flex;
     align-items: center;
-    min-height: 2.5rem;
+    min-height: 2.25rem;
   }
 }
 .navbar__item.dropdown > .navbar__link::after {
@@ -550,18 +526,15 @@ kbd {
 .dropdown__link {
   font-family: var(--it-font-mono);
   font-size: 0.8125rem;
-  border-radius: var(--it-r-md); /* menu 14 - inset 4 */
-  padding: 0.45rem 0.6rem;
+  border-radius: var(--it-r-md);
+  padding: 0.3rem 0.6rem;
   margin-top: 0;
   color: var(--it-ink);
 }
-.dropdown__menu li + li .dropdown__link {
-  margin-top: 2px;
-}
-/* in a rounded row the fill marks the current item */
-.dropdown__link--active {
-  background: var(--it-accent-wash);
-  color: var(--it-ink);
+.dropdown__link--active,
+.dropdown__link--active:hover {
+  background: var(--it-here-bg);
+  color: var(--it-here-ink);
 }
 
 /* Mobile drawer */
@@ -600,7 +573,7 @@ kbd {
   justify-content: center;
 }
 .navbar-sidebar__backdrop {
-  background-color: rgb(20 20 19 / 0.4);
+  background-color: rgb(17 17 16 / 0.6);
 }
 
 /* ------------------------------------------------------ 5. Docs layout */
@@ -644,7 +617,7 @@ kbd {
 .menu__list-item-collapsible--active {
   background: transparent;
 }
-/* nested lists hang from a hairline; the active page marks it in vermilion */
+/* nested lists hang from a hairline */
 .menu__list .menu__list {
   margin: 0.15rem 0 0.4rem 0.75rem;
   padding-left: 0;
@@ -659,12 +632,9 @@ kbd {
   border-left-color: var(--it-line-strong);
 }
 .menu__link--active:not(.menu__link--sublist) {
-  color: var(--it-accent-ink);
+  background: var(--it-here-bg);
+  color: var(--it-here-ink);
   font-weight: 600;
-}
-.menu__list .menu__list .menu__link--active:not(.menu__link--sublist) {
-  border-left-color: var(--it-accent);
-  background: linear-gradient(90deg, var(--it-accent-wash), transparent 85%);
 }
 .menu__link--sublist-caret::after,
 .menu__caret::before {
@@ -711,7 +681,7 @@ button[class*='expandButton'] {
 @media (min-width: 997px) {
   .docMainContainer_TBSr,
   main[class*='docMainContainer'] > .container {
-    padding-top: 2.25rem;
+    padding-top: 1.5rem;
   }
 }
 
@@ -719,7 +689,7 @@ button[class*='expandButton'] {
 .breadcrumbs {
   font-family: var(--it-font-mono);
   font-size: 0.8125rem;
-  margin-bottom: 1.25rem !important;
+  margin-bottom: 0.75rem !important;
 }
 .breadcrumbs__item:not(:last-child)::after {
   content: '/';
@@ -770,12 +740,11 @@ button[class*='expandButton'] {
   color: var(--it-ink-2);
   border: 1px solid var(--it-line);
   border-radius: var(--it-r-pill);
-  padding: 0.2rem 0.65rem;
-  margin-bottom: 1rem;
+  padding: 0.1rem 0.5rem;
+  margin-bottom: 0.75rem;
 }
 .theme-doc-version-banner {
   background: var(--it-surface);
-  /* one border weight: the whole frame carries the accent */
   border: var(--it-bw) solid var(--it-accent);
   color: var(--it-ink);
   border-radius: var(--it-r-lg);
@@ -800,11 +769,10 @@ button[class*='expandButton'] {
   content: 'On this page';
   display: block;
   font-family: var(--it-font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--it-ink-2);
-  margin: 0 0 0.6rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--it-ink);
+  margin: 0 0 0.4rem;
 }
 .table-of-contents li {
   margin: 0;
@@ -814,9 +782,8 @@ button[class*='expandButton'] {
 }
 .table-of-contents__link {
   display: block;
-  padding: 0.25rem 0 0.25rem 0.85rem;
+  padding: 0.2rem 0.5rem 0.2rem 0.85rem;
   margin-left: -1px;
-  border-left: 2px solid transparent;
   line-height: 1.4;
 }
 .table-of-contents ul .table-of-contents__link {
@@ -825,10 +792,10 @@ button[class*='expandButton'] {
 .table-of-contents__link:hover {
   color: var(--it-ink);
 }
-.table-of-contents__link--active {
-  color: var(--it-accent-ink);
-  border-left-color: var(--it-accent);
-  font-weight: 600;
+.table-of-contents__link--active,
+.table-of-contents__link--active:hover {
+  background: var(--it-here-bg);
+  color: var(--it-here-ink);
 }
 .theme-doc-toc-mobile {
   border: 1px solid var(--it-line-strong);
@@ -842,21 +809,20 @@ button[class*='expandButton'] {
   color: var(--it-ink);
 }
 
-/* Prev / next */
-/* Prev / next: two tiles with a gap. They are controls, so they keep the
+/* Prev / next: two joined panes. They are controls, so they keep the
    strong line (3:1 boundary, WCAG 1.4.11). */
 .pagination-nav {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--it-space-3);
+  gap: 0;
   border: 0;
-  margin-top: 3rem;
+  margin-top: 2.5rem;
 }
 .pagination-nav__link {
   border: var(--it-bw) solid var(--it-line-strong);
   border-radius: var(--it-r-lg);
-  padding: 1rem 1.25rem;
-  background: var(--it-surface);
+  padding: 0.75rem 1rem;
+  background: transparent;
   transition: background-color var(--ifm-transition-fast) ease;
 }
 @media (hover: hover) {
@@ -870,13 +836,21 @@ button[class*='expandButton'] {
 }
 .pagination-nav__sublabel {
   font-family: var(--it-font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
   color: var(--it-ink-2);
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.15rem;
+}
+/* neighbours share one border */
+.pagination-nav__link--prev + .pagination-nav__link--next {
+  margin-left: -1px;
+}
+.pagination-nav__link:is(:hover, :focus-visible) {
+  position: relative;
+  z-index: 1;
 }
 .pagination-nav__label {
+  font-family: var(--it-font-mono);
+  font-size: 0.9375rem;
   font-weight: 600;
   color: var(--it-ink);
 }
@@ -937,11 +911,9 @@ button[class*='expandButton'] {
 
 /* ------------------------------------------------- 6. Markdown content */
 .markdown {
-  --ifm-h1-font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
-  --ifm-h2-font-size: 1.5rem;
-  --ifm-h3-font-size: 1.1875rem;
-  --ifm-h4-font-size: 1rem;
-  font-size: 1.0625rem;
+  --ifm-h1-font-size: var(--it-type-h1);
+  --ifm-h4-font-size: 0.9375rem;
+  font-size: 1rem;
 }
 /* Page titles (docs, reference, privacy, 404): one size and weight. Infima
    sets --ifm-h1-font-size on .markdown h1:first-child, so set it here too. */
@@ -951,25 +923,28 @@ button[class*='expandButton'] {
 .it-nf h1 {
   --ifm-h1-font-size: var(--it-type-h1);
   font-size: var(--it-type-h1);
-  font-weight: 650;
-  line-height: 1.12;
-  letter-spacing: -0.03em;
-  margin-bottom: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.05em;
+  margin-bottom: 1rem;
+}
+.markdown h2 {
+  font-size: 1.3125rem;
+}
+.markdown h3 {
+  font-size: 1.0625rem;
 }
 .markdown > h2,
 .markdown > section > h2 {
-  margin-top: 3rem;
-  padding-top: 1.5rem;
+  margin-top: 2.25rem;
+  padding-top: 1.1rem;
   border-top: 1px solid var(--it-line);
 }
 .markdown > h3 {
-  margin-top: 2rem;
+  margin-top: 1.6rem;
 }
 .markdown h4 {
   font-family: var(--it-font-mono);
-  font-size: 0.8125rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   font-weight: 600;
 }
 .markdown > p:first-of-type {
@@ -980,12 +955,9 @@ button[class*='expandButton'] {
   font-weight: 650;
 }
 .markdown blockquote {
-  border-left: 2px solid var(--it-ink);
+  border-left: 1px solid var(--it-line-strong);
   color: var(--it-ink-2);
   padding: 0.1rem 0 0.1rem 1rem;
-  font-family: var(--it-font-serif);
-  font-style: italic;
-  font-size: 1.15em;
 }
 
 /* Lists: ordered steps get mono, accent numerals; long guides stay scannable */
@@ -1076,13 +1048,10 @@ pre code,
 .table-frame__edge--end {
   right: 0;
   border-left: 1px solid var(--it-line-strong);
-  /* the frame's inner corner: 14 - 1 px border */
-  border-radius: 0 calc(var(--it-r-lg) - var(--it-bw)) calc(var(--it-r-lg) - var(--it-bw)) 0;
 }
 .table-frame__edge--start {
   left: 0;
   border-right: 1px solid var(--it-line-strong);
-  border-radius: calc(var(--it-r-lg) - var(--it-bw)) 0 0 calc(var(--it-r-lg) - var(--it-bw));
 }
 /* The row label (first column) stays in view while the rest scrolls */
 .table-frame[data-scrollable] .table-scroll th:first-child,
@@ -1140,18 +1109,16 @@ pre code,
   max-width: 100%;
   overflow-x: auto;
   border-collapse: collapse;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   line-height: 1.5;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
 }
 .markdown table thead tr {
   border-bottom: 1px solid var(--it-line-strong);
 }
 .markdown table th {
   font-family: var(--it-font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
   text-align: left;
   white-space: nowrap;
   vertical-align: bottom;
@@ -1194,7 +1161,7 @@ pre code,
   opacity: 1;
 }
 
-/* Admonitions: hairline box, coloured 2px rule, mono label */
+/* Admonitions: base values; the title bar is in docs-ui.css */
 .theme-admonition.alert {
   --ifm-alert-background-color: var(--it-surface);
   --ifm-alert-background-color-highlight: var(--it-hover);
@@ -1224,10 +1191,8 @@ pre code,
 }
 .theme-admonition [class*='admonitionHeading'] {
   font-family: var(--it-font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
+  font-size: 0.8125rem;
   font-weight: 600;
-  text-transform: uppercase;
   color: var(--ifm-alert-border-color);
   margin-bottom: 0.4rem;
 }
@@ -1353,7 +1318,7 @@ pre code,
 .footer {
   border-top: 1px solid var(--it-line);
   padding-inline: var(--it-gutter);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
 }
 /* footer text starts on the page gutter, like the navbar and the pages */
 .footer > .container {
@@ -1362,12 +1327,10 @@ pre code,
 }
 .footer__title {
   font-family: var(--it-font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--it-ink-2);
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.4rem;
 }
 .footer__links {
   margin-bottom: 2rem;
@@ -1383,7 +1346,7 @@ pre code,
   align-items: center;
   /* a long label wraps inside its column; without this it widens a 320px page */
   max-width: 100%;
-  min-height: 28px;
+  min-height: 26px;
   color: var(--it-ink);
   line-height: 1.3;
 }
@@ -1413,7 +1376,7 @@ pre code,
 }
 :focus-visible {
   outline: 2px solid var(--it-accent);
-  outline-offset: 2px; /* the ring follows the control's own corner */
+  outline-offset: 2px;
 }
 .menu__link:focus-visible,
 .table-of-contents__link:focus-visible {
@@ -1494,6 +1457,9 @@ pre code,
   }
   .pagination-nav__link--next {
     grid-column: 1;
+  }
+  .pagination-nav__link--prev + .pagination-nav__link--next {
+    margin: -1px 0 0;
   }
   .theme-code-block {
     margin-inline: 0;
@@ -1588,6 +1554,9 @@ pre code,
   margin: 0 0 0.85rem;
 }
 .consent-banner .consent-banner__title {
+  display: flex;
+  align-items: center;
+  min-height: 2.25rem; /* the text starts below the close button */
   margin: 0 2.5rem 0.35rem 0;
   font-weight: 650;
   letter-spacing: -0.01em;
@@ -1848,10 +1817,8 @@ html:has(.consent-banner) {
     text-underline-offset: 0.25em;
   }
   .navbar-sidebar .menu__link--active {
-    background: var(--it-accent-wash);
-    background-image: none;
-    color: var(--it-ink);
-    box-shadow: none; /* in a rounded row the fill marks the current page */
+    background: var(--it-here-bg);
+    color: var(--it-here-ink);
     padding-left: 0.75rem;
     font-weight: 600;
   }
@@ -1859,8 +1826,7 @@ html:has(.consent-banner) {
   .navbar-sidebar .menu__list-item-collapsible .menu__link--active,
   .navbar-sidebar .menu__list-item-collapsible--active > .menu__link {
     background: transparent;
-    background-image: none;
-    box-shadow: none;
+    color: var(--it-ink);
     padding-left: 0.25rem;
   }
 
@@ -1909,7 +1875,7 @@ html:has(.consent-banner) {
     min-height: 2.75rem;
   }
   .navbar-sidebar .menu__list .menu__list .menu__link--active {
-    color: var(--it-ink);
+    color: var(--it-here-ink);
     font-weight: 600;
   }
 
@@ -1977,4 +1943,10 @@ pre[data-scroll-start][data-scroll-end] {
     -webkit-mask-image: none;
     mask-image: none;
   }
+}
+
+/* The mono face has no Chinese glyphs, so those headings use the system font;
+   tight tracking would crowd its characters. */
+:is(h1, h2, h3, h4):is(:lang(zh-Hans), :lang(zh-Hant)) {
+  letter-spacing: 0 !important; /* over the landing page's own sizes too */
 }

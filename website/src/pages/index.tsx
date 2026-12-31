@@ -7,18 +7,8 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import ThemedImage from '@theme/ThemedImage';
 import CommandSnippet from '@site/src/components/landing/CommandSnippet';
+import ResourceMap, {SAMPLE_SUMMARY} from '@site/src/components/landing/ResourceMap';
 import useCodeOverflow from '@site/src/components/useCodeOverflow';
-import {
-  IconAccounts,
-  IconArrow,
-  IconCheck,
-  IconHistory,
-  IconNetwork,
-  IconScan,
-  IconSheet,
-  IconTag,
-  IconTemplate,
-} from '@site/src/components/landing/Icons';
 // version.json lives at the repo root and is bumped by the release workflow.
 import versionInfo from '../../../version.json';
 import styles from '@site/src/components/landing/landing.module.css';
@@ -46,14 +36,8 @@ const QUICK_START = [
 
 // Summary sheet layout written by BOMConverter._create_summary_sheet
 // (inventag/reporting/converter.py): Service, Resource Count, Percentage,
-// services sorted by name, then a TOTAL row. The numbers are sample data.
-const SAMPLE_SUMMARY: [string, number][] = [
-  ['EC2', 14],
-  ['Lambda', 6],
-  ['RDS', 3],
-  ['S3', 9],
-  ['VPC', 8],
-];
+// services sorted by name, then a TOTAL row. The numbers are the sample data
+// of the resource map (ResourceMap.tsx).
 const SAMPLE_TOTAL = SAMPLE_SUMMARY.reduce((n, [, c]) => n + c, 0);
 
 // boto3 calls that appear in inventag/discovery (excerpt)
@@ -132,62 +116,61 @@ function NewTab(): ReactNode {
 function Hero(): ReactNode {
   return (
     <header className={styles.hero}>
-      <div className={styles.heroCopy}>
-        <p className={styles.kicker}>
-          <span>
-            <Translate id="home.kicker">Open-source CLI for AWS</Translate>
+      <p className={styles.kicker}>
+        <span>
+          <Translate id="home.kicker">Open-source CLI for AWS</Translate>
+        </span>
+        <span>Python</span>
+        <span>MIT</span>
+        <Link className={styles.kickerLink} href={`${REPO}/releases/tag/v${VERSION}`}>
+          v{VERSION}
+          <span className="sr-only">
+            {' '}
+            <Translate id="home.releaseNotes">release notes</Translate>
           </span>
-          <span aria-hidden="true" className={styles.kickerDot} />
-          <span>Python</span>
-          <span aria-hidden="true" className={styles.kickerDot} />
-          <span>MIT</span>
-          <span aria-hidden="true" className={styles.kickerDot} />
-          <Link className={styles.kickerLink} href={`${REPO}/releases/tag/v${VERSION}`}>
-            v{VERSION}
-            <span className="sr-only">
-              {' '}
-              <Translate id="home.releaseNotes">release notes</Translate>
-            </span>
-            <NewTab />
-          </Link>
-        </p>
-        <h1 className={styles.heroTitle}>
-          <Translate
-            id="home.heroTitle"
-            values={{emphasis: <em>{translate({id: 'home.heroTitleEm', message: 'Then hand over the\u00a0report.'})}</em>}}>
-            {'See what runs in your AWS accounts. {emphasis}'}
-          </Translate>
-        </h1>
-        <p className={styles.heroLead}>
-          <Translate id="home.heroLead">
-            InvenTag scans one AWS account or many. It lists the resources it finds and the tags on each one. Then it writes an Excel or Word report, a bill of materials, that anyone can read.
-          </Translate>
-        </p>
-        <div className={styles.actions}>
-          <Link className="button button--primary button--lg" to="/docs/getting-started/quick-start">
-            <Translate id="home.runQuickStart">Run the quick start</Translate>
-            <IconArrow />
-          </Link>
-          <Link className="button button--secondary button--lg" to="/docs/getting-started/introduction">
-            <Translate id="home.howItWorks">How it works</Translate>
-          </Link>
+          <NewTab />
+        </Link>
+      </p>
+      <div className={styles.stage}>
+        <ResourceMap />
+        <div className={styles.heroCopy}>
+          <h1 className={styles.heroTitle}>
+            <Translate
+              id="home.heroTitle"
+              values={{emphasis: <em>{translate({id: 'home.heroTitleEm', message: 'Then hand over the\u00a0report.'})}</em>}}>
+              {'See what runs in your AWS accounts. {emphasis}'}
+            </Translate>
+          </h1>
+          <p className={styles.heroLead}>
+            <Translate id="home.heroLead">
+              InvenTag scans one AWS account or many. It lists the resources it finds and the tags on each one. Then it writes an Excel or Word report, a bill of materials, that anyone can read.
+            </Translate>
+          </p>
+          <div className={styles.actions}>
+            <Link className="button button--primary button--lg" to="/docs/getting-started/quick-start">
+              <Translate id="home.runQuickStart">Run the quick start</Translate>
+            </Link>
+            <Link className="button button--secondary button--lg" to="/docs/getting-started/introduction">
+              <Translate id="home.howItWorks">How it works</Translate>
+            </Link>
+          </div>
+          <p className={styles.heroNote}>
+            <Translate
+              id="home.heroNote"
+              values={{
+                list: <code>List</code>,
+                describe: <code>Describe</code>,
+                get: <code>Get</code>,
+                link: (
+                  <Link to="/docs/user-guides/production-safety">
+                    {translate({id: 'home.heroNoteLink', message: 'see the permissions it needs'})}
+                  </Link>
+                ),
+              }}>
+              {'A built-in guard lets through only read calls such as {list}, {describe} and {get}, and the report upload to your own S3 bucket when you ask for it. Run it with a read-only IAM role as well: {link}.'}
+            </Translate>
+          </p>
         </div>
-        <p className={styles.heroNote}>
-          <Translate
-            id="home.heroNote"
-            values={{
-              list: <code>List</code>,
-              describe: <code>Describe</code>,
-              get: <code>Get</code>,
-              link: (
-                <Link to="/docs/user-guides/production-safety">
-                  {translate({id: 'home.heroNoteLink', message: 'see the permissions it needs'})}
-                </Link>
-              ),
-            }}>
-            {'A built-in guard lets through only read calls such as {list}, {describe} and {get}, and the report upload to your own S3 bucket when you ask for it. Run it with a read-only IAM role as well: {link}.'}
-          </Translate>
-        </p>
       </div>
       <div className={styles.heroAside}>
         <CommandSnippet
@@ -204,19 +187,28 @@ function Hero(): ReactNode {
             </Translate>
           }
         />
-        <p className={styles.heroFlow}>
-          <span aria-hidden="true" className={styles.heroFlowLine} />
-          <Translate id="home.heroFlow">The report it writes</Translate>
-        </p>
-        <BomPreview />
       </div>
+      <BomPreview />
     </header>
   );
 }
 
 function BomPreview(): ReactNode {
   return (
-    <figure className={styles.preview} aria-labelledby="bom-preview-caption">
+    <figure className={styles.report} aria-labelledby="bom-preview-caption">
+      <figcaption id="bom-preview-caption" className={styles.reportText}>
+        <span className={styles.reportTitle}>
+          <Translate id="home.heroFlow">The report it writes</Translate>
+        </span>
+        <span className={styles.previewCaption}>
+          <span className={styles.sampleBadge}>
+            <Translate id="home.sampleData">Sample data</Translate>
+          </span>{' '}
+          <Translate id="home.sheetNote" values={{flag: <code>--create-excel</code>}}>
+            {'The Summary sheet layout from {flag}. Each service then gets its own sheet with one row per resource.'}
+          </Translate>
+        </span>
+      </figcaption>
       <div className={styles.sheet}>
         <table className={styles.sheetTable}>
           <caption className="sr-only">
@@ -253,14 +245,6 @@ function BomPreview(): ReactNode {
           ))}
         </ul>
       </div>
-      <figcaption id="bom-preview-caption" className={styles.previewCaption}>
-        <span className={styles.sampleBadge}>
-          <Translate id="home.sampleData">Sample data</Translate>
-        </span>{' '}
-        <Translate id="home.sheetNote" values={{flag: <code>--create-excel</code>}}>
-          {'The Summary sheet layout from {flag}. Each service then gets its own sheet with one row per resource.'}
-        </Translate>
-      </figcaption>
     </figure>
   );
 }
@@ -302,41 +286,63 @@ function DocOutlinePreview(): ReactNode {
   );
 }
 
-type CellProps = {
-  icon: ReactNode;
+type OptionProps = {
   title: string;
+  /** Command-line flags, separated by spaces. */
   flag?: string;
   children: ReactNode;
   link: string;
   linkLabel: string;
-  className?: string;
   preview?: ReactNode;
+  /** File name in static/img/art. Decorative: the title says the same. */
+  art?: string;
 };
 
-function Cell({icon, title, flag, children, link, linkLabel, className, preview}: CellProps): ReactNode {
+function OptionArt({file}: {file: string}): ReactNode {
   return (
-    <article className={`${styles.cell} ${className ?? ''}`}>
-      <div className={styles.cellHead}>
-        <span className={styles.cellIcon}>{icon}</span>
-        {flag && <code className={styles.flag}>{flag}</code>}
+    <img
+      className={styles.optionArt}
+      src={useBaseUrl(`/img/art/${file}`)}
+      alt=""
+      aria-hidden="true"
+      width={1200}
+      height={900}
+      loading="lazy"
+      decoding="async"
+    />
+  );
+}
+
+/** One row of the capabilities list, laid out like an option in a man page. */
+function Option({title, flag, children, link, linkLabel, preview, art}: OptionProps): ReactNode {
+  return (
+    <article className={styles.option}>
+      <div className={styles.optionName}>
+        <h3 className={styles.optionTitle}>{title}</h3>
+        {flag?.split(/\s+/).map((f) => (
+          <code key={f} className={styles.flag}>
+            {f}
+          </code>
+        ))}
+        {art && <OptionArt file={art} />}
       </div>
-      <h3 className={styles.cellTitle}>{title}</h3>
-      <div className={styles.cellBody}>{children}</div>
-      {preview}
-      <Link className={styles.cellLink} to={link}>
-        {linkLabel}
-        <IconArrow />
-      </Link>
+      <div className={styles.optionBody}>
+        {children}
+        <Link className={styles.optionLink} to={link}>
+          {linkLabel}
+        </Link>
+      </div>
+      {preview && <div className={styles.optionPreview}>{preview}</div>}
     </article>
   );
 }
 
 function Capabilities(): ReactNode {
-  const bentoRef = useRef<HTMLDivElement>(null);
-  useCodeOverflow(bentoRef);
+  const optionsRef = useRef<HTMLDivElement>(null);
+  useCodeOverflow(optionsRef);
   return (
     <section className={styles.section} aria-labelledby="capabilities">
-      <div className={styles.sectionHead} data-reveal="">
+      <div className={styles.sectionHead}>
         <p className={styles.eyebrow}>
           <Translate id="home.cap.eyebrow">01 · What you get</Translate>
         </p>
@@ -349,11 +355,10 @@ function Capabilities(): ReactNode {
           </Translate>
         </p>
       </div>
-      <div ref={bentoRef} className={styles.bento} data-reveal-group="">
-        <Cell
-          className={styles.span7}
-          icon={<IconSheet />}
+      <div ref={optionsRef} className={styles.options}>
+        <Option
           title={translate({id: 'home.c1.title', message: 'Excel and Word reports'})}
+          art="reports.webp"
           flag="--create-excel  --create-word"
           link="/docs/reference/cli"
           linkLabel={translate({id: 'home.c1.link', message: 'See every report option'})}
@@ -363,11 +368,10 @@ function Capabilities(): ReactNode {
               {'A summary sheet, then one sheet per service. Add a Word version for people who prefer documents. Files are saved in {dir}.'}
             </Translate>
           </p>
-        </Cell>
-        <Cell
-          className={styles.span5}
-          icon={<IconScan />}
+        </Option>
+        <Option
           title={translate({id: 'home.c2.title', message: 'Read-only discovery'})}
+          art="inventory.webp"
           flag="--audit-output"
           link="/docs/user-guides/production-safety"
           linkLabel={translate({id: 'home.c2.link', message: 'Permissions and safety'})}
@@ -392,10 +396,8 @@ function Capabilities(): ReactNode {
               {"Finds resources through the Resource Groups Tagging API, each service's own list and describe calls, and Cost Explorer. A guard blocks any AWS call that could change something, and values that often hold secrets are masked. Add {flag} to save a record of every call made."}
             </Translate>
           </p>
-        </Cell>
-        <Cell
-          className={styles.span4}
-          icon={<IconAccounts />}
+        </Option>
+        <Option
           title={translate({id: 'home.c3.title', message: 'One account or many'})}
           flag="--accounts-file"
           link="/docs/examples/accounts-setup"
@@ -417,11 +419,10 @@ function Capabilities(): ReactNode {
               Use AWS profiles, access keys or a role to assume. Accounts are scanned in parallel, four at a time by default.
             </Translate>
           </p>
-        </Cell>
-        <Cell
-          className={styles.span4}
-          icon={<IconTag />}
+        </Option>
+        <Option
           title={translate({id: 'home.c4.title', message: 'Your tags, your columns'})}
+          art="finops.webp"
           flag="--tag-mappings"
           link="/docs/user-guides/configuration-examples"
           linkLabel={translate({id: 'home.c4.link', message: 'Map tags to columns'})}
@@ -439,10 +440,8 @@ function Capabilities(): ReactNode {
               Turn the tags your team agreed on into named columns in the default report. Add your own service descriptions too.
             </Translate>
           </p>
-        </Cell>
-        <Cell
-          className={styles.span4}
-          icon={<IconHistory />}
+        </Option>
+        <Option
           title={translate({id: 'home.c5.title', message: 'What changed since last time'})}
           link="/docs/architecture/state-management"
           linkLabel={translate({id: 'home.c5.link', message: 'How snapshots work'})}
@@ -457,10 +456,8 @@ function Capabilities(): ReactNode {
           <p>
             <Translate id="home.c5.body">Each run saves a snapshot. The next run tells you what was added, removed or changed.</Translate>
           </p>
-        </Cell>
-        <Cell
-          className={styles.span6}
-          icon={<IconTemplate />}
+        </Option>
+        <Option
           title={translate({id: 'home.c6.title', message: 'Reusable templates'})}
           link={TEMPLATES_LINK}
           linkLabel={translate({id: 'home.c6.link', message: 'Browse the templates'})}
@@ -494,10 +491,8 @@ function Capabilities(): ReactNode {
               {'Start from eight built-in templates: report layouts, tag policies and run settings. List them with {cmd}, copy one into your project and change only what you need.'}
             </Translate>
           </p>
-        </Cell>
-        <Cell
-          className={styles.span3}
-          icon={<IconNetwork />}
+        </Option>
+        <Option
           title={translate({id: 'home.c7.title', message: 'Network and security sheets'})}
           flag="--enable-network-analysis"
           link="/docs/architecture/network-analysis"
@@ -507,11 +502,10 @@ function Capabilities(): ReactNode {
               {'Optional sheets for VPCs and subnets, and for security groups with {flag}.'}
             </Translate>
           </p>
-        </Cell>
-        <Cell
-          className={styles.span3}
-          icon={<IconCheck />}
+        </Option>
+        <Option
           title={translate({id: 'home.c8.title', message: 'Tag policy checks'})}
+          art="policy.webp"
           link="/docs/architecture/tag-compliance"
           linkLabel={translate({id: 'home.c8.link', message: 'Tag compliance'})}>
           <p>
@@ -519,7 +513,7 @@ function Capabilities(): ReactNode {
               Check for required tags and allowed values with a tag-policy template. Results go to a sheet, a Word section and a JSON file.
             </Translate>
           </p>
-        </Cell>
+        </Option>
       </div>
     </section>
   );
@@ -547,7 +541,7 @@ const steps = (): [string, string][] => [
 function HowItWorks(): ReactNode {
   return (
     <section className={styles.section} aria-labelledby="how-it-works">
-      <div className={styles.sectionHead} data-reveal="">
+      <div className={styles.sectionHead}>
         <p className={styles.eyebrow}>
           <Translate id="home.how.eyebrow">02 · How a run works</Translate>
         </p>
@@ -555,7 +549,7 @@ function HowItWorks(): ReactNode {
           <Translate id="home.how.title">Four steps, left to right.</Translate>
         </h2>
       </div>
-      <ol className={styles.steps} data-reveal-group="">
+      <ol className={styles.steps}>
         {steps().map(([title, text], i) => (
           <li key={title} className={styles.step}>
             <span className={styles.stepNo} aria-hidden="true">
@@ -572,17 +566,17 @@ function HowItWorks(): ReactNode {
 
 function Honest(): ReactNode {
   return (
-    <section className={`${styles.section} ${styles.honest}`} aria-labelledby="before-you-rely">
-      <div className={styles.honestGrid}>
-        <div data-reveal="">
-          <p className={styles.eyebrow}>
-            <Translate id="home.honest.eyebrow">03 · Before you rely on it</Translate>
-          </p>
-          <h2 id="before-you-rely" className={styles.sectionTitle}>
-            <Translate id="home.honest.title">Plain about the edges.</Translate>
-          </h2>
-        </div>
-        <ul className={styles.honestList} data-reveal-group="">
+    <section className={styles.section} aria-labelledby="before-you-rely">
+      <div className={styles.sectionHead}>
+        <p className={styles.eyebrow}>
+          <Translate id="home.honest.eyebrow">03 · Before you rely on it</Translate>
+        </p>
+        <h2 id="before-you-rely" className={styles.sectionTitle}>
+          <Translate id="home.honest.title">Plain about the edges.</Translate>
+        </h2>
+      </div>
+      <div className={styles.limits}>
+        <ul>
           <li>
             <Translate
               id="home.honest.1"
@@ -630,21 +624,20 @@ function Closing(): ReactNode {
   const markDark = useBaseUrl('/img/logo-dark.svg');
   return (
     <section className={styles.closing} aria-labelledby="start">
-      <div className={styles.closingInner} data-reveal="">
-        <ThemedImage
-          className={styles.closingMark}
-          sources={{light: mark, dark: markDark}}
-          alt=""
-          width={56}
-          height={56}
-        />
+      <ThemedImage
+        className={styles.closingMark}
+        sources={{light: mark, dark: markDark}}
+        alt=""
+        width={56}
+        height={56}
+      />
+      <div className={styles.closingInner}>
         <h2 id="start" className={styles.closingTitle}>
           <Translate id="home.closing.title">Start with one account. It takes about ten minutes.</Translate>
         </h2>
         <div className={styles.actions}>
           <Link className="button button--primary button--lg" to="/docs/getting-started/quick-start">
             <Translate id="home.runQuickStart">Run the quick start</Translate>
-            <IconArrow />
           </Link>
           <Link className="button button--secondary button--lg" href={REPO}>
             <Translate id="home.sourceOnGitHub">Source on GitHub</Translate>
