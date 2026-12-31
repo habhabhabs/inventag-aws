@@ -10,6 +10,8 @@ the flag is unchanged; the changelog lists it under Added.
 
 ## [Unreleased]
 
+## [v1.5.5] - 2026-12-31
+
 ### Security
 
 - The read-only guard now refuses these operations by name. AWS SDK botocore
@@ -1602,7 +1604,8 @@ One-time setup for PyPI:
 3. In the GitHub repository settings, set the variable `PYPI_PUBLISH` to
    `true`.
 
-[Unreleased]: https://github.com/habhabhabs/inventag-aws/compare/v1.5.4...HEAD
+[Unreleased]: https://github.com/habhabhabs/inventag-aws/compare/v1.5.5...HEAD
+[v1.5.5]: https://github.com/habhabhabs/inventag-aws/compare/v1.5.4...v1.5.5
 [v1.5.4]: https://github.com/habhabhabs/inventag-aws/compare/v1.5.3...v1.5.4
 [v1.5.3]: https://github.com/habhabhabs/inventag-aws/compare/v1.5.2...v1.5.3
 [v1.5.2]: https://github.com/habhabhabs/inventag-aws/compare/v1.5.1...v1.5.2
