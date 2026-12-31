@@ -50,16 +50,14 @@
  *   failure is a warning, and a pass prints "remove it from OPEN_PHONE_ITEMS".
  *   Any other item fails the run. `--only-phone-leftovers` runs only these.
  * And: no infinite animations with prefers-reduced-motion.
- * Scroll reveal and site v2 (site-v2-phase3.md): every page is revealed first
- *   (scrolled to the end and back) and must then have no element still waiting
- *   (.is-pending), so contrast is checked on the final text, not a faded one.
+ * Site v2: no page has a scroll reveal (every page is scrolled to the end and
+ *   back, and must have no .is-pending element).
  *   `--only-site-v2` runs only the checks below:
  *   - reduced motion: no it-motion class, nothing waiting, no animation at all
  *   - JavaScript off: nothing transparent on the landing and 404 pages
- *   - hero: no motion at all (nothing in it animated or faded, no data-hero)
- *   - docs pages have no scroll reveal
- *   - Tab into a waiting tile shows it fully at once; a table-of-contents style
- *     jump and a fast flick never leave a waiting element in view
+ *   - hero: only the decorative picture (aria-hidden) moves, once, for less than
+ *     3 seconds; headline, text and command never move or fade
+ *   - no page has a scroll reveal mark
  *   - no table edge cue on a table that does not scroll (820 px); light theme
  *     code blocks have a light body
  *   - tablet header (768, 820 px), five languages: Docs link and language word
@@ -271,8 +269,8 @@ function auditInPage(isTouch) {
 
 const hydrated = (page) => page.waitForSelector('html[data-has-hydrated="true"]', {timeout: 10000}).catch(() => {});
 
-// Scroll reveal (src/clientModules/reveal.js): scroll to the end in screen steps and back,
-// so every waiting element is shown, then report what is still waiting.
+// Scroll to the end in screen steps and back (lazy images load), then report any element that
+// still waits for a scroll reveal.
 async function revealPage(page) {
   await page.evaluate(async () => {
     const pause = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -321,7 +319,8 @@ async function newContext(browser, {viewport, dpr = 1, mobile = false, theme, co
   await ctx.addInitScript(
     ([t, c]) => {
       try {
-        if (t) localStorage.setItem('theme', t);
+        // the site stores dark on a first visit, so a run must choose its theme
+        if (t && !localStorage.getItem('theme-inventag')) localStorage.setItem('theme-inventag', t);
         if (c) localStorage.setItem('inventag-analytics', c);
       } catch (e) {}
     },
@@ -494,19 +493,7 @@ async function siteV2Checks() {
         anim: document.getAnimations().filter((a) => a.playState === 'running').length, faded: ${opacity0('[data-reveal]')}})`);
       if (r.motion || r.waiting || r.anim || r.faded) fail(`reduced motion ${p}: it-motion ${r.motion}, waiting ${r.waiting}, running animations ${r.anim}, faded ${r.faded}`);
     }
-    // a change to reduce while the page is open shows everything at once
     await ctx.close();
-    const ctx2 = await newContext(browser, {viewport: {width: 1440, height: 900}, theme: 'light'});
-    const page2 = await ctx2.newPage();
-    await page2.goto(BASE + '/', {waitUntil: 'networkidle'});
-    await hydrated(page2);
-    const before = await page2.evaluate(() => document.querySelectorAll('.is-pending').length);
-    if (!before) fail('motion: no element waits below the fold on the landing page (scroll reveal is not active)');
-    await page2.emulateMedia({reducedMotion: 'reduce'});
-    await page2.waitForTimeout(200);
-    const after = await page2.evaluate(() => document.querySelectorAll('.is-pending').length);
-    if (after) fail(`reduced motion switched on while open: ${after} element(s) still waiting`);
-    await ctx2.close();
   }
 
   // 7b. JavaScript off: nothing transparent
@@ -521,88 +508,35 @@ async function siteV2Checks() {
     await ctx.close();
   }
 
-  // 7c. hero, docs pages, focus, jump, flick (motion on)
-  {
-    const ctx = await newContext(browser, {viewport: {width: 1440, height: 900}, theme: 'dark'});
+  // 7c. hero scan and scroll reveal marks (motion on)
+  for (const theme of ['light', 'dark']) {
+    const ctx = await newContext(browser, {viewport: {width: 1440, height: 900}, theme});
     const page = await ctx.newPage();
     await page.goto(BASE + '/', {waitUntil: 'commit'});
     await page.waitForSelector('h1');
-    // the hero has no motion at all: nothing in it is animated or faded, and nothing is marked data-hero
     const hero = await page.evaluate(() => {
       const box = document.querySelector('main header');
       const all = box ? [box, ...box.querySelectorAll('*')] : [];
+      const text = all.filter((e) => !e.closest('[aria-hidden="true"]'));
+      const anims = document.getAnimations().filter((a) => a instanceof CSSAnimation);
       return {
         found: !!box,
-        animated: all.filter((e) => e.getAnimations().length).length,
-        faded: all.filter((e) => parseFloat(getComputedStyle(e).opacity) < 1 && !e.closest('.sr-only')).length,
-        marks: document.querySelectorAll('[data-hero]').length,
+        moving: text.filter((e) => e.getAnimations().some((a) => a instanceof CSSAnimation)).length,
+        faded: text.filter((e) => parseFloat(getComputedStyle(e).opacity) < 1 && !e.closest('.sr-only')).length,
+        scan: anims.length,
+        longest: Math.max(0, ...anims.map((a) => a.effect.getComputedTiming().endTime)),
       };
     });
     if (!hero.found) fail('hero: no hero header found on the landing page');
-    if (hero.animated || hero.faded || hero.marks) fail(`hero: must have no motion; animated ${hero.animated}, faded ${hero.faded}, data-hero marks ${hero.marks}`);
-    await page.waitForLoadState('networkidle');
-    await hydrated(page);
-    // focus inside a waiting tile: fully visible within 50 ms
-    const focus = await page.evaluate(async () => {
-      const w = [...document.querySelectorAll('[data-reveal].is-pending')].find((x) => x.querySelector('a, button'));
-      if (!w) return 'none';
-      w.querySelector('a, button').focus();
-      await new Promise((r) => setTimeout(r, 50));
-      return parseFloat(getComputedStyle(w).opacity);
-    });
-    if (focus === 'none') fail('focus: no waiting tile with a link to test');
-    else if (focus < 1) fail(`focus: a focused waiting tile is at opacity ${focus} after 50 ms (must be 1)`);
-    // a jump of more than a screen: nothing in view still waits after 100 ms
-    await page.goto(BASE + '/', {waitUntil: 'networkidle'});
-    await hydrated(page);
-    const jump = await page.evaluate(async () => {
-      window.scrollTo(0, Math.round(document.documentElement.scrollHeight / 2));
-      await new Promise((r) => setTimeout(r, 100));
-      return [...document.querySelectorAll('[data-reveal]')].filter((e) => {
-        const r = e.getBoundingClientRect();
-        return r.top < innerHeight && r.bottom > 0 && parseFloat(getComputedStyle(e).opacity) < 1;
-      }).length;
-    });
-    if (jump) fail(`jump: ${jump} element(s) in view not fully shown 100 ms after a jump to the middle of the landing page`);
-    for (const p of ['/docs/getting-started/quick-start', '/docs']) {
+    if (hero.moving || hero.faded) fail(`hero [${theme}]: text or controls move; animated ${hero.moving}, faded ${hero.faded}`);
+    if (!hero.scan) fail(`hero [${theme}]: the scan does not run`);
+    if (hero.longest > 3000) fail(`hero [${theme}]: motion lasts ${hero.longest} ms (limit 3000)`);
+    for (const p of ['/', '/this-page-does-not-exist', '/docs/getting-started/quick-start', '/docs']) {
       await page.goto(BASE + p, {waitUntil: 'networkidle'});
       await hydrated(page);
-      const n = await page.evaluate(() => document.querySelectorAll('[data-reveal], .is-pending, [data-hero]').length);
-      if (n) fail(`docs page ${p}: ${n} scroll reveal mark(s); docs pages have none`);
+      const n = await page.evaluate(() => document.querySelectorAll('[data-reveal], [data-reveal-group], .is-pending').length);
+      if (n) fail(`page ${p}: ${n} scroll reveal mark(s); no page has them`);
     }
-    await ctx.close();
-  }
-  {
-    // fast flick at 390: no element under opacity 0.5 in the reading band, on any frame
-    const ctx = await newContext(browser, {viewport: {width: 390, height: 844}, dpr: 2, mobile: true, theme: 'dark'});
-    const page = await ctx.newPage();
-    await page.goto(BASE + '/', {waitUntil: 'networkidle'});
-    await hydrated(page);
-    await page.waitForTimeout(500);
-    const r = await page.evaluate(async () => {
-      const H = document.documentElement.scrollHeight - innerHeight;
-      let frames = 0;
-      let blank = 0;
-      await new Promise((done) => {
-        let t0 = 0;
-        const step = (t) => {
-          if (!t0) t0 = t;
-          const y = Math.min(H, ((t - t0) / 1000) * 3700);
-          window.scrollTo(0, y);
-          frames++;
-          const bad = [...document.querySelectorAll('[data-reveal]')].some((e) => {
-            const b = e.getBoundingClientRect();
-            return b.height > 60 && b.bottom > 120 && b.top < innerHeight - 120 && parseFloat(getComputedStyle(e).opacity) < 0.5;
-          });
-          if (bad) blank++;
-          if (y < H) requestAnimationFrame(step);
-          else done();
-        };
-        requestAnimationFrame(step);
-      });
-      return {frames, blank};
-    });
-    if (r.blank) fail(`fast flick (3700 px/s, 390 px): ${r.blank} of ${r.frames} frames show a waiting element in view`);
     await ctx.close();
   }
 
@@ -933,7 +867,7 @@ for (const theme of ['light', 'dark']) {
       if (hover === pressed) fail(`pressed state [${theme}]: ${sel} looks the same pressed as hovered`);
       if (/\.button--primary/.test(sel)) {
         const c = await loc.evaluate((el) => getComputedStyle(el).backgroundColor);
-        if (c !== 'rgb(224, 79, 51)') fail(`primary button fill changed on press [${theme}]: ${c}`);
+        if (c !== (theme === 'dark' ? 'rgb(240, 98, 63)' : 'rgb(224, 79, 51)')) fail(`primary button fill changed on press [${theme}]: ${c}`);
       }
     }
     await ctx.close();
