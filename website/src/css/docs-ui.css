@@ -1,12 +1,13 @@
-/* Docs UI: callout cards, numbered steps, tiles, sidebar section icons, search.
+/* Docs UI: callouts, numbered steps, joined tiles, sidebar section icons, search.
    Loaded after custom.css; uses its tokens, so light and dark both follow. */
 
-/* ---------------------------------------------------------------- Tiles */
+/* ---------------------------------------------------------------- Tiles
+   Joined panes: every tile overlaps its neighbour's border by 1px. */
 .it-cards {
   display: grid;
-  gap: var(--it-space-3);
   grid-template-columns: 1fr;
   margin: 1.25rem 0 1.5rem;
+  padding: 0 1px 1px 0;
 }
 @media (min-width: 640px) {
   .it-cards--2,
@@ -25,22 +26,19 @@
 }
 .it-card {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  /* one card recipe with the landing tiles: 20 / 24 px padding, 40 px icon tile */
-  padding: 1.25rem 2.75rem 1.25rem 1.25rem;
-  background: var(--it-surface);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  column-gap: 0.6rem;
+  margin: 0 -1px -1px 0;
+  padding: 0.9rem 2.5rem 0.9rem 1rem;
   border: 1px solid var(--it-line);
-  border-radius: var(--it-r-lg);
   color: var(--it-ink);
   text-decoration: none;
   transition: border-color var(--ifm-transition-fast) ease, background-color var(--ifm-transition-fast) ease;
 }
-@media (min-width: 997px) {
-  .it-card {
-    padding: 1.5rem 2.75rem 1.5rem 1.5rem;
-  }
+a.it-card:is(:hover, :focus-visible, :active) {
+  z-index: 1; /* the whole border shows above the neighbours */
 }
 /* hover: a stronger border and one fill step; no shadow, no lift */
 @media (hover: hover) {
@@ -54,20 +52,23 @@
 .it-card__icon {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  margin-bottom: 0.4rem;
-  border-radius: var(--it-r-md);
-  background: var(--it-accent-wash);
-  color: var(--it-accent-ink);
+  height: 1.4rem;
+  color: var(--it-ink-2);
 }
 .it-card__title {
-  font-weight: 650;
-  font-size: 1rem;
-  line-height: 1.3;
+  grid-column: 2;
+  font-family: var(--it-font-mono);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.4rem;
+  letter-spacing: -0.02em;
+}
+.it-card__title:first-child {
+  grid-column: 1 / -1;
 }
 .it-card__body {
+  grid-column: 1 / -1;
+  margin-top: 0.25rem;
   color: var(--it-ink-2);
   font-size: 0.875rem;
   line-height: 1.5;
@@ -78,18 +79,16 @@
 }
 .it-card__go {
   position: absolute;
-  top: 1.25rem;
-  right: 1rem;
+  top: 1rem;
+  right: 0.9rem;
   color: var(--it-ink-2);
-  transition: transform 0.15s, color 0.15s;
 }
 a.it-card:hover .it-card__go {
   color: var(--it-accent-ink);
-  transform: translateX(2px);
 }
 .it-related {
-  margin-top: 3rem;
-  padding-top: 1.25rem;
+  margin-top: 2.25rem;
+  padding-top: 1rem;
   border-top: 1px solid var(--it-line);
 }
 .it-related__title {
@@ -109,32 +108,30 @@ a.it-card:hover .it-card__go {
   content: attr(data-step);
   flex: none;
   box-sizing: border-box;
-  width: 2.1rem;
-  height: 2.1rem;
-  border-radius: 50%;
+  min-width: 1.75rem;
+  height: 1.75rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--it-accent-wash);
-  color: var(--it-accent-ink);
-  border: 1px solid var(--it-accent);
+  border: 1px solid var(--it-line-strong);
+  color: var(--it-ink);
   font-family: var(--it-font-mono);
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0;
   line-height: 1;
 }
 .it-step .hash-link {
   margin-left: 0.5rem;
 }
 
-/* ------------------------------------------------------------- Callouts */
+/* ------------------------------------------------------------- Callouts
+   A pane with a title bar; the kind shows in the bar's colour and icon. */
 .theme-admonition.alert {
   --it-callout: var(--it-note);
-  background: color-mix(in srgb, var(--it-callout) 7%, var(--it-surface));
-  border: 1px solid color-mix(in srgb, var(--it-callout) 30%, var(--it-surface));
-  border-left-width: 1px;
-  border-radius: var(--it-r-lg);
-  padding: 0.95rem 1.1rem;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--it-callout) 45%, var(--it-bg));
+  padding: 0;
 }
 .theme-admonition.alert--secondary {
   --it-callout: var(--it-info);
@@ -152,17 +149,20 @@ a.it-card:hover .it-card__go {
   --it-callout: var(--it-danger);
 }
 .theme-admonition [class*='admonitionHeading'] {
-  --ifm-alert-border-color: var(--it-callout);
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-family: var(--it-font-sans);
-  font-size: 0.9375rem;
-  font-weight: 650;
-  letter-spacing: 0;
+  margin: 0;
+  padding: 0.35rem 0.9rem;
+  background: color-mix(in srgb, var(--it-callout) 9%, var(--it-surface));
+  font-family: var(--it-font-mono);
+  font-size: 0.875rem;
+  font-weight: 600;
   text-transform: none;
   color: var(--it-callout);
-  margin-bottom: 0.35rem;
+}
+.theme-admonition [class*='admonitionContent'] {
+  padding: 0.7rem 0.9rem;
 }
 .theme-admonition.alert--secondary [class*='admonitionHeading'] {
   color: var(--it-callout);
@@ -207,7 +207,7 @@ a.it-card:hover .it-card__go {
 .nav-cat-contrib{--it-nav-icon:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m16 18 6-6-6-6%22/%3E%3Cpath d=%22m8 6-6 6 6 6%22/%3E%3Cpath d=%22M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z%22/%3E%3Cpath d=%22M12 6v6l4 2%22/%3E%3Cpath d=%22M4 21v-7%22/%3E%3Cpath d=%22M4 10V3%22/%3E%3Cpath d=%22M12 21v-9%22/%3E%3Cpath d=%22M12 8V3%22/%3E%3Cpath d=%22M20 21v-5%22/%3E%3Cpath d=%22M20 12V3%22/%3E%3Cpath d=%22M2 14h4%22/%3E%3Cpath d=%22M10 8h4%22/%3E%3Cpath d=%22M18 16h4%22/%3E%3C/svg%3E")}
 
 /* Top navigation: small icon before each main link */
-@media (min-width: 1280px) {
+@media (min-width: 1360px) {
 .navbar__item.nav-ico {
   display: inline-flex;
   align-items: center;
@@ -239,10 +239,10 @@ a.it-card:hover .it-card__go {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  height: 2.5rem;
-  width: 14rem;
+  height: 2.25rem;
+  width: 10.5rem;
   padding: 0 0.6rem 0 0.8rem;
-  background: var(--it-surface);
+  background: transparent;
   color: var(--it-ink-2);
   border: 1px solid var(--it-line-strong);
   border-radius: var(--it-r-md);
@@ -251,7 +251,8 @@ a.it-card:hover .it-card__go {
   cursor: pointer;
   transition: border-color 0.15s;
 }
-@media (min-width: 1200px) {
+/* below 1440px the French and Spanish menu labels need the room */
+@media (min-width: 1440px) {
   .it-searchbtn {
     width: 17rem;
   }
@@ -308,9 +309,9 @@ a.it-card:hover .it-card__go {
    GitHub and theme buttons do not all fit with French or Spanish labels. Search
    becomes an icon button (the same as on phones), the link icons are dropped and
    labels never wrap. */
-@media (min-width: 997px) and (max-width: 1279px) {
+@media (min-width: 997px) and (max-width: 1359px) {
   .it-searchbtn {
-    width: 2.5rem;
+    width: 2.25rem;
     padding: 0;
     justify-content: center;
   }
@@ -364,9 +365,7 @@ a.it-card:hover .it-card__go {
   justify-content: center;
   align-items: flex-start;
   padding: 12vh 1rem 1rem;
-  background: rgb(20 20 19 / 0.45);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
+  background: rgb(17 17 16 / 0.7);
 }
 .it-search__dialog {
   width: 100%;
@@ -458,7 +457,7 @@ a.it-card:hover .it-card__go {
 }
 .it-search__body {
   overflow-y: auto;
-  padding: var(--it-inset-2); /* dialog 18 - 8 = hit 10 */
+  padding: var(--it-inset-2);
 }
 .it-search__list,
 .it-search__suggest ul {
@@ -470,7 +469,7 @@ a.it-card:hover .it-card__go {
   display: flex;
   align-items: center;
   gap: 0.8rem;
-  padding: 0.6rem 0.7rem;
+  padding: 0.35rem 0.7rem;
   border-radius: var(--it-r-md);
   color: var(--it-ink);
   text-decoration: none;
@@ -478,24 +477,20 @@ a.it-card:hover .it-card__go {
 }
 .it-search__hit.is-active,
 a.it-search__hit:hover {
-  background: var(--it-accent-wash);
-  color: var(--it-ink);
+  background: var(--it-here-bg);
+  color: var(--it-here-ink);
   text-decoration: none;
+}
+/* everything inside the chosen result follows it */
+:is(.it-search__hit.is-active, a.it-search__hit:hover)
+  :is(.it-search__hit-icon, .it-search__hit-path, .it-search__hit-go, .it-search__mark) {
+  color: inherit;
 }
 .it-search__hit-icon {
   flex: none;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: var(--it-r-md);
-  background: var(--it-hover);
   color: var(--it-ink-2);
-}
-.it-search__hit.is-active .it-search__hit-icon {
-  background: var(--it-surface);
-  color: var(--it-accent-ink);
 }
 .it-search__hit-text {
   flex: 1;
@@ -513,9 +508,7 @@ a.it-search__hit:hover {
 }
 .it-search__hit-path {
   font-family: var(--it-font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
   color: var(--it-ink-2);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -534,16 +527,14 @@ a.it-search__hit:hover .it-search__hit-go {
   background: transparent;
   color: var(--it-accent-ink);
   text-decoration: underline;
-  text-decoration-color: var(--it-accent);
+  text-decoration-color: currentColor;
   text-underline-offset: 2px;
   padding: 0;
 }
 .it-search__label {
   margin: 0.4rem 0.7rem 0.3rem;
   font-family: var(--it-font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
   color: var(--it-ink-2);
 }
 .it-search__empty {
@@ -594,7 +585,8 @@ div.it-search__empty p {
 }
 .it-mnav__label {
   margin: 1.1rem 0.75rem 0.4rem;
-  font-size: 0.8rem;
+  font-family: var(--it-font-mono);
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--it-ink-2);
 }
@@ -625,16 +617,18 @@ div.it-search__empty p {
   color: var(--it-ink);
   text-decoration: none;
 }
-.it-mnav__row.is-active {
-  background: var(--it-accent-wash);
-  font-weight: 650;
-}
-.it-mnav__row.is-active .it-icon {
-  color: var(--it-accent-ink);
+.it-mnav__row.is-active,
+.it-mnav__row.is-active:hover {
+  background: var(--it-here-bg);
+  color: var(--it-here-ink);
+  font-weight: 600;
 }
 .it-mnav__row .it-icon {
   flex: none;
   color: var(--it-ink-2);
+}
+.it-mnav__row.is-active .it-icon {
+  color: inherit;
 }
 .it-mnav__row > span {
   flex: 1;
@@ -721,9 +715,16 @@ div.it-search__empty p {
   .it-dsb .it-mnav {
     padding: 0;
   }
-  .it-dsb .it-mnav__row {
-    min-height: 2.5rem;
-    font-size: 0.95rem;
+  /* dense rows with a mouse; touch screens keep 44px */
+  .it-dsb .it-mnav__list .it-mnav__row,
+  .it-dsb .it-mnav__list .it-tree__toggle {
+    min-height: 1.875rem;
+    padding-block: 0.2rem;
+    font-size: 0.875rem;
+  }
+  .it-dsb .it-mnav__back {
+    min-height: 2.25rem;
+    font-size: 0.875rem;
   }
 }
 
@@ -736,7 +737,8 @@ div.it-search__empty p {
     padding: 0.5rem 0.75rem 0.25rem;
   }
   .it-dsb__title {
-    font-size: 0.8rem;
+    font-family: var(--it-font-mono);
+    font-size: 0.8125rem;
     font-weight: 600;
     color: var(--it-ink-2);
   }
@@ -820,24 +822,10 @@ div.it-search__empty p {
   margin: 0.25rem 0 0 1rem;
 }
 .it-tree__list .it-mnav__row {
-  position: relative;
   min-height: 2.25rem;
   padding: 0.35rem 0.6rem;
   font-size: 0.94rem;
   border-radius: var(--it-r-md);
-}
-.it-tree__list .it-mnav__row.is-active {
-  font-weight: 650;
-}
-.it-tree__list .it-mnav__row.is-active::before {
-  content: '';
-  position: absolute;
-  left: calc(-0.5rem - 1px);
-  top: 0.35rem;
-  bottom: 0.35rem;
-  width: 2px;
-  border-radius: 2px;
-  background: var(--it-accent-ink);
 }
 .it-tree__toggle {
   display: flex;
@@ -964,15 +952,20 @@ textarea {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  min-height: 2.75rem;
-  padding: 0.3rem 0.9rem;
-  border: 1px solid var(--it-border-strong, var(--ifm-color-emphasis-400));
+  min-height: 2.25rem;
+  padding: 0.2rem 0.75rem;
+  border: 1px solid var(--it-line-strong);
   border-radius: var(--it-r-md);
   background: transparent;
   color: var(--it-fg, inherit);
   font: inherit;
   font-size: 0.85rem;
   cursor: pointer;
+}
+@media (pointer: coarse) {
+  .it-listen__btn {
+    min-height: 2.75rem;
+  }
 }
 @media (hover: hover) {
   .it-listen__btn:hover {
@@ -1051,7 +1044,7 @@ textarea {
   width: fit-content;
   max-width: 100%;
   margin: 0 0 1rem auto;
-  padding: var(--it-inset-1); /* bar 14 - 4 = button 10 */
+  padding: var(--it-inset-1);
   flex-wrap: wrap;
   border: 1px solid var(--it-line-strong);
   border-radius: var(--it-r-lg);
@@ -1142,6 +1135,7 @@ html:has(.it-listen:not(.it-listen--idle)) .theme-doc-markdown :is(h2, h3, h4) {
     .it-nf__link
   ):active {
   background: var(--it-line);
+  color: var(--it-ink);
   transition-duration: 0s;
 }
 .breadcrumbs__link:active {
@@ -1207,11 +1201,13 @@ a.it-card:is(:active, [data-nav-pending]),
   text-decoration: none;
 }
 .it-mlang__link.is-active {
-  background: var(--it-accent-wash);
-  font-weight: 650;
+  background: var(--it-here-bg);
+  color: var(--it-here-ink);
+  font-weight: 600;
 }
 .it-mlang__link:active {
   background: var(--it-line);
+  color: var(--it-ink);
 }
 @media (min-width: 997px) {
   .it-mlang,

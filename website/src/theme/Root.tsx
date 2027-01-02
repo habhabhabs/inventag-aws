@@ -1,5 +1,6 @@
 import React, {Fragment, useEffect, useRef, useState, type ReactNode} from 'react';
 import {translate} from '@docusaurus/Translate';
+import Head from '@docusaurus/Head';
 import Link from '@docusaurus/Link';
 import {useLocation} from '@docusaurus/router';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
@@ -13,6 +14,14 @@ import {
   restoreCodeMessages,
   type AddressLocale,
 } from '@site/src/address/addressLocale';
+
+/**
+ * Dark is the site's default. On a first visit this stores it before the first
+ * paint, ahead of the script in docusaurus.config.ts that would copy the system
+ * setting. A theme that is already stored, or chosen with the button, wins.
+ */
+const DARK_BY_DEFAULT =
+  "(function(){try{var k='theme-inventag';if(!localStorage.getItem(k))localStorage.setItem(k,'dark')}catch(e){}})()";
 
 const SETTINGS_HASH = '#analytics-settings';
 
@@ -155,6 +164,9 @@ export default function Root({children}: {children: ReactNode}): ReactNode {
 
   return (
     <>
+      <Head>
+        <script>{DARK_BY_DEFAULT}</script>
+      </Head>
       {/* a new key remounts the page once, so every text is read again in the address's language */}
       <Fragment key={address?.locale ?? 'build'}>
         <AddressLocaleContext.Provider value={address}>
